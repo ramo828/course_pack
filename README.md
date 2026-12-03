@@ -20,17 +20,19 @@ For every published lesson, keep the locale course index and root `index.xml`
 entry synchronized, including the lesson ID, file path, and test ID. The pack
 validator checks this cross-reference so published lessons remain addressable.
 
-C and C++ are separate programming-language courses. Their AZ/TR/EN/RU
-curricula now include the compilation/linking pipeline, object files and
-static archives, Make targets and prerequisites, and target-based CMake
-projects. The C path also demonstrates header guards, translation units, a runnable
-multi-file program, the introductory `const`/`restrict` access contract, and
-opaque-pointer API design, plus checked numeric input parsing with `strtol`
-and `errno`, and examples distinguishing the C behavior categories.
-The C course also includes a small `assert`-based test harness that guards
-against accidental `NDEBUG` builds and a `volatile` note that distinguishes
-device access from thread synchronization.
-Each course has build examples and localized diagnostic quizzes. The broader
-curricula and remaining audit work are still being added in staged, verified
-modules. C++ now also demonstrates Rule of Five ownership transfer for a
-`FILE*` wrapper while recommending Rule of Zero through standard RAII members.
+C and C++ are separate programming-language courses. Both introduce core
+syntax, input, control flow, functions, and data structures before advanced
+material; C++ also introduces classes in its beginner sequence. Make, CMake,
+compiler flags, optimization, and
+Windows/macOS/Linux toolchain setup are at the end of each course. C and C++
+also retain localized lessons and quizzes for linking, memory, and language-
+specific advanced topics.
+The first C and C++ lessons introduce each language's history, original goals,
+impact, and current standards in Azerbaijani, Turkish, English, and Russian.
+
+Python follows a W3Schools-style beginner progression, with installation and
+basic syntax first; web frameworks, asynchronous programming, database work,
+and other topics outside that path are grouped at the end. Rust fundamentals
+come before advanced lifetimes, traits, concurrency, macros, and embedded
+development. These four courses keep localized AZ/TR/EN/RU indexes and quizzes
+in sync with the root catalog.

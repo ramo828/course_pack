@@ -1,6 +1,6 @@
 {
   "id": "c_types_basics_ru",
-  "title": "Основные числовые типы C",
+  "title": "Типы данных и переменные C",
   "difficulty": "easy",
   "testId": "c_test_types_basics_ru",
   "sources": [
@@ -8,113 +8,53 @@
     "https://en.cppreference.com/c/types/limits",
     "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
-  "estimatedMinutes": 20,
+  "estimatedMinutes": 6,
   "spans": [
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
+      "text": "Цель урока\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Изучите числовые типы, соответствие форматов, `auto` и правила переполнения на безопасных примерах.\n\n"
+      "text": "`int` хранит целые числа, `double` — дробные, `char` — один символ.\n\n"
     },
     {
       "type": "text",
-      "text": "ОБЪЯСНЕНИЕ\n",
+      "text": "Объяснение\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В C числовые типы задают диапазон значений и правила вычислений. `int` используют для целых чисел, `double` — для дробных. Беззнаковые значения циклически переходят по модулю диапазона; на переполнение знакового типа полагаться нельзя. Знаковость обычного `char` зависит от реализации.\n\n"
+      "text": "Формат `printf` должен соответствовать типу значения.\n\n"
     },
     {
       "type": "text",
-      "text": "ПРИМЕР\n",
+      "text": "Пример\n",
       "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Сначала предскажите результат.\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 3;\n    double ratio = 1.5;\n    printf(\"%d %.1f\\n\", count, ratio);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 12;\n    double price = 2.5;\n    char grade = 'A';\n    printf(\"%d %.1f %c\\n\", count, price, grade);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "РЕЗУЛЬТАТ\n",
+      "text": "Результат\n",
       "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "3 1.5",
+      "code": "12 2.5 A",
       "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Для целого и `double` используются соответствующие форматы.\n\n"
-    },
-    {
-      "type": "diagram",
-      "id": "c_types_basics_diagram",
-      "caption": "Тип → диапазон → допустимые операции",
-      "alt": "Тип → диапазон → допустимые операции"
-    },
-    {
-      "type": "detail",
-      "title": "Частая ошибка",
-      "text": "Формат `printf` должен соответствовать типу аргумента: `%d` для `int`, `%f` (с точностью при необходимости) для `double`. Преобразование может потерять или изменить значение."
     },
     {
       "type": "tip",
       "title": "Запомните",
-      "text": "После максимального значения `unsigned char` циклически переходит к нулю. Получайте предел через `UCHAR_MAX`, не предполагая, что он равен 255."
-    },
-    {
-      "type": "text",
-      "text": "ВТОРОЙ ПРИМЕР\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <limits.h>\n#include <stdio.h>\n\nint main(void) {\n    unsigned char value = UCHAR_MAX;\n    value = (unsigned char)(value + 1U);\n    printf(\"%u\\n\", (unsigned)value);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "РЕЗУЛЬТАТ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "0",
-      "showCopyButton": false
-    },
-    {
-      "type": "warning",
-      "title": "Замечание по безопасности",
-      "text": "Переполнение знакового целого имеет неопределённое поведение. Проверяйте внешние значения, учитывайте диапазон преобразования и согласуйте формат с типом аргумента."
-    },
-    {
-      "type": "text",
-      "text": "ИТОГ\nВыбирайте тип по диапазону значений, избегайте переполнения знаковых чисел и используйте константы пределов из заголовков.\n"
-    },
-    {
-      "type": "text",
-      "text": "КОМАНДА СБОРКИ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic types.c -o types && ./types",
-      "showCopyButton": true
+      "text": "Начните с простых переменных и вывода их значений."
     }
-  ]
+  ],
+  "requires_visual": false
 }
