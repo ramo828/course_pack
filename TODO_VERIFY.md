@@ -19,12 +19,15 @@ confirmed course content until checked.
    published embedded course, then explain how Arduino builds and ESP-IDF's
    CMake workflow relate to the general lessons. Verify every hardware/API
    claim against the board- or vendor-specific primary documentation first.
-3. **Legacy inventory decisions:** manually adjudicate the remaining 812 orphan topic
-   files in `ORPHANS.csv` against the cataloged embedded curriculum and other
+3. **Legacy inventory decisions:** manually adjudicate the remaining 732
+   orphan topic files in `ORPHANS.csv` against the cataloged embedded curriculum and other
    indexed lessons. Record a per-file keep/migrate/remove decision; do not
    delete files before that review. The catalog continues to publish embedded
    as one course while top-level Arduino/ESP32/FreeRTOS/IoT folders remain
    unpublished legacy material.
+   The 80 Python, Embedded, and Networking lessons already listed in published
+   course indexes were migrated into `index.xml` and removed from the orphan
+   inventory; no lesson files were deleted.
 4. **Placeholder and localization review:** inspect the 60 remaining
    undersized files and 497 visible-identifier candidates in
    `PLACEHOLDER_REVIEW.csv`; expand

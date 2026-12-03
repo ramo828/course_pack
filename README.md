@@ -16,6 +16,9 @@ FreeRTOS, and IoT material is organized as one embedded-systems curriculum;
 the separate top-level course directories are legacy content and are not
 published as independent courses. Keep them intact until each file has been
 reviewed against the cataloged embedded lesson before migrating or removing it.
+For every published lesson, keep the locale course index and root `index.xml`
+entry synchronized, including the lesson ID, file path, and test ID. The pack
+validator checks this cross-reference so published lessons remain addressable.
 
 C and C++ are separate programming-language courses. Their AZ/TR/EN/RU
 curricula now include the compilation/linking pipeline, object files and

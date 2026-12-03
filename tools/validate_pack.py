@@ -69,6 +69,11 @@ class Validator:
             return
 
         topics = list(tree.getroot().iter("topic"))
+        xml_topics_by_id = {
+            entry.get("id"): entry
+            for entry in topics
+            if entry.get("id")
+        }
         topic_ids: collections.Counter[str] = collections.Counter()
         test_ids: collections.Counter[str] = collections.Counter()
         referenced_topics: set[str] = set()
@@ -157,8 +162,76 @@ class Validator:
         for test_id, count in test_ids_json.items():
             if count > 1:
                 self.error(f"test JSON id {test_id!r} occurs {count} times")
+        self.validate_catalog_course_indexes(xml_topics_by_id)
         self.validate_versions()
         self.validate_locale_parity()
+
+    def validate_catalog_course_indexes(
+        self, xml_topics_by_id: dict[str, ET.Element]
+    ) -> None:
+        catalog = self.read_json(self.root / "catalog.json")
+        courses = catalog.get("programmingLanguages") if isinstance(catalog, dict) else None
+        if not isinstance(courses, list):
+            self.error("catalog.json: programmingLanguages must be a list")
+            return
+
+        for course in courses:
+            if not isinstance(course, dict):
+                self.error("catalog.json: course entry must be an object")
+                continue
+            course_id = course.get("id", "<unknown>")
+            indexes = course.get("courseIndexes")
+            if not isinstance(indexes, dict):
+                self.error(f"catalog.json: course {course_id!r} has no courseIndexes mapping")
+                continue
+            for locale, index_path in indexes.items():
+                if not isinstance(index_path, str):
+                    self.error(f"catalog.json: course {course_id!r} has an invalid {locale!r} index path")
+                    continue
+                index = self.read_json(self.root / index_path)
+                if not isinstance(index, dict):
+                    continue
+                categories = index.get("categories")
+                if not isinstance(categories, list):
+                    self.error(f"{index_path}: categories must be a list")
+                    continue
+                pending = list(categories)
+                while pending:
+                    category = pending.pop()
+                    if not isinstance(category, dict):
+                        self.error(f"{index_path}: category entries must be objects")
+                        continue
+                    entries = category.get("topics", [])
+                    if isinstance(entries, list):
+                        for topic in entries:
+                            if not isinstance(topic, dict):
+                                self.error(f"{index_path}: topic entries must be objects")
+                                continue
+                            topic_id = topic.get("id")
+                            xml_entry = (
+                                xml_topics_by_id.get(topic_id)
+                                if isinstance(topic_id, str)
+                                else None
+                            )
+                            if xml_entry is None:
+                                self.error(
+                                    f"{index_path}: topic {topic_id!r} is missing from index.xml"
+                                )
+                                continue
+                            if (
+                                xml_entry.get("file") != topic.get("file")
+                                or xml_entry.get("test") != topic.get("testId")
+                            ):
+                                self.error(
+                                    f"{index_path}: topic {topic_id!r} file/test differs from index.xml"
+                                )
+                    else:
+                        self.error(f"{index_path}: category topics must be a list")
+                    children = category.get("categories", [])
+                    if isinstance(children, list):
+                        pending.extend(children)
+                    else:
+                        self.error(f"{index_path}: nested categories must be a list")
 
     def _topic_id_for_test(self, test_path: str) -> str:
         test = self.test_files[test_path]

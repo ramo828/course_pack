@@ -119,13 +119,21 @@ directories as legacy material until each file is individually adjudicated.
   warnings-as-errors and match expected output.
 - Added corresponding primary references and glossary entries in localized
   release 1.1.31.
-- The latest package count is 1,168 `index.xml` topic entries, 1,980 topic
-  files, 1,504 test files, and 10,376 questions across on-disk test files.
-- All four release-version fields match at 1.1.34. The complete validator
-  reports 4,592 remaining legacy findings after the latest localized lesson
+- The latest package count is 1,248 `index.xml` topic entries, 1,980 topic
+  files, 1,504 test files, and 10,388 questions across on-disk test files.
+- All four release-version fields match at 1.1.35. The complete validator
+  reports 4,412 remaining legacy findings after the latest catalog-index fix
   and quiz repairs;
   the new C/C++ toolchain modules have no validator findings.
   `git diff --check` passes.
+- Reconciled all 80 lesson entries present in published Python, Embedded, and
+  Networking course indexes but missing from `index.xml`. Migrated their topic
+  IDs to locale-specific IDs, updated question `topicId` references and the
+  migration map, preserved existing test IDs, and added the records to the
+  correct localized XML groups. The validator now reports zero catalog-index /
+  XML mismatches; all 28 locale-parity rows pass. Removed only these 80 rows
+  from `ORPHANS.csv`; all lesson files remain intact, with 732 orphan candidates
+  still requiring manual adjudication.
 - Compiled and ran all 224 C and C++ lesson code examples across AZ/TR/EN/RU
   with warnings-as-errors; every captured output matched its lesson.
 - Extended `tools/validate_pack.py` to compile every C/C++ course code span
@@ -537,12 +545,13 @@ references, visible-text leakage heuristics, release-version consistency, and
 with warnings-as-errors. It exits nonzero when violations are found.
 
 The initial validator run reported 8,129 findings. The current validator,
-which additionally checks localized correct-answer positions, reports 4,592
-remaining findings: 812 orphan topic files, 812 topic JSON IDs without the
-requested locale suffix (unindexed material), 1,472 answer-identical
-explanations, 156 duplicate IDs in remaining unindexed content, 572 missing required topic
-fields, 497 possible visible snake-case identifiers, and 276 `requires_visual`
-topics lacking an image/diagram span. The Cyrillic-text leak found in the
+which additionally checks localized correct-answer positions and catalog-index
+references, reports 4,412 remaining findings: 732 orphan topic files, 732 topic
+JSON IDs without the requested locale suffix (unindexed material), 1,472
+answer-identical explanations, 96 duplicate ID groups in remaining unindexed
+content, 572 missing required topic fields, 497 possible visible snake-case
+identifiers, and 276 `requires_visual` topics lacking an image/diagram span.
+The Cyrillic-text leak found in the
 Azerbaijani Rust libraries lesson has been corrected. Current checks show no
 cross-locale structure, question order, question-count, or answer-position
 mismatches.
