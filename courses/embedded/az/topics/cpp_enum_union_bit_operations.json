@@ -1,5 +1,5 @@
 {
-  "id": "cpp_enum_union_bit_operations",
+  "id": "embedded_cpp_enum_union_bit_operations_az",
   "title": "enum class, union və bit əməliyyatları",
   "difficulty": "medium",
   "estimatedMinutes": 12,
@@ -10,13 +10,13 @@
   "spans": [
     {
       "type": "text",
-      "text": "`enum` vəziyyətlərə ad verir; `enum class` adları əhatədə saxlayır və təsadüfi tam ədədə çevrilməni önləyir. `static_cast<uint8_t>(Mode::Sample)` lazım olduqda açıq çevirmədir. Bit əməliyyatları maska ilə registrdə bayraq qurmağa, yoxlamağa və silməyə yarayır. `union` üzvləri eyni yaddaşı paylaşır və yalnız son yazılmış üzvün dəyəri etibarlı sayılır.\n\n",
+      "text": "`enum` qiymətlərə ad verir; `enum class` üzvləri əhatədə saxlayır və tam ədədə avtomatik çevrilməni önləyir. Rəqəmli qiymət lazım olduqda açıq çevirmədən istifadə edin. Bit maskaları tam ədəd daxilində bayraq qurmaq, yoxlamaq və silmək üçün işlədilir. `union` üzvləri eyni yaddaşı paylaşır; adi kodda aktiv üzv oxunmalıdır. Başqa üzvü şərh etmək xüsusi dil qaydaları tələb edir və standart portativ üsul deyil.\n\n",
       "size": 16
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "enum class Mode : uint8_t { Idle, Sample, Alarm };\nuint8_t flags = 0;\nconstexpr uint8_t READY = 1u << 0;\nflags |= READY;                 // Set bit\nbool ready = (flags & READY) != 0;\nflags &= static_cast<uint8_t>(~READY); // Clear bit\n\nunion RawValue { uint16_t word; uint8_t bytes[2]; };\nstruct StatusBits { unsigned ready : 1; unsigned mode : 2; };",
+      "code": "#include <cstdint>\n\nenum class Mode : std::uint8_t { Idle, Sample, Alarm };\nunion RawValue { std::uint16_t word; std::uint8_t bytes[2]; };\nstruct StatusBits { unsigned ready : 1; unsigned mode : 2; };\n\nint main() {\n  std::uint8_t flags = 0;\n  constexpr std::uint8_t READY = 1u << 0;\n  flags |= READY;\n  const bool ready = (flags & READY) != 0;\n  flags &= static_cast<std::uint8_t>(~READY);\n\n  const Mode mode = Mode::Sample;\n  const auto modeValue = static_cast<std::uint8_t>(mode);\n  RawValue raw{};\n  raw.word = 0x1234;\n  const std::uint16_t word = raw.word;\n  StatusBits status{};\n  status.ready = 1;\n\n  return (ready && modeValue == 1 && word == 0x1234 && status.ready) ? 0 : 1;\n}",
       "showCopyButton": true
     },
     {
@@ -27,5 +27,5 @@
   ],
   "testId": "embedded_test_cpp_enum_union_bit_operations_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "enum class adlarını əhatəsində, qurulan/yoxlanılan/silinən biti olan bayt maskasını və yalnız aktiv üzvü vurğulanmış paylaşılan union yaddaşını göstərin."
 }

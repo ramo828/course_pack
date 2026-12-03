@@ -1,45 +1,140 @@
 {
-  "id": "arduino_dht11",
-  "title": "Temperature and humidity sensor (DHT11/DHT22)",
+  "id": "embedded_arduino_dht11_en",
+  "title": "DHT11/DHT22: temperature and relative humidity",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_dht11_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://github.com/adafruit/DHT-sensor-library",
+    "https://github.com/adafruit/DHT-sensor-library/blob/master/examples/DHTtester/DHTtester.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
+      "text": "LESSON OBJECTIVE\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
+      "text": "Explain what DHT sensors measure, verify the connection for the exact sensor and board from their documentation, take a sample reading with the Adafruit DHT library, and recognize a failed reading.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_dht11",
-      "size": 16,
+      "text": "WHAT IT MEASURES\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "DHT11 and DHT22 are digital temperature and relative-humidity sensors. Specifications and requirements can differ by model. The DHT_TYPE setting must match the exact physical sensor.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "BEFORE WIRING\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Identify the exact model and whether you have a breakout module or a bare sensor. Check the part and board documentation for pin order, supply and logic levels, and any required external components. Do not assume every module has the same pinout or circuitry.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_dht_wiring",
-      "caption": "Temperature and humidity sensor (DHT11/DHT22)"
+      "caption": "Illustrative wiring only. Confirm the exact sensor pinout and electrical requirements in the manufacturer's documentation."
+    },
+    {
+      "type": "text",
+      "text": "LIBRARY AND WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "If you use the Adafruit DHT sensor library, install its required Adafruit Unified Sensor dependency through Arduino Library Manager as well. This example follows the API in the library’s official test sketch. DHT_PIN is an example value: choose a suitable digital pin for your board, and match DHT_TYPE to the exact sensor model.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include \"DHT.h\"\n\n#define DHT_PIN 2 // Choose a digital pin supported by your board.\n#define DHT_TYPE DHT11 // Use DHT22 here if that is the exact sensor.\nDHT dht(DHT_PIN, DHT_TYPE);\n\nvoid setup() {\n  Serial.begin(9600);\n  dht.begin();\n}\n\nvoid loop() {\n  delay(2000); // Example pause; verify the interval in the sensor documentation.\n  const float humidity = dht.readHumidity();\n  const float temperature = dht.readTemperature();\n\n  if (isnan(humidity) || isnan(temperature)) {\n    Serial.println(\"Sensor read failed\");\n    return;\n  }\n\n  Serial.print(temperature);\n  Serial.print(\" C, relative humidity: \");\n  Serial.print(humidity);\n  Serial.println(\" %\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "HOW THE EXAMPLE WORKS\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "setup() starts serial communication and initializes the sensor library. loop() requests temperature and relative humidity. Since the library can return NaN when a read fails, both values are checked before printing. The two-second pause belongs to this example, not every sensor; choose the measurement interval from the exact sensor documentation.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Selecting DHT22 when the connected sensor is DHT11, or the reverse.\n• Applying power before verifying module labels and board requirements.\n• Missing a required library dependency.\n• Treating NaN or another failure indication as a real measurement.\n• Increasing the read rate without checking the sensor documentation.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Exact model → documentation-checked wiring → matching library setting → validated reading. This sequence helps you interpret DHT data responsibly.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Hardware check",
+      "text": "The pictured wiring is not a universal pin map for every module. Check the exact part's manufacturer documentation for its pins and electrical requirements."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "When moving the sensor to another board, recheck the pin choice and electrical compatibility."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Illustrative wiring only. Confirm the exact sensor pinout and electrical requirements in the manufacturer's documentation."
 }

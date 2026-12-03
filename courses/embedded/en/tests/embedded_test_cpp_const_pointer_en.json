@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_const_pointer",
+      "topicId": "embedded_cpp_const_pointer_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “const and constexpr: immutable values and pointers” correctly?",
+      "prompt": "Given `const int* p`, what can the program do?",
       "options": [
-        "Everyday counting uses decimal, whose place weights are powers of 10.",
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255",
-        "`#define` performs textual substitution before compilation",
-        "`const` prevents later changes"
+        "Modify the pointed-to value through `p`, but not reassign `p`.",
+        "Reassign `p`, but not modify the pointed-to value through `p`.",
+        "Neither reassign `p` nor modify the pointed-to value through `p`.",
+        "Use `p` only if its target is a compile-time constant."
       ],
-      "answer": "`const` prevents later changes",
-      "explanation": "`const` prevents later changes"
+      "answer": "Reassign `p`, but not modify the pointed-to value through `p`.",
+      "explanation": "`const` qualifies the value accessed through `p`, not the pointer itself. If the target object is not itself `const`, another non-const access path may still modify it."
     },
     {
       "id": "q2",
-      "topicId": "cpp_const_pointer",
+      "topicId": "embedded_cpp_const_pointer_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “const and constexpr: immutable values and pointers” is accurate?",
+      "prompt": "What does `int* const p` mean?",
       "options": [
-        "Binary uses only `0` and `1`",
-        "it is not a typed, scoped variable.",
-        "`constexpr` makes a value available at compile time when possible.",
-        "`uint8_t` is explicitly 8 bits."
+        "`p` cannot be reassigned, but it can modify its target if that object is not `const`.",
+        "`p` can be reassigned, but it cannot modify its target.",
+        "Both `p` and its target are compile-time constants.",
+        "`p` is a pointer that must always be null."
       ],
-      "answer": "`constexpr` makes a value available at compile time when possible.",
-      "explanation": "`constexpr` makes a value available at compile time when possible."
+      "answer": "`p` cannot be reassigned, but it can modify its target if that object is not `const`.",
+      "explanation": "Here `const` qualifies the pointer variable, so assigning a different address to `p` is not allowed. The pointed-to object can still be modified through `p` when that object is not itself `const`."
     },
     {
       "id": "q3",
-      "topicId": "cpp_const_pointer",
+      "topicId": "embedded_cpp_const_pointer_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “const and constexpr: immutable values and pointers”?",
+      "prompt": "What restrictions apply to `const int* const p`?",
       "options": [
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "With `const int* p`, the pointer may change but the value cannot be changed through `p`.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible."
+        "`p` can be reassigned, but its target cannot be modified through `p`.",
+        "`p` cannot be reassigned, but its target can be modified through `p`.",
+        "Only the target's lifetime is restricted.",
+        "`p` cannot be reassigned, and its target cannot be modified through `p`."
       ],
-      "answer": "With `const int* p`, the pointer may change but the value cannot be changed through `p`.",
-      "explanation": "With `const int* p`, the pointer may change but the value cannot be changed through `p`."
+      "answer": "`p` cannot be reassigned, and its target cannot be modified through `p`.",
+      "explanation": "The first `const` prevents modification through `p`; the second prevents changing the pointer's address. As with `const int*`, this declaration alone does not make a separate non-const target object immutable through every other access path."
     },
     {
       "id": "q4",
-      "topicId": "cpp_const_pointer",
+      "topicId": "embedded_cpp_const_pointer_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “const and constexpr: immutable values and pointers” lesson is correct?",
+      "prompt": "What is required of the initializer for `constexpr int limit = 10;`?",
       "options": [
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "With `int* const p`, the pointer address is fixed but the pointed-to value may change.",
-        "`const` prevents modification but is not always a compile-time constant."
+        "It must be read from a `volatile` object at run time.",
+        "It must use a value obtained from dynamic allocation.",
+        "It must be a constant expression; `limit` can be used where one is required.",
+        "It must be assigned after `setup()` starts."
       ],
-      "answer": "With `int* const p`, the pointer address is fixed but the pointed-to value may change.",
-      "explanation": "With `int* const p`, the pointer address is fixed but the pointed-to value may change."
+      "answer": "It must be a constant expression; `limit` can be used where one is required.",
+      "explanation": "A `constexpr` variable must have a constant-expression initializer. This permits `limit` to be used in contexts that require a compile-time constant. An ordinary `const` variable is not required to have such an initializer and may be initialized at run time."
     }
   ]
 }

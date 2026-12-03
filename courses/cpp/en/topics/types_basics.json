@@ -1,0 +1,120 @@
+{
+  "id": "cpp_types_basics_en",
+  "title": "C++ types, auto, and const",
+  "difficulty": "easy",
+  "testId": "cpp_test_types_basics_en",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/types",
+    "https://en.cppreference.com/cpp/language/auto",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn numeric types, format matching, `auto`, and overflow rules through safe examples.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "In C++, a type determines which operations are valid for an expression. `auto` deduces a type from its initializer; it does not change the variable type at runtime. `const` prevents modification through that name. Unsigned arithmetic wraps modulo its range.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the output first.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    const int count = 3;\n    const auto ratio = 1.5;\n    std::cout << count << ' ' << ratio << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "3 1.5",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "`auto` deduces `double`; `const` prevents modification.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_types_basics_diagram",
+      "caption": "Type → range → valid operations",
+      "alt": "Type → range → valid operations"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "For `auto ratio = 1.5;`, the deduced type is `double`. Do not use `auto` to obscure important conversions or make code harder to read."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "`std::numeric_limits<T>::max()` gives a type’s maximum value. Signed overflow is undefined behavior; do not present its result as merely optimizer-dependent."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <limits>\n\nint main() {\n    const auto maximum = std::numeric_limits<unsigned char>::max();\n    const auto next = static_cast<unsigned char>(static_cast<unsigned>(maximum) + 1U);\n    std::cout << static_cast<unsigned>(next) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "0",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Check external values before converting to a narrower type. Attempting to modify a `const` object is a compile-time error, not a runtime safety boundary."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nUse `auto` for deduction, `const` for immutability, and `std::numeric_limits` for bounds. Avoid signed overflow.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic types.cpp -o types && ./types",
+      "showCopyButton": true
+    }
+  ]
+}

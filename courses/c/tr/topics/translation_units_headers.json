@@ -1,0 +1,104 @@
+{
+  "id": "c_translation_units_headers_tr",
+  "title": "C’de çeviri birimleri, başlık dosyaları ve include korumaları",
+  "difficulty": "medium",
+  "testId": "c_test_translation_units_headers_tr",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/cpp/Once-Only-Headers.html",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bildirimlerin başlık dosyasında tutulmasını, include korumalarının yinelenen eklemeyi nasıl önlediğini ve birden fazla C dosyasının ayrı derlenip bağlanmasını açıklayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Önişlemci, bir başlık dosyasının metnini onu ekleyen .c kaynağına genişletir; böylece her .c dosyası ayrı bir çeviri birimi olarak derlenir. Başlıkta genellikle paylaşılan bildirimler ve makrolar bulunur; dış bağlantılı işlev tanımı tek bir .c dosyasında yer alır. Include koruması aynı başlığın bir çeviri biriminde tekrar işlenmesini önler; farklı .c dosyalarındaki yinelenen dış tanımları çözmez.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Örnekte `counter.h`, sayaç işlevini yalnızca bildirir. `counter.c` işlevi bir kez tanımlar, `main.c` ise bildirimi kullanır. İki kaynak ayrı nesne dosyalarına derlenir ve bağlayıcı bunları çalıştırılabilir dosyada birleştirir. Beklenen çıktı: `1 2`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_translation_units_pipeline",
+      "caption": "counter.h bildirimi main.c ve counter.c dosyalarına eklenir; her .c ayrı bir nesne dosyasına derlenir ve bağlayıcı nesneleri birleştirir. Yinelenen başlık eklemesini koruma makrosu tek çeviri biriminde engeller.",
+      "alt": "counter.h bildirimi main.c ve counter.c dosyalarına eklenir; her .c ayrı bir nesne dosyasına derlenir ve bağlayıcı nesneleri birleştirir. Yinelenen başlık eklemesini koruma makrosu tek çeviri biriminde engeller."
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Başlık korumasının bağlayıcı düzeyindeki yinelenen tanımları gizlediğini sanmak.\n• Dış işlev gövdesini, başlığı ekleyen her .c dosyasında yeniden tanımlamak.\n• İşlev bildirimini ve işlev tanımını aynı şey saymak.\n• Yalnızca `main.c` dosyasını bağlayıp `counter.c` dosyasını dışarıda bırakmak.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMA ÖRNEĞİ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef C_COUNTER_H\n#define C_COUNTER_H\nint counter_next(void);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\nstatic int value;\nint counter_next(void) { return ++value; }\nEOF\n\ncat > main.c <<'EOF'\n#include <stdio.h>\n#include \"counter.h\"\n#include \"counter.h\"\nint main(void) {\n    int first = counter_next();\n    int second = counter_next();\n    printf(\"%d %d\\n\", first, second);\n    return 0;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Başlık dosyası ortak bildirimleri sağlar; include koruması bunların tek bir çeviri biriminde yinelenen biçimde işlenmesini önler. .c dosyaları ayrı derlenir, nesne dosyaları bağlama aşamasında birleştirilir.\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "tip",
+      "title": "Unutmayın",
+      "text": "Bildirimi başlık dosyasına, dış işlevin tek tanımını bir .c dosyasına koyun. Include koruması için benzersiz bir makro adı seçin."
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "counter.h bildirimi main.c ve counter.c dosyalarına eklenir; her .c ayrı bir nesne dosyasına derlenir ve bağlayıcı nesneleri birleştirir. Yinelenen başlık eklemesini koruma makrosu tek çeviri biriminde engeller."
+}

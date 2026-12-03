@@ -1,0 +1,121 @@
+{
+  "id": "cpp_raii_basics_en",
+  "title": "RAII: manage resources by lifetime",
+  "difficulty": "medium",
+  "testId": "cpp_test_raii_basics_en",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/container/vector",
+    "https://en.cppreference.com/w/cpp/language/raii",
+    "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn RAII, which ties a resource to a C++ object’s lifetime, and use `std::vector` and unique-ownership smart pointer.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "CORE EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "RAII associates a resource with an object: the resource is acquired as the object is created and released when the object’s lifetime ends. `std::vector` manages array storage, while unique-ownership smart pointer can manage one dynamically allocated object. Prefer standard-library ownership types to manually pairing raw `new` and `delete`.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE CODE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PREDICT: What does the program print?\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "The resource is released automatically when the vector’s lifetime ends.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_raii_basics_diagram",
+      "caption": "Object scope → destructor → resource release",
+      "alt": "Object scope → destructor → resource release"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "`std::vector::operator[]` does not check bounds. Use `at()` for an external or untrusted index; an invalid index can throw `std::out_of_range`. this smart pointer is not copyable because its ownership is unique."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Choose `std::vector` for a sequence and standard factory for a unique-owner pointer for unique ownership. Keep the resource-owning object local so its lifetime controls cleanup."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto value = std::make_unique<int>(7);\n    std::cout << *value << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Security note",
+      "text": "Check `index < values.size()` before access or use `at()`. An out-of-bounds `operator[]` access has undefined behavior; RAII does not validate indices by itself."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nRAII ties cleanup to object lifetime. Standard containers and smart pointers make ownership rules explicit.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
+      "showCopyButton": true
+    }
+  ]
+}

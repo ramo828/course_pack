@@ -1,0 +1,81 @@
+{
+  "id": "c_error_handling_tr",
+  "title": "C'de girdi hatalarını ve errno'yu yönetme",
+  "difficulty": "medium",
+  "testId": "c_test_error_handling_tr",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Ondalık metni `strtol` ile dönüştürmeyi, dönüşüm ve aralık hatalarını denetlemeyi, sonucu bir durum koduyla bildirmeyi öğrenin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`strtol` dönüştürülen sayıyı döndürür ve son okunan karakterden sonraki konumu `end` işaretçisine yazar. Hiçbir rakam dönüştürülmediyse `end`, başlangıç işaretçisine eşit olur. Aralık aşılırsa `errno`, `ERANGE` değerini alır. `errno` önceki bir işlemden kalmış olabileceği için çağrıdan önce sıfırlayın. Bu örnek baştaki boşluklara izin verir, ancak dönüştürülen bölümden sonra ek karakterleri reddeder.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nint parse_decimal(const char *text, long *out_value) {\n    if (text == NULL || out_value == NULL) return 0;\n    errno = 0;\n    char *end = NULL;\n    long value = strtol(text, &end, 10);\n    if (end == text || *end != '\\0' || errno == ERANGE) return 0;\n    *out_value = value;\n    return 1;\n}\n\nint main(void) {\n    long value;\n    if (parse_decimal(\"42\", &value)) {\n        printf(\"value=%ld\\n\", value);\n    }\n    if (!parse_decimal(\"42x\", &value)) {\n        puts(\"invalid input\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Çıktı: `value=42` ve `invalid input`. Çıktı işaretçisi yalnızca tüm denetimler geçtikten sonra değiştirilir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_error_handling_flow_tr",
+      "caption": "Metni doğrula → errno'yu sıfırla → strtol çağır → son konumu ve ERANGE'yi denetle → kabul et veya reddet",
+      "alt": "Metni doğrula → errno'yu sıfırla → strtol çağır → son konumu ve ERANGE'yi denetle → kabul et veya reddet"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• `errno`'yu sıfırlamadan denetleyip önceki hatayı yeni çağrıya bağlamak.\n• Hiçbir karakterin dönüştürülmediğini kontrol etmemek.\n• Aralık hatasında dönen sınır değerini sıradan bir sonuç saymak.\n• Son işaretçiden sonra kalan karakterleri göz ardı etmek.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`strtol` sonucunu bir durum koduyla koruyun: önce `errno`'yu temizleyin; dönüşümü, `ERANGE`'yi ve artakalan karakterleri denetleyin.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Metin dönüştürme adımlarını gösterin: girdi denetimi, errno'yu sıfırlama, strtol, son konum ve aralık denetimi, ardından başarı veya hata durumu."
+}

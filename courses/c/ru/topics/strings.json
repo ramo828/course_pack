@@ -1,0 +1,112 @@
+{
+  "id": "c_strings_ru",
+  "title": "Строки C и их границы",
+  "difficulty": "medium",
+  "testId": "c_test_strings_ru",
+  "sources": [
+    "https://en.cppreference.com/c/string/byte/strcmp",
+    "https://en.cppreference.com/c/string/byte/strlen",
+    "https://en.cppreference.com/c/io/snprintf"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Разберитесь с длиной и сравнением строк с завершающим NUL и копируйте текст, не выходя за границы буфера.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Строка C — это последовательность char, завершающаяся NUL (\\0). strlen считает байты до завершающего символа, тогда как sizeof может дать полный размер массива. strcmp задаёт знак результата сравнения; ноль означает равенство. Перед вызовом строковых функций убедитесь, что NUL находится в пределах буфера.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char word[] = \"cat\";\n    printf(\"length=%zu\\n\", strlen(word));\n    if (strcmp(word, \"cat\") == 0) {\n        puts(\"same\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "length=3\nsame",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    const char source[] = \"C strings\";\n    char destination[16];\n    int length = snprintf(destination, sizeof destination, \"%s\", source);\n    if (length < 0 || (size_t)length >= sizeof destination) {\n        return 1;\n    }\n    puts(destination);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "C strings",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_strings_diagram_ru",
+      "caption": "массив char + завершающий NUL → strlen / strcmp → snprintf с ограничением",
+      "alt": "массив char + завершающий NUL → strlen / strcmp → snprintf с ограничением"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Использование массива char без NUL с strlen, strcmp или %s может привести к чтению за его границами. Строки C сравнивают через strcmp, а не оператором ==."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Отрицательный результат snprintf означает ошибку; результат не меньше размера буфера означает усечение. Не считайте неполный вывод успешным."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "Не используйте strcpy и strcat без проверки границ. Проверяйте размер пользовательского ввода и задавайте строку формата явно: запись за границы повреждает память."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nПроверяйте завершающий NUL, ёмкость массива и результат snprintf; не сравнивайте строки через ==.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic strings.c -o strings && ./strings",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "cpp_value_categories_en",
+  "title": "C++ lvalues, rvalues, and moves",
+  "difficulty": "medium",
+  "testId": "cpp_test_value_categories_en",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/value_category",
+    "https://en.cppreference.com/cpp/utility/move",
+    "https://eel.is/c++draft/basic.lval"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Distinguish value categories and understand what std::move actually does.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A named variable expression is an lvalue; temporary results are often prvalues, while expiring resources are xvalues. `std::move` does not move: it presents an expression as an rvalue so a suitable move operation can be selected. A moved-from object remains valid, but its value may be unspecified.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    int number = 5;\n    int& lvalue_reference = number;\n    int&& rvalue_reference = 7;\n    std::cout << \"sum=\" << lvalue_reference + rvalue_reference << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "sum=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <string>\n#include <utility>\n\nint main() {\n    std::string source = \"move\";\n    std::string destination = std::move(source);\n    std::cout << \"destination=\" << destination << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "destination=move",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_value_categories_diagram_en",
+      "caption": "lvalue reference → rvalue reference → std::move → move constructor",
+      "alt": "lvalue reference → rvalue reference → std::move → move constructor"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "std::move alone does not move; a suitable move constructor or assignment must be selected."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "You may destroy or reassign a moved-from object; do not rely on its former value."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Do not return a reference to a local; it dangles after the local lifetime ends."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nstd::move is an rvalue cast; an actual move occurs only if a suitable operation is selected.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic values.cpp -o values && ./values",
+      "showCopyButton": true
+    }
+  ]
+}

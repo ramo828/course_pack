@@ -1,8 +1,8 @@
 {
-  "id": "arduino_buzzer",
-  "title": "Buzzer: xəbərdarlıq siqnalı və ton",
+  "id": "embedded_arduino_buzzer_az",
+  "title": "Buzzer: Arduino ilə ton yaratmaq",
   "difficulty": "easy",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 15,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/advanced-io/tone/",
     "https://docs.arduino.cc/language-reference/en/functions/advanced-io/noTone/"
@@ -10,38 +10,33 @@
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
+      "text": "MƏQSƏD\n",
       "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Aktiv buzzer daxili osilatorla sabit səs çıxarır; passiv piezo elementə isə tezlikli siqnal vermək lazımdır. Passiv piezo ilə tone() fərqli notlar yaratmağa imkan verir.\n\n",
+      "text": "Arduino-nun `tone()` və `noTone()` funksiyalarından istifadə edərək buzzer səsi yaratmağı və dayandırmağı öyrənin. Nümunədə piezo buzzer çıxış kimi istifadə olunur; konkret lövhənin pinini və modul tələblərini işlədilən avadanlığa uyğun yoxlamaq lazımdır.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
+      "text": "İŞ PRİNSİPİ\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Uyğun, az cərəyanlı buzzer-in + pinini D8-ə, − pinini GND-yə qoşun. Modulda S/+ /− yazıları varsa pin sxemini yoxlayın. Güclü buzzer və ya dinamik üçün tranzistor sürücüsü istifadə edin.\n\n",
+      "text": "`tone(pin, frequency)` 50% doluluq əmsallı kvadrat dalğa yaradır. `frequency` hertslə verilir. Seçimli `duration` millisaniyə ilə ölçülür; göstərilmədikdə dalğa `noTone(pin)` çağırılanadək davam edir. Funksiya bloklamır, yəni eskiz işləməyə davam edir. Arduino sənədlərinə görə eyni anda yalnız bir ton yaradıla bilər: başqa pində ton aktivdirsə yeni pin üçün çağırış təsir etmir, eyni pində çağırış isə tezliyi dəyişir.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "diagram",
-      "id": "electronics_circuit_symbols",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
-    },
-    {
       "type": "text",
-      "text": "ARDUINO KODU\n",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
@@ -49,27 +44,51 @@
     {
       "type": "code",
       "language": "cpp",
-      "code": "const byte buzzerPin = 8;\n\nvoid setup() {}\n\nvoid loop() {\n  tone(buzzerPin, 1000);\n  delay(250);\n  noTone(buzzerPin);\n  delay(250);\n}",
+      "code": "const byte buzzerPin = 8;\n\nvoid setup() {\n  pinMode(buzzerPin, OUTPUT);\n  tone(buzzerPin, 880);\n  delay(250);\n  noTone(buzzerPin);\n  delay(100);\n  tone(buzzerPin, 988);\n  delay(250);\n  noTone(buzzerPin);\n}\n\nvoid loop() {}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "text": "Nümunə iki fərqli tonu ardıcıl çalır və hər birini `noTone()` ilə dayandırır. Pin nömrəsi yalnız nümunədir; naqilləmədən əvvəl lövhə və buzzer sənədlərini yoxlayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YAYĞIN SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Müddət saniyə ilə deyil, millisaniyə ilə ölçülür. `tone()` eskizin icrasını saxlamır; `delay()` saxlayır. İki pində eyni vaxtda ton gözləməyin. Arduino sənədlərində `tone()` funksiyasının Mega-dan başqa lövhələrdə 3 və 11-ci pinlərdə PWM çıxışına mane olduğu bildirilir.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik və yoxlama",
-      "text": "Buzzer-in aktiv/passiv olduğunu və cərəyanını etiketdən/texniki sənəd-dən tapın. Arduino pinindən motor, dinamik və ya naməlum güclü yük qidalandırmayın."
+      "title": "Avadanlıq təhlükəsizliyi",
+      "text": "Naqilləmədən əvvəl lövhənin pin imkanlarını və konkret buzzer/modulun tələblərini yoxlayın. Tələbləri lövhənin limitini aşan yükü birbaşa I/O pinindən qidalandırmayın; uyğun sürücü istifadə edin."
     },
     {
       "type": "tip",
-      "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "title": "Reaksiyalı eskizlər üçün",
+      "text": "Ton çalınarkən başqa işlərin də davam etməsi lazımdırsa, uzun `delay()` çağırışları əvəzinə vaxta əsaslanan vəziyyət maşını qurun."
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n`tone()` kvadrat dalğa yaradır; seçimli müddət millisaniyə ilə verilir. Davamlı tonu dayandırmaq üçün `noTone(pin)` çağırın, avadanlığı qoşmazdan əvvəl lövhə və modul tələblərini yoxlayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_circuit_symbols",
+      "caption": "Buzzer çıxış siqnalı və zaman qrafiki"
     }
   ],
   "testId": "embedded_test_arduino_buzzer_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "Lövhənin çıxış pinindən sənədləşdirilmiş buzzer girişinə və GND-yə bağlantını göstərin; modul etiketlərini və lövhəyə aid pin limitlərini qeyd edin. Tezliyi, müddəti və noTone() dayanmasını işarələyən zaman qrafiki əlavə edin."
 }

@@ -1,54 +1,68 @@
 {
-  "id": "arduino_photoresistor",
-  "title": "LDR: işıq ölçən fotorezistor",
+  "id": "embedded_arduino_photoresistor_az",
+  "title": "LDR: fotorezistor və analoq siqnal",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "testId": "embedded_test_arduino_photoresistor_az",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://learn.sparkfun.com/tutorials/voltage-dividers/all"
+    "https://docs.arduino.cc/hardware/uno-rev3"
   ],
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
-      "size": 20,
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "LDR-in müqaviməti işıq artdıqca adətən azalır. Arduino onu təkbaşına oxuya bilməz; sabit rezistorla gərginlik bölücü qurub A0-dan orta nöqtəni ölçürük.\n\n",
+      "text": "LDR-in işıqdan asılı müqavimətini, gərginlik bölücünün rolunu və analoq girişdən xam oxunuşun necə alındığını izah edin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
+      "text": "LDR NƏYİ ÖLÇÜR?\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "5V → LDR → A0 nöqtəsi → 10 kΩ rezistor → GND. İşıqda LDR müqaviməti azaldıqca A0 oxunuşu adətən yüksəlir. LDR və sabit rezistorun yerlərini dəyişsəniz oxunuş istiqaməti tərsinə dəyişər.\n\n",
+      "text": "Fotorezistorun müqaviməti işıqlandırmadan asılı olaraq dəyişir. Lövhənin analoq girişi müqaviməti birbaşa ölçmür; LDR və sabit rezistorla qurulan gərginlik bölücünün orta nöqtəsindəki gərginliyi oxuyur. Konkret LDR-in reaksiyası və həssaslığı modeldən asılıdır.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "GƏRGİNLİK BÖLÜCÜ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Ümumi quruluş: lövhənin sənədlə təsdiqlənmiş qidalanma çıxışı → LDR → ölçmə nöqtəsi → sabit rezistor → GND. Ölçmə nöqtəsini uyğun analoq girişə qoşun. Vout = Vin × Rbottom / (Rtop + Rbottom); Rtop ölçmə nöqtəsinin yuxarısındakı, Rbottom isə aşağısındakı müqavimətdir. LDR-in yuxarı, yoxsa aşağı qolda olmasından asılı olaraq işıq artanda oxunuşun istiqaməti dəyişə bilər. Dəqiq qida gərginliyini, rezistor dəyərini və analoq giriş limitini seçilmiş hissələrin sənədlərindən yoxlayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_voltage_divider",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
+      "caption": "LDR və sabit rezistordan ibarət ümumi gərginlik bölücü; orta nöqtə analoq girişə gedir. Hissələrin yerləri oxunuşun istiqamətinə təsir edir, konkret dəyərlər göstərilmir."
     },
     {
       "type": "text",
-      "text": "SADƏ HESABLAMA\n",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
       "size": 19,
-      "color": "#2E7D32",
+      "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Vout = Vin × Ralt / (Ryuxarı + Ralt). LDR yuxarı qoldadırsa Ralt sabit 10 kΩ olur. Hədd dəyəri otaq işığı və seçilmiş rezistora görə dəyişir.\n\n",
+      "text": "Nümunə Arduino UNO R3 üçündür; A0 yalnız həmin lövhənin analoq girişidir. Serial Monitor-da otağın qaranlıq və işıqlı vəziyyətlərində bir neçə xam oxunuşu müqayisə edin. Tətbiqdə hədd lazımdırsa, onu real dövrə və mühitdəki ölçmələrə görə seçin. Kodda 250 ms fasilə yalnız serial çıxışın tempini məhdudlaşdırır; LDR reaksiyasının göstəricisi deyil. analogRead nəticəsini kalibrləmə və konkret LDR-in cavab əyrisi olmadan lux kimi təqdim etməyin.\n\n",
       "size": 16,
       "color": "#212121"
     },
@@ -62,22 +76,52 @@
     {
       "type": "code",
       "language": "cpp",
-      "code": "const byte ldrPin = A0;\nconst int darkThreshold = 400; // mühitdə Serial Monitor ilə kalibrləyin\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  const int lightValue = analogRead(ldrPin);\n  digitalWrite(LED_BUILTIN, lightValue < darkThreshold ? HIGH : LOW);\n  Serial.println(lightValue);\n  delay(100);\n}",
+      "code": "// UNO R3 üçün nümunə: A0. Başqa lövhədə uyğun analoq pini sənəddən seçin.\nconst uint8_t ldrPin = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int rawReading = analogRead(ldrPin);\n  Serial.println(rawReading);\n  delay(250); // Çıxış tempidir, LDR reaksiyasının göstəricisi deyil.\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "text": "\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
+      "type": "text",
+      "text": "TEZ-TEZ BURAXILAN SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• LDR-i analoq girişə təkbaşına qoşub sabit gərginlik ölçüləcəyini düşünmək.\n• Gərginlik bölücüdə hər LDR üçün eyni sabit rezistorun uyğun olduğunu fərz etmək.\n• LDR ilə rezistorun yerlərini dəyişəndə ölçmə istiqamətinin dəyişə biləcəyini nəzərə almamaq.\n• Xam analoq oxunuşu kalibrləmədən lux vahidi kimi göstərmək.\n• Qidalanmanı və analoq giriş limitini yoxlamadan enerji vermək.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "LDR+rezistor bölücü müqavimət dəyişməsini analoq girişdə ölçülə bilən gərginliyə çevirir. Oxunuş board və qoşulma sxemindən asılı xam dəyərdir; hədd və lux çevirməsi ayrıca kalibrləmə tələb edir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Avadanlığı yoxlayın",
+      "text": "Bu dərs konkret LDR modeli və rezistor dəyəri seçmir. Qidalanma, giriş limitləri və hissə göstəricilərini müvafiq sənədlərdən təsdiqləyin."
+    },
+    {
       "type": "tip",
       "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "text": "Sınaq zamanı yalnız bir dəyişəni — məsələn, işıqlandırmanı — dəyişin və nəticələri qeyd edin."
     }
   ],
-  "testId": "embedded_test_arduino_photoresistor_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "LDR və sabit rezistordan ibarət ümumi gərginlik bölücü; orta nöqtə analoq girişə gedir. Hissələrin yerləri oxunuşun istiqamətinə təsir edir, konkret dəyərlər göstərilmir."
 }

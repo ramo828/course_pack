@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+"""Validate course-pack structure and cross-file references."""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import shutil
+import subprocess
+import json
+import re
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+
+LANGUAGES = ("az", "tr", "en", "ru")
+SNAKE_CASE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+){1,}\b")
+CYRILLIC = re.compile(r"[\u0400-\u04ff]")
+ENGLISH_NON_ENGLISH_TERMS = re.compile(
+    r"\b(?:dersin amacı|konu anlatımı|öğreneceksiniz|bu dərsdə|"
+    r"mövzusunu|öyrənəcəksiniz)\b",
+    re.IGNORECASE,
+)
+
+
+class Validator:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+        self.topic_files: dict[str, dict[str, Any]] = {}
+        self.test_files: dict[str, dict[str, Any]] = {}
+        self.topic_signatures: dict[str, tuple[list[str], int]] = {}
+
+    def error(self, message: str) -> None:
+        self.errors.append(message)
+
+    def read_json(self, path: Path) -> Any:
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            self.error(f"{path.relative_to(self.root)}: invalid JSON/UTF-8: {exc}")
+            return None
+
+    def load_resources(self) -> None:
+        for path in sorted(self.root.glob("courses/*/*/topics/*.json")):
+            data = self.read_json(path)
+            if isinstance(data, dict):
+                self.topic_files[path.relative_to(self.root).as_posix()] = data
+        for path in sorted(self.root.glob("courses/*/*/tests/*.json")):
+            data = self.read_json(path)
+            if isinstance(data, dict):
+                self.test_files[path.relative_to(self.root).as_posix()] = data
+
+        for path in sorted(self.root.rglob("*.json")):
+            if any(part in {"topics", "tests"} for part in path.parts):
+                continue
+            self.read_json(path)
+
+    def validate_xml_and_references(self) -> None:
+        xml_path = self.root / "index.xml"
+        try:
+            tree = ET.parse(xml_path)
+        except (OSError, ET.ParseError) as exc:
+            self.error(f"index.xml: invalid XML: {exc}")
+            return
+
+        topics = list(tree.getroot().iter("topic"))
+        topic_ids: collections.Counter[str] = collections.Counter()
+        test_ids: collections.Counter[str] = collections.Counter()
+        referenced_topics: set[str] = set()
+        referenced_tests: set[str] = set()
+        index_topic_ids: dict[str, str] = {}
+        for entry in topics:
+            topic_id = entry.get("id", "")
+            test_id = entry.get("test", "")
+            file_name = entry.get("file", "")
+            topic_ids[topic_id] += 1
+            test_ids[test_id] += 1
+            if not topic_id or not test_id or not file_name:
+                self.error(f"index.xml: topic has missing id/file/test: {ET.tostring(entry, encoding='unicode')}")
+                continue
+
+            topic_path = self.root / file_name
+            test_path = self.root / "courses" / Path(file_name).parts[1] / Path(file_name).parts[2] / "tests" / f"{test_id}.json" if len(Path(file_name).parts) >= 4 else self.root / f"{test_id}.json"
+            if not topic_path.is_file():
+                self.error(f"index.xml: missing topic file {file_name}")
+                continue
+            referenced_topics.add(file_name)
+            topic = self.topic_files.get(file_name)
+            if not test_path.is_file():
+                self.error(f"index.xml: missing test file {test_path.relative_to(self.root)}")
+                continue
+            test_file_name = test_path.relative_to(self.root).as_posix()
+            referenced_tests.add(test_file_name)
+            test = self.test_files.get(test_file_name)
+            if topic is None or test is None:
+                continue
+
+            index_topic_ids[topic_id] = file_name
+            if topic.get("id") != topic_id:
+                self.error(f"{file_name}: topic id {topic.get('id')!r} != index id {topic_id!r}")
+            if topic.get("testId") != test_id:
+                self.error(f"{file_name}: testId {topic.get('testId')!r} != index test {test_id!r}")
+            if test.get("id") != test_id:
+                self.error(f"{test_file_name}: id {test.get('id')!r} != index test {test_id!r}")
+
+        for topic_id, count in topic_ids.items():
+            if count > 1:
+                self.error(f"index.xml: topic id {topic_id!r} occurs {count} times")
+        for test_id, count in test_ids.items():
+            if count > 1:
+                self.error(f"index.xml: test id {test_id!r} occurs {count} times")
+
+        all_topics = set(self.topic_files)
+        for path in sorted(all_topics - referenced_topics):
+            self.error(f"orphan topic file: {path}")
+        for path in sorted(referenced_topics - all_topics):
+            self.error(f"referenced topic not loaded: {path}")
+
+        topic_ids_json: collections.Counter[str] = collections.Counter()
+        for path, topic in self.topic_files.items():
+            self.validate_topic(path, topic)
+            parts = Path(path).parts
+            locale = parts[2]
+            topic_id = topic.get("id")
+            if isinstance(topic_id, str):
+                topic_ids_json[topic_id] += 1
+            if isinstance(topic_id, str) and not topic_id.endswith(f"_{locale}"):
+                self.error(f"{path}: topic id must end in _{locale}")
+            test_id = topic.get("testId")
+            if isinstance(test_id, str):
+                test_path = f"courses/{parts[1]}/{locale}/tests/{test_id}.json"
+                if test_path not in self.test_files:
+                    self.error(f"{path}: testId has no test file: {test_path}")
+        test_ids_json: collections.Counter[str] = collections.Counter()
+        for path, test in self.test_files.items():
+            parts = Path(path).parts
+            locale = parts[2]
+            test_id = test.get("id")
+            if isinstance(test_id, str):
+                test_ids_json[test_id] += 1
+            if isinstance(test_id, str) and not test_id.endswith(f"_{locale}"):
+                self.error(f"{path}: test id must end in _{locale}")
+            expected_topic_id = (
+                None
+                if isinstance(test_id, str) and "program_test" in test_id
+                else self._topic_id_for_test(path)
+            )
+            self.validate_test(path, test, expected_topic_id)
+        for topic_id, count in topic_ids_json.items():
+            if count > 1:
+                self.error(f"topic JSON id {topic_id!r} occurs {count} times")
+        for test_id, count in test_ids_json.items():
+            if count > 1:
+                self.error(f"test JSON id {test_id!r} occurs {count} times")
+        self.validate_versions()
+        self.validate_locale_parity()
+
+    def _topic_id_for_test(self, test_path: str) -> str:
+        test = self.test_files[test_path]
+        questions = test.get("questions")
+        if isinstance(questions, list) and questions and isinstance(questions[0], dict):
+            return str(questions[0].get("topicId", ""))
+        return ""
+
+    def validate_versions(self) -> None:
+        meta = self.read_json(self.root / "meta.json")
+        changelog = self.read_json(self.root / "changelog.json")
+        try:
+            index = ET.parse(self.root / "index.xml").getroot()
+        except (OSError, ET.ParseError):
+            return
+        versions = {
+            "meta.json": meta.get("version") if isinstance(meta, dict) else None,
+            "index.xml": index.get("version"),
+            "changelog.currentVersion": changelog.get("currentVersion") if isinstance(changelog, dict) else None,
+        }
+        entries = changelog.get("entries") if isinstance(changelog, dict) else None
+        versions["changelog.newestEntry"] = (
+            entries[0].get("version")
+            if isinstance(entries, list) and entries and isinstance(entries[0], dict)
+            else None
+        )
+        if len(set(versions.values())) != 1:
+            self.error(f"release versions do not match: {versions}")
+
+    def validate_test(self, path: str, test: dict[str, Any], topic_id: str | None) -> None:
+        missing = [key for key in ("id", "title", "questions") if key not in test]
+        if missing:
+            self.error(f"{path}: missing required test fields {missing}")
+        questions = test.get("questions")
+        if not isinstance(questions, list):
+            self.error(f"{path}: questions must be an array")
+            return
+        for index, question in enumerate(questions):
+            label = f"{path}: questions[{index}]"
+            if not isinstance(question, dict):
+                self.error(f"{label}: question must be an object")
+                continue
+            required = ("id", "topicId", "type", "prompt", "options", "answer", "explanation")
+            missing = [key for key in required if key not in question]
+            if missing:
+                self.error(f"{label}: missing required question fields {missing}")
+            options = question.get("options")
+            if not isinstance(options, list) or len(options) < 3:
+                self.error(f"{label}: options must contain at least three choices")
+                continue
+            if len(options) != len(set(map(str, options))):
+                self.error(f"{label}: options are not unique")
+            if question.get("answer") not in options:
+                self.error(f"{label}: answer is not one of the options")
+            if question.get("explanation") == question.get("answer"):
+                self.error(f"{label}: explanation duplicates the answer")
+            if topic_id is not None and question.get("topicId") != topic_id:
+                self.error(f"{label}: topicId {question.get('topicId')!r} != {topic_id!r}")
+
+    def validate_topic(self, path: str, topic: dict[str, Any]) -> None:
+        required = ("id", "title", "difficulty", "testId", "sources", "estimatedMinutes", "spans")
+        missing = [key for key in required if key not in topic]
+        if missing:
+            self.error(f"{path}: missing required topic fields {missing}")
+        spans = topic.get("spans")
+        if not isinstance(spans, list):
+            self.error(f"{path}: spans must be an array")
+            return
+        for index, span in enumerate(spans):
+            if not isinstance(span, dict) or not span.get("type"):
+                self.error(f"{path}: spans[{index}] has no type")
+                continue
+            if span.get("type") == "image":
+                image_path = span.get("path")
+                if not image_path:
+                    self.error(f"{path}: spans[{index}] image has no path")
+                elif not (self.root / image_path).is_file():
+                    self.error(f"{path}: spans[{index}] image path does not exist: {image_path}")
+                if not str(span.get("alt", "")).strip():
+                    self.error(f"{path}: spans[{index}] image alt is empty")
+        if topic.get("requires_visual") and not any(
+            isinstance(span, dict) and span.get("type") in {"image", "diagram"}
+            for span in spans
+        ):
+            self.error(f"{path}: requires_visual set without image/diagram span")
+
+        locale = Path(path).parts[2]
+        visible: list[str] = [str(topic.get("title", ""))]
+        code_count = 0
+        types: list[str] = []
+        for span in spans:
+            if not isinstance(span, dict):
+                continue
+            span_type = str(span.get("type", ""))
+            types.append(span_type)
+            if span_type == "code":
+                code_count += 1
+            else:
+                for key in ("text", "title", "description", "alt", "label", "caption"):
+                    if isinstance(span.get(key), str):
+                        visible.append(span[key])
+        text = "\n".join(visible)
+        if locale in {"az", "tr", "en"} and CYRILLIC.search(text):
+            self.error(f"{path}: Cyrillic character in {locale.upper()} visible text")
+        if locale == "tr" and "ə" in text.lower():
+            self.error(f"{path}: Azerbaijani 'ə' found in Turkish visible text")
+        if locale == "en" and ENGLISH_NON_ENGLISH_TERMS.search(text):
+            self.error(f"{path}: likely Turkish/Azerbaijani text in English visible text")
+        visible_without_standard_names = text
+        for standard_name in (
+            "std::out_of_range",
+            "std::numeric_limits",
+            "std::unique_ptr",
+            "unique_ptr",
+            "std::make_unique",
+            "std::bad_alloc",
+            "std::count_if",
+            "count_if",
+            "static_assert",
+            "uint32_t",
+            "string_view",
+            "add_executable",
+            "add_library",
+            "find_package",
+            "compile_commands",
+            "target_include_directories",
+            "target_link_libraries",
+        ):
+            visible_without_standard_names = visible_without_standard_names.replace(
+                standard_name, ""
+            )
+        if SNAKE_CASE.search(visible_without_standard_names):
+            self.error(f"{path}: snake_case identifier may be visible to learners")
+
+        self.topic_signatures[path] = (types, code_count)
+
+    def validate_locale_parity(self) -> None:
+        groups: dict[tuple[str, str], list[tuple[str, str, dict[str, Any]]]] = collections.defaultdict(list)
+        for path, topic in self.topic_files.items():
+            parts = Path(path).parts
+            if len(parts) != 5:
+                continue
+            groups[(parts[1], parts[4])].append((parts[2], path, topic))
+        for (course, filename), entries in groups.items():
+            by_language = {language: (path, topic) for language, path, topic in entries}
+            if set(by_language) != set(LANGUAGES):
+                self.error(
+                    f"locale topic set is incomplete: {course}/{filename}: "
+                    f"found {sorted(by_language)}"
+                )
+            if len(by_language) < 2:
+                continue
+            signatures = []
+            question_counts = []
+            question_ids = []
+            answer_positions = []
+            for language in LANGUAGES:
+                item = by_language.get(language)
+                if item is None:
+                    continue
+                path, topic = item
+                signature = self.topic_signatures.get(path, ([], 0))
+                signatures.append((language, (tuple(signature[0]), signature[1])))
+                test_path = f"courses/{course}/{language}/tests/{topic.get('testId', '')}.json"
+                test = self.test_files.get(test_path)
+                questions = test.get("questions", []) if test else []
+                question_counts.append((language, len(questions) if test else -1))
+                question_ids.append(
+                    (language, tuple(q.get("id") for q in questions if isinstance(q, dict)))
+                )
+                answer_positions.append(
+                    (
+                        language,
+                        tuple(
+                            q.get("options", []).index(q.get("answer"))
+                            if isinstance(q, dict)
+                            and isinstance(q.get("options"), list)
+                            and q.get("answer") in q["options"]
+                            else -1
+                            for q in questions
+                        ),
+                    )
+                )
+            if len({signature for _, signature in signatures}) > 1:
+                self.error(f"locale structure/code-count differs: {course}/{filename}")
+            if len({count for _, count in question_counts}) > 1:
+                self.error(f"locale question-count differs: {course}/{filename}: {question_counts}")
+            if len({ids for _, ids in question_ids}) > 1:
+                self.error(f"locale question IDs/order differs: {course}/{filename}")
+            if len({positions for _, positions in answer_positions}) > 1:
+                self.error(f"locale correct-answer positions differ: {course}/{filename}")
+
+    def validate_native_examples(self) -> None:
+        toolchains = {
+            "c": ("gcc", "c17", ".c"),
+            "cpp": ("g++", "c++20", ".cpp"),
+        }
+        compilers: dict[str, str] = {}
+        for course, (executable, _, _) in toolchains.items():
+            path = shutil.which(executable)
+            if path is None:
+                self.error(f"native example validation requires {executable}")
+            else:
+                compilers[course] = path
+
+        with tempfile.TemporaryDirectory(prefix="course-pack-native-") as temp_dir:
+            temp_path = Path(temp_dir)
+            for topic_path, topic in self.topic_files.items():
+                course = Path(topic_path).parts[1]
+                toolchain = toolchains.get(course)
+                compiler = compilers.get(course)
+                if toolchain is None or compiler is None:
+                    continue
+                _, standard, suffix = toolchain
+                for index, span in enumerate(topic.get("spans", [])):
+                    if (
+                        not isinstance(span, dict)
+                        or span.get("type") != "code"
+                        or span.get("language") != course
+                    ):
+                        continue
+                    source = temp_path / f"example-{index}{suffix}"
+                    source.write_text(str(span.get("code", "")), encoding="utf-8")
+                    try:
+                        result = subprocess.run(
+                            [
+                                compiler,
+                                f"-std={standard}",
+                                "-Wall",
+                                "-Wextra",
+                                "-Wpedantic",
+                                "-Werror",
+                                "-fsyntax-only",
+                                str(source),
+                            ],
+                            capture_output=True,
+                            text=True,
+                            check=False,
+                            timeout=30,
+                        )
+                    except (OSError, subprocess.TimeoutExpired) as exc:
+                        self.error(
+                            f"{topic_path}: code span {index} compile failed to run: {exc}"
+                        )
+                        continue
+                    if result.returncode:
+                        self.error(
+                            f"{topic_path}: code span {index} does not compile: "
+                            f"{result.stdout}{result.stderr}"
+                        )
+
+    def run(self) -> int:
+        self.load_resources()
+        self.validate_xml_and_references()
+        self.validate_native_examples()
+        try:
+            diff_check = subprocess.run(
+                ["git", "diff", "--check"],
+                cwd=self.root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError as exc:
+            self.error(f"git diff --check could not run: {exc}")
+        else:
+            if diff_check.returncode:
+                self.error(f"git diff --check failed: {diff_check.stdout}{diff_check.stderr}")
+        print(f"JSON topic files: {len(self.topic_files)}")
+        print(f"JSON test files: {len(self.test_files)}")
+        print(f"Errors: {len(self.errors)}")
+        for message in self.errors[:100]:
+            print(f"ERROR: {message}")
+        if len(self.errors) > 100:
+            print(f"... {len(self.errors) - 100} additional errors omitted")
+        for message in self.warnings:
+            print(f"WARNING: {message}")
+        return 1 if self.errors else 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args()
+    return Validator(args.root.resolve()).run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

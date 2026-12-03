@@ -1,0 +1,69 @@
+{
+  "id": "cpp_testing_memory_safety_en",
+  "title": "C++ testing and bounds safety",
+  "difficulty": "medium",
+  "testId": "cpp_test_testing_memory_safety_en",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/container/vector/at",
+    "https://en.cppreference.com/w/cpp/container/vector/operator_at",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Write a small test program that checks expected results, use `std::vector::at` for checked indexing, and report test failure through the process exit status.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A small test program compares known inputs with expected results and reports mismatches explicitly. The example uses C++11. `vector::at(i)` throws `std::out_of_range` when the index is outside the vector; `operator[]` does not check bounds and should be used only with a valid index. Test boundary cases separately, handle the exception, and return a nonzero exit status if any check fails. Do not pass an external index directly to `operator[]`.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE AND LAB\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nvoid check(bool condition, const char* name, int& total, int& passed) {\n    ++total;\n    if (condition) {\n        ++passed;\n    } else {\n        std::cerr << \"FAIL: \" << name << '\\n';\n    }\n}\n\nint main() {\n    const std::vector<int> readings{18, 22, 25};\n    int total = 0;\n    int passed = 0;\n\n    check(readings.at(0) == 18, \"first reading\", total, passed);\n    check(readings.at(2) == 25, \"last valid index\", total, passed);\n\n    bool rejected = false;\n    try {\n        (void)readings.at(readings.size());\n    } catch (const std::out_of_range&) {\n        rejected = true;\n    }\n    check(rejected, \"index at size is rejected\", total, passed);\n\n    std::cout << passed << '/' << total << \" checks passed\\n\";\n    return passed == total ? 0 : 1;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "The expected output is `3/3 checks passed`, and the program returns 0. `readings.at(readings.size())` is the boundary case; the exception is caught so the test can continue. Deliberately make one check fail and verify that the program reports failure and returns a nonzero status.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Reading an out-of-range index with `operator[]`.\n• Letting an exception from `at()` escape without deciding how the program should handle it.\n• Failing to make a check affect the process exit status.\n• Running a test but ignoring its exit status.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Write small, repeatable checks, test boundary indices explicitly, and report failure with a diagnostic and nonzero exit status.\n"
+    }
+  ]
+}

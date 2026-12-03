@@ -1,0 +1,112 @@
+{
+  "id": "cpp_lambdas_en",
+  "title": "C++ lambda expressions and captures",
+  "difficulty": "medium",
+  "testId": "cpp_test_lambdas_en",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/lambda",
+    "https://en.cppreference.com/cpp/algorithm/for_each",
+    "https://eel.is/c++draft/expr.prim.lambda"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Write lambda expressions, capture variables by value or reference, and reason about lifetimes.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A lambda creates an unnamed callable object. Its capture list determines how surrounding variables are made available in the body. Capturing by value stores a copy; capturing by reference refers to the original object. If a lambda is stored and called later, referenced objects must outlive its use.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    const int factor = 3;\n    const auto scale = [factor](int value) { return factor * value; };\n    std::cout << \"scaled=\" << scale(4) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "scaled=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> values{1, 2, 3, 4};\n    int total = 0;\n    std::for_each(values.begin(), values.end(), [&total](int value) {\n        total += value;\n    });\n    std::cout << \"total=\" << total << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "total=10",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_lambdas_diagram_en",
+      "caption": "capture list → lambda body → callable object",
+      "alt": "capture list → lambda body → callable object"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Capturing a short-lived local by reference in a longer-lived lambda can leave a dangling reference."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Use `[]` when nothing is needed from the surrounding scope; capture only what the lambda needs."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "`[&]` can capture every local by reference; storing that lambda beyond the function can create lifetime bugs."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nValue capture stores a copy; reference capture requires the original object to remain alive.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic lambdas.cpp -o lambdas && ./lambdas",
+      "showCopyButton": true
+    }
+  ]
+}

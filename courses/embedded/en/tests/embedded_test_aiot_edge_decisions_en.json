@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "aiot_edge_decisions",
+      "topicId": "embedded_aiot_edge_decisions_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Turning a model prediction into a safe decision” correctly?",
+      "prompt": "Before an embedded device acts on a model prediction, what should the application do?",
       "options": [
-        "TensorFlow Lite for Microcontrollers (TFLM) is a small C/C++ runtime for running a prepared TensorFlow Lite model on a microcontroller, often without internet.",
-        "IoT devices connect to a network and send data.",
-        "We usually do not train a model on the microcontroller itself.",
-        "A model only makes a prediction"
+        "Send the model output directly to an actuator without application logic.",
+        "Validate the sensor input and apply the safety policy before deciding whether to act.",
+        "Treat the prediction as proof that the sensor data is valid.",
+        "Replace the application logic with the model."
       ],
-      "answer": "A model only makes a prediction",
-      "explanation": "A model only makes a prediction"
+      "answer": "Validate the sensor input and apply the safety policy before deciding whether to act.",
+      "explanation": "A model produces a prediction, not a complete safety decision. The application must check inputs and decide whether the result warrants an action."
     },
     {
       "id": "q2",
-      "topicId": "aiot_edge_decisions",
+      "topicId": "embedded_aiot_edge_decisions_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Turning a model prediction into a safe decision” is accurate?",
+      "prompt": "What is the appropriate response when a sensor reading is invalid or model confidence is low?",
       "options": [
-        "Collect and label examples on a computer, train and evaluate a small model there, then convert it to a supported format and run inference on the board.",
-        "AIoT (Artificial Intelligence of Things) adds machine-learning decisions: a device can interpret sensor readings instead of only forwarding them.",
-        "the Arduino program decides when to act on it.",
-        "It does not train the model"
+        "Keep the last actuator command even if it may be unsafe.",
+        "Treat the model output as certain and continue.",
+        "Use the invalid reading as an ordinary model input.",
+        "Keep the predefined safe behavior and handle the result as uncertain."
       ],
-      "answer": "the Arduino program decides when to act on it.",
-      "explanation": "the Arduino program decides when to act on it."
+      "answer": "Keep the predefined safe behavior and handle the result as uncertain.",
+      "explanation": "The lesson recommends a predefined safe state for invalid input or low confidence instead of allowing an uncertain prediction to trigger an action."
     },
     {
       "id": "q3",
-      "topicId": "aiot_edge_decisions",
+      "topicId": "embedded_aiot_edge_decisions_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Turning a model prediction into a safe decision”?",
+      "prompt": "How should an application choose a model-confidence threshold for an action?",
       "options": [
-        "For example, a microphone can recognize a simple clap locally, or a vibration sensor can flag a pattern that may indicate a machine problem.",
-        "If confidence is low or the sensor is faulty, keep the device in a predefined safe state.",
-        "A simple path: 1) read the sensor correctly",
-        "training and conversion usually happen on a computer."
+        "Evaluate candidate thresholds with representative test data; confidence values are model-dependent.",
+        "Use 0.85 for every model because it appears in the example code.",
+        "Tune it only on the training examples.",
+        "Use the same threshold for every sensor and operating condition."
       ],
-      "answer": "If confidence is low or the sensor is faulty, keep the device in a predefined safe state.",
-      "explanation": "If confidence is low or the sensor is faulty, keep the device in a predefined safe state."
+      "answer": "Evaluate candidate thresholds with representative test data; confidence values are model-dependent.",
+      "explanation": "The meaning of a confidence value varies by model, so the lesson calls for selecting thresholds with test data rather than copying a universal number."
     },
     {
       "id": "q4",
-      "topicId": "aiot_edge_decisions",
+      "topicId": "embedded_aiot_edge_decisions_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Turning a model prediction into a safe decision” lesson is correct?",
+      "prompt": "Why should inference input shape, sampling rate, and normalization match the training setup?",
       "options": [
-        "Local decisions are faster, can work without internet, and may avoid sending raw audio or personal data to the cloud.",
-        "`model_data.h` is a generated project file containing the converted model bytes.",
-        "2) collect fixed-length windows",
-        "For example, if a vibration model says “unusual,” record the result and check more samples rather than declaring a failure immediately."
+        "That makes the model retrain itself on the microcontroller.",
+        "That guarantees correct predictions in every environment.",
+        "The model expects inputs in the representation it was trained to process; changes can invalidate its behavior.",
+        "That removes the need to validate sensor readings."
       ],
-      "answer": "For example, if a vibration model says “unusual,” record the result and check more samples rather than declaring a failure immediately.",
-      "explanation": "For example, if a vibration model says “unusual,” record the result and check more samples rather than declaring a failure immediately."
+      "answer": "The model expects inputs in the representation it was trained to process; changes can invalidate its behavior.",
+      "explanation": "The model learned from a particular input shape and scale. A different representation changes what it receives and can make its predictions unreliable."
     }
   ]
 }

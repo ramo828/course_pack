@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_tr",
       "type": "multiple_choice",
-      "prompt": "“1-Wire: DS18B20 sıcaklık sensörü” dersinin temel fikrini doğru anlatan seçenek hangisidir?",
+      "prompt": "Birden fazla uyumlu DS18B20 aynı 1-Wire veriyolunu paylaşıyor. Belirli bir sensörü seçip okumak için hangi yöntem uygundur?",
       "options": [
-        "CAN, gürültüye dayanıklı diferansiyel ve mesaj temelli bir veriyoludur",
-        "I2S, dijital ses için bit saati (BCLK), word select (WS/LRCLK) ve veri hatlarını kullanır.",
-        "UART, iki cihaz arasında TX/RX ve ortak GND ile asenkron seri haberleşmedir",
-        "1-Wire, az sayıda kabloyla uyumlu aygıtları aynı veriyolunda birleştirir"
+        "Her sensörü ayrı bir OneWire veri pinine bağlamak.",
+        "Sensörü adresiyle seçip aynı veriyolundan okumak.",
+        "Her sensör için ayrı bir UART baud hızı ayarlamak.",
+        "Ortak veri hattını pull-up direnci olmadan bırakmak."
       ],
-      "answer": "1-Wire, az sayıda kabloyla uyumlu aygıtları aynı veriyolunda birleştirir",
-      "explanation": "1-Wire, az sayıda kabloyla uyumlu aygıtları aynı veriyolunda birleştirir"
+      "answer": "Sensörü adresiyle seçip aynı veriyolundan okumak.",
+      "explanation": "Uyumlu aygıtlar aynı 1-Wire veriyolunu paylaşabilir; kütüphane belirli bir sensörü adresiyle okumayı da destekler."
     },
     {
       "id": "q2",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_tr",
       "type": "multiple_choice",
-      "prompt": "“1-Wire: DS18B20 sıcaklık sensörü” hakkında hangi ek bilgi doğrudur?",
+      "prompt": "Örnekte `getTempCByIndex(0)` sonucu `DEVICE_DISCONNECTED_C` olduğunda program nasıl davranmalıdır?",
       "options": [
-        "araç ECU'ları, endüstriyel kontrol ve robotlarda kullanılır.",
-        "baud hızları eşleşmelidir.",
-        "DS18B20 dijital sıcaklık ölçer ve benzersiz bir kimliği vardır.",
-        "Dijital mikrofon, DAC ve ses codec'leri arasında çalışır"
+        "Sonucu koşulsuz olarak 0°C yapmak.",
+        "Sonucu normal bir sıcaklık ölçümü gibi yazdırmak.",
+        "Sensörün bağlantısının kesildiğini kabul edip sonucu sıcaklık ölçümünden ayrı işlemek.",
+        "Aynı pin üzerinden bir I2C isteği göndermek."
       ],
-      "answer": "DS18B20 dijital sıcaklık ölçer ve benzersiz bir kimliği vardır.",
-      "explanation": "DS18B20 dijital sıcaklık ölçer ve benzersiz bir kimliği vardır."
+      "answer": "Sensörün bağlantısının kesildiğini kabul edip sonucu sıcaklık ölçümünden ayrı işlemek.",
+      "explanation": "Örnek bu özel sonucu denetler; böylece bağlantısı kesilen bir sensörün sonucu ölçülmüş sıcaklık gibi gösterilmez."
     },
     {
       "id": "q3",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_tr",
       "type": "multiple_choice",
-      "prompt": "“1-Wire: DS18B20 sıcaklık sensörü” uygulanırken hangi pratik ayrıntı dikkate alınmalıdır?",
+      "prompt": "1-Wire veri hattının doğru çalışması için hangi bağlantı ayrıntısı gereklidir?",
       "options": [
-        "ESP32'de TWAI, CAN 2.0 controller çevrebirimi API'sinin adıdır",
-        "I2C, SDA/SCL ve adresleri paylaşan çok cihazlı bir veriyoludur",
-        "Veri hattında uygun pull-up direnci gerekir",
-        "UART veya I2C değildir."
+        "Veri hattına uygun bir pull-up direnci bağlamak.",
+        "Veri hattını pull-down direnciyle GND'ye çekmek.",
+        "Veriyoluna bir SCK saat hattı eklemek.",
+        "Her sensöre ayrı bir chip-select hattı ayırmak."
       ],
-      "answer": "Veri hattında uygun pull-up direnci gerekir",
-      "explanation": "Veri hattında uygun pull-up direnci gerekir"
+      "answer": "Veri hattına uygun bir pull-up direnci bağlamak.",
+      "explanation": "Ders, veri hattı için uygun bir pull-up gerektiğini belirtir; direnç seçimi kart ve veriyolu koşullarına uygun olmalıdır."
     },
     {
       "id": "q4",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_tr",
       "type": "multiple_choice",
-      "prompt": "“1-Wire: DS18B20 sıcaklık sensörü” dersinde verilen hangi ifade doğrudur?",
+      "prompt": "Örnekte sıcaklık ölçümünü almak için hangi işlem sırası kullanılıyor?",
       "options": [
-        "controller pinleri CAN kablosuna doğrudan bağlanamaz.",
-        "pull-up dirençleri gerekir.",
-        "Örnekleme hızı, slot genişliği ve mono/stereo biçimi eşleşmelidir.",
-        "uzun kabloda topoloji ve besleme önemlidir."
+        "Önce `getTempCByIndex(0)`, sonra `requestTemperatures()` çağırmak.",
+        "Her okumadan önce `sensors.begin()` çağırıp dönüşüm istememek.",
+        "Önce `delay()` çağırıp sonra OneWire nesnesini yeniden oluşturmak.",
+        "Önce `sensors.requestTemperatures()`, ardından `sensors.getTempCByIndex(0)` çağırmak."
       ],
-      "answer": "uzun kabloda topoloji ve besleme önemlidir.",
-      "explanation": "uzun kabloda topoloji ve besleme önemlidir."
+      "answer": "Önce `sensors.requestTemperatures()`, ardından `sensors.getTempCByIndex(0)` çağırmak.",
+      "explanation": "Örneğin döngüsünde önce sıcaklık dönüşümü istenir, ardından ilk sensör okunur; bağlantı kesilme sonucu ayrıca denetlenir."
     }
   ]
 }

@@ -1,0 +1,115 @@
+{
+  "id": "cpp_algorithms_en",
+  "title": "Standard algorithms in C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_algorithms_en",
+  "sources": [
+    "https://en.cppreference.com/cpp/algorithm",
+    "https://en.cppreference.com/cpp/container/vector"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn to use preprocessor macros and standard algorithms correctly.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Standard algorithms work independently of a container and accept iterator ranges. `std::count_if` counts elements matching a predicate; `std::transform` can replace values with transformed results.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the output.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> values{1, 2, 3, 4};\n    const auto even_count = std::count_if(values.begin(), values.end(), [](int value) {\n        return value % 2 == 0;\n    });\n    std::cout << even_count << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "2",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_algorithms_diagram",
+      "caption": "A flow from preprocessing or algorithm input to the resulting output.",
+      "alt": "A flow from preprocessing or algorithm input to the resulting output."
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Remember that an algorithm range is `[first, last)`: the final iterator is excluded. Do not pass an iterator invalidated by a container mutation."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "The predicate and unary operation must work with the element types in the range. Bound input sizes and account for arithmetic limits in transformations."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 3, 4};\n    std::transform(values.begin(), values.end(), values.begin(), [](int value) {\n        return value * value;\n    });\n    bool first = true;\n    for (int value : values) {\n        if (!first) {\n            std::cout << ' ';\n        }\n        std::cout << value;\n        first = false;\n    }\n    std::cout << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "4 9 16",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Prefer reusable algorithms, define the range correctly, and never pass invalidated iterators."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nAlgorithms operate on iterator ranges; `count_if` counts matches and `transform` applies a conversion operation to each element.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic algorithms.cpp -o algorithms && ./algorithms",
+      "showCopyButton": true
+    }
+  ]
+}

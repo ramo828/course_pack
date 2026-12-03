@@ -1,0 +1,120 @@
+{
+  "id": "cpp_ownership_transfer_ru",
+  "title": "Единоличное владение и перемещение в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_ownership_transfer_ru",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+    "https://en.cppreference.com/w/cpp/language/raii",
+    "https://en.cppreference.com/w/cpp/container/vector"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите динамическое выделение памяти, владение и безопасное освобождение ресурсов.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "RAII связывает время жизни ресурса со временем жизни объекта. `std::unique_ptr` задаёт единственного владельца; перемещение передаёт владение другому объекту. `std::vector` может управлять памятью элементов, включая умные указатели.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите результат.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto source = std::make_unique<int>(7);\n    auto target = std::move(source);\n    std::cout << *target << ' ' << static_cast<bool>(source) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7 0",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Перемещение передаёт владение; исходный указатель не разыменовывается.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_ownership_transfer_diagram",
+      "caption": "Владелец → перемещение → новый владелец → очистка",
+      "alt": "Владелец → перемещение → новый владелец → очистка"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "После перемещения исходный `unique_ptr` пуст; обращайтесь к ресурсу через нового владельца. `std::move` сам не перемещает ресурс, а разрешает вызвать операцию перемещения."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Предпочитайте `std::make_unique` и стандартные контейнеры сырым `new` и `delete`. При неудачном выделении возможно исключение `std::bad_alloc`; RAII обеспечивает очистку при обычном выходе и исключении."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    std::vector<std::unique_ptr<int>> values;\n    values.push_back(std::make_unique<int>(4));\n    values.push_back(std::make_unique<int>(6));\n    std::cout << *values[0] + *values[1] << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "10",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Предпочитайте единоличное владение ручному управлению памятью; ресурсом должен управлять только один объект."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nЯвно показывайте владение, перемещайте уникального владельца и не разыменовывайте перемещённый указатель. Не создавайте двух владельцев одного ресурса.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic memory.cpp -o memory && ./memory",
+      "showCopyButton": true
+    }
+  ]
+}

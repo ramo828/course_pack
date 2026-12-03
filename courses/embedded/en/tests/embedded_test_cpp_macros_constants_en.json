@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_macros_constants",
+      "topicId": "embedded_cpp_macros_constants_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Arduino C++: #define, const, and constexpr” correctly?",
+      "prompt": "What does the preprocessor do with an object-like `#define` before compilation?",
       "options": [
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255",
-        "`#define` performs textual substitution before compilation",
-        "An interrupt handler responds to a short event without waiting for the main loop.",
-        "Everyday counting uses decimal, whose place weights are powers of 10."
+        "It creates a typed variable with block scope.",
+        "It evaluates the value as a C++ constant expression.",
+        "It substitutes the defined token sequence in the source text.",
+        "It selects a board-specific branch in every conditional automatically."
       ],
-      "answer": "`#define` performs textual substitution before compilation",
-      "explanation": "`#define` performs textual substitution before compilation"
+      "answer": "It substitutes the defined token sequence in the source text.",
+      "explanation": "The preprocessor replaces the macro name with its replacement text before the C++ compiler processes the program. A macro is not a typed, scoped variable, which is why `constexpr` is usually a better choice for a value."
     },
     {
       "id": "q2",
-      "topicId": "cpp_macros_constants",
+      "topicId": "embedded_cpp_macros_constants_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Arduino C++: #define, const, and constexpr” is accurate?",
+      "prompt": "Why can `DOUBLE_BAD(1 + 2)` produce an unexpected result with `#define DOUBLE_BAD(x) x * 2`?",
       "options": [
-        "`volatile` tells the compiler a value may change unexpectedly so it reloads it from memory",
-        "it is not a typed, scoped variable.",
-        "`uint8_t` is explicitly 8 bits.",
-        "Binary uses only `0` and `1`"
+        "The preprocessor converts every `+` into `*`.",
+        "Text substitution yields `1 + 2 * 2` without grouping the argument.",
+        "The macro runs after the linker has resolved symbols.",
+        "The expression is evaluated using hexadecimal arithmetic."
       ],
-      "answer": "it is not a typed, scoped variable.",
-      "explanation": "it is not a typed, scoped variable."
+      "answer": "Text substitution yields `1 + 2 * 2` without grouping the argument.",
+      "explanation": "The macro substitutes the argument literally, so normal operator precedence makes the expansion evaluate as `1 + (2 * 2)`. An inline function evaluates the argument as a function parameter and avoids this macro-precedence trap."
     },
     {
       "id": "q3",
-      "topicId": "cpp_macros_constants",
+      "topicId": "embedded_cpp_macros_constants_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Arduino C++: #define, const, and constexpr”?",
+      "prompt": "Which statement correctly distinguishes `const` from `constexpr`?",
       "options": [
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "it does not make an operation atomic, prevent races, or transfer data.",
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible."
+        "`#define` always creates a typed constant with a scope.",
+        "`const` always requires a compile-time constant initializer.",
+        "`constexpr` values may be changed after initialization.",
+        "`constexpr` requires a constant expression; `const` prevents modification but need not be a compile-time constant."
       ],
-      "answer": "`constexpr` is a typed C++ value evaluated at compile time when possible.",
-      "explanation": "`constexpr` is a typed C++ value evaluated at compile time when possible."
+      "answer": "`constexpr` requires a constant expression; `const` prevents modification but need not be a compile-time constant.",
+      "explanation": "Both are typed C++ declarations, but `const` only prevents later modification. A `constexpr` variable must be initialized with a constant expression, so it can be used where a compile-time constant is required."
     },
     {
       "id": "q4",
-      "topicId": "cpp_macros_constants",
+      "topicId": "embedded_cpp_macros_constants_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Arduino C++: #define, const, and constexpr” lesson is correct?",
+      "prompt": "What does `#if defined(ARDUINO_ARCH_ESP32)` do in a board-specific source file?",
       "options": [
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "`const` prevents modification but is not always a compile-time constant.",
-        "Set a flag in the handler and do the work in `loop()`.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`."
+        "It checks the board model while the program is running.",
+        "It defines `ARDUINO_ARCH_ESP32` if it was not already defined.",
+        "It links every ESP32 library into the program.",
+        "It includes the following branch only when that macro is defined during preprocessing."
       ],
-      "answer": "`const` prevents modification but is not always a compile-time constant.",
-      "explanation": "`const` prevents modification but is not always a compile-time constant."
+      "answer": "It includes the following branch only when that macro is defined during preprocessing.",
+      "explanation": "`defined(...)` tests whether the build has supplied the macro, and `#if` selects the matching source branch before compilation. It is not a run-time board check; the build configuration controls which branch is compiled."
     }
   ]
 }

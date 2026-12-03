@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "arduino_millis_timing",
+      "topicId": "embedded_arduino_millis_timing_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “millis(): timing and button input without delay” correctly?",
+      "prompt": "What is the main benefit of checking periodic work with `millis()` instead of `delay()`?",
       "options": [
-        "`delay` prevents other work during the wait.",
-        "Everyday counting uses decimal, whose place weights are powers of 10.",
-        "`#define` performs textual substitution before compilation",
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255"
+        "`millis()` pauses the loop until the interval expires.",
+        "The program can check elapsed time and do other work between checks.",
+        "`millis()` runs each output on a separate thread.",
+        "It changes the LED automatically at the requested interval."
       ],
-      "answer": "`delay` prevents other work during the wait.",
-      "explanation": "`delay` prevents other work during the wait."
+      "answer": "The program can check elapsed time and do other work between checks.",
+      "explanation": "The function reports the elapsed-time count rather than holding execution, so the loop can poll it while continuing other steps."
     },
     {
       "id": "q2",
-      "topicId": "arduino_millis_timing",
+      "topicId": "embedded_arduino_millis_timing_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “millis(): timing and button input without delay” is accurate?",
+      "prompt": "How should the sketch check whether its 500 ms interval has elapsed?",
       "options": [
-        "Binary uses only `0` and `1`",
-        "`uint8_t` is explicitly 8 bits.",
-        "`millis()` returns elapsed milliseconds",
-        "it is not a typed, scoped variable."
+        "Compare `now` directly with 500.",
+        "Call `delay(500)` at the end of each loop.",
+        "Test `now - previousMs` and update `previousMs` when the interval passes.",
+        "Check whether `now % 500 == 0`."
       ],
-      "answer": "`millis()` returns elapsed milliseconds",
-      "explanation": "`millis()` returns elapsed milliseconds"
+      "answer": "Test `now - previousMs` and update `previousMs` when the interval passes.",
+      "explanation": "Measuring from the saved start time avoids blocking the loop; updating that baseline begins the next interval."
     },
     {
       "id": "q3",
-      "topicId": "arduino_millis_timing",
+      "topicId": "embedded_arduino_millis_timing_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “millis(): timing and button input without delay”?",
+      "prompt": "Which approach supports elapsed-time checks when a 32-bit timer counter rolls over?",
       "options": [
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "compare elapsed time to schedule LED, sensor, and communication work cooperatively.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible."
+        "Rely on overflow of a signed subtraction.",
+        "Use an unsigned elapsed-time difference, with the measured interval much shorter than a full counter cycle.",
+        "The program automatically runs every event missed during rollover.",
+        "`millis()` resets to zero every 500 ms."
       ],
-      "answer": "compare elapsed time to schedule LED, sensor, and communication work cooperatively.",
-      "explanation": "compare elapsed time to schedule LED, sensor, and communication work cooperatively."
+      "answer": "Use an unsigned elapsed-time difference, with the measured interval much shorter than a full counter cycle.",
+      "explanation": "Unsigned arithmetic wraps within its type's range; subtraction can therefore represent a short elapsed interval across the counter's rollover."
     },
     {
       "id": "q4",
-      "topicId": "arduino_millis_timing",
+      "topicId": "embedded_arduino_millis_timing_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “millis(): timing and button input without delay” lesson is correct?",
+      "prompt": "Which limitation matters when deadlines require hard real-time behavior?",
       "options": [
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "Unsigned subtraction handles counter rollover.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "`const` prevents modification but is not always a compile-time constant."
+        "Every `loop()` step starts at exactly the same millisecond.",
+        "`millis()` guarantees hard real-time behavior on every board.",
+        "`millis()` alone does not guarantee a hard real-time deadline.",
+        "`delay()` is always the best choice for precise timing."
       ],
-      "answer": "Unsigned subtraction handles counter rollover.",
-      "explanation": "Unsigned subtraction handles counter rollover."
+      "answer": "`millis()` alone does not guarantee a hard real-time deadline.",
+      "explanation": "Other work can postpone the next check; choose a board-appropriate timer, interrupt, or RTOS mechanism when deadlines must be met."
     }
   ]
 }

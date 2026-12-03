@@ -1,0 +1,117 @@
+{
+  "id": "cpp_containers_en",
+  "title": "Standard containers in C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_containers_en",
+  "sources": [
+    "https://en.cppreference.com/cpp/container/array",
+    "https://en.cppreference.com/cpp/container/vector",
+    "https://en.cppreference.com/cpp/algorithm/sort",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn to choose vector or array, iterate with range-for, and sort elements.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`std::vector` stores a contiguous sequence whose size can change; `std::array` stores a fixed number of elements known at compile time. A range-for loop visits elements in order, and `std::sort` sorts an array’s elements.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the output.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> scores{3, 5, 8};\n    int total = 0;\n    for (int score : scores) {\n        total += score;\n    }\n    std::cout << total << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "16",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_containers_diagram",
+      "caption": "A container stores ordered elements for an algorithm to process.",
+      "alt": "A container stores ordered elements for an algorithm to process."
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "When a `vector` grows, its capacity can change and pointers, references, or iterators can be invalidated. `operator[]` does not check bounds; use `at()` for checked access and do not rely on old iterators after growth."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Choose a collection based on its size and mutation needs. Use an iterator only with its owning container, and validate external indices."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <array>\n#include <iostream>\n\nint main() {\n    std::array<int, 3> values{9, 1, 4};\n    std::sort(values.begin(), values.end());\n    bool first = true;\n    for (int value : values) {\n        if (!first) {\n            std::cout << ' ';\n        }\n        std::cout << value;\n        first = false;\n    }\n    std::cout << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "1 4 9",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Containers manage storage; bound user-controlled sizes and account for iterator invalidation."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nvector has dynamic size; array’s size is part of its type. Both provide ordered access to their elements.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic containers.cpp -o containers && ./containers",
+      "showCopyButton": true
+    }
+  ]
+}

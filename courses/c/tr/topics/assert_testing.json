@@ -1,0 +1,81 @@
+{
+  "id": "c_assert_testing_tr",
+  "title": "C'de assert ile basit testler",
+  "difficulty": "medium",
+  "testId": "c_test_assert_testing_tr",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Basit C testleri için `assert` makrosunu kullanın ve `NDEBUG` ile nasıl devre dışı kaldığını öğrenin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`<assert.h>` içindeki `assert(koşul)`, koşul sıfır olduğunda tanılama bilgisi verir ve programı durdurur. `NDEBUG`, başlık eklenmeden önce tanımlanmışsa `assert` hiçbir şey yapmaz. Bu nedenle test programını `NDEBUG` olmadan derleyin ve assert koşullarına işlev çağrısı gibi yan etkiler koymayın. `assert`, programın iç varsayımlarını sınamak içindir; kullanıcı girdisini doğrulamak için açık hata/durum kodları kullanın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#ifdef NDEBUG\n#error \"Build this test without NDEBUG\"\n#endif\n#include <assert.h>\n#include <stdio.h>\n\nint add(int left, int right) {\n    return left + right;\n}\n\nint main(void) {\n    assert(add(2, 3) == 5);\n    assert(add(-2, 2) == 0);\n    puts(\"2 checks passed\");\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Her assert ifadesi yan etkisiz bir koşulu sınar. Koşul başarısız olursa tanılama yazılır ve program durur; iki denetim de geçerse `2 checks passed` yazdırılır.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_assert_testing_flow_tr",
+      "caption": "Test derlemesi: NDEBUG yok → assert koşullarını sınar → başarısızlıkta tanılama ve durma, başarılıysa testlerin geçmesi",
+      "alt": "Test derlemesi: NDEBUG yok → assert koşullarını sınar → başarısızlıkta tanılama ve durma, başarılıysa testlerin geçmesi"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Makroların `NDEBUG` ile kapatılmış olabileceğini unutup sonuca güvenmek.\n• Assert koşuluna değişiklik veya önemli bir işlev çağrısı koymak.\n• Kullanıcı girdisini yalnızca `assert` ile doğrulamak.\n• Başarısız assert'in sıradan bir hata kodu döndüreceğini beklemek.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Test derlemesinde `NDEBUG` tanımlı olmadığını doğrulayın, assert içinde yan etkilerden kaçının ve dış girdiler için ayrı hata yönetimi kullanın.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Test akışını gösterin: NDEBUG tanımlı değil, assert koşulu denetlenir, başarısızlık programı durdurur, başarı sonraki denetime geçer."
+}

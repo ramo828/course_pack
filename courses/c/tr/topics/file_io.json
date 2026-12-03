@@ -1,0 +1,116 @@
+{
+  "id": "c_file_io_tr",
+  "title": "C standart giriş ve çıkış",
+  "difficulty": "medium",
+  "testId": "c_test_file_io_tr",
+  "sources": [
+    "https://en.cppreference.com/c/io/fgets",
+    "https://en.cppreference.com/c/io/snprintf",
+    "https://en.cppreference.com/w/c/io"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "fgets ile satır okumayı, snprintf ile sınırlı biçimlendirmeyi ve G/Ç hatalarını denetlemeyi öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "stdio.h, stdin, stdout ve stderr standart akışları ile biçimli G/Ç işlevlerini tanımlar. fgets, verilen arabellek boyutunun en fazla bir eksiği kadar karakter okur ve başarılıysa NUL ile bitirir. snprintf çıktıyı arabellek boyutuyla sınırlar; kesilmeyi anlamak için dönüş uzunluğunu denetleyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "SATIR OKU\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Programı çalıştırmadan önce çıktıyı tahmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char line[32];\n    if (fgets(line, sizeof line, stdin) == NULL) {\n        return 1;\n    }\n    line[strcspn(line, \"\\n\")] = '\\0';\n    printf(\"Hello, %s\\n\", line);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Hello, Ada",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "BİÇİMLİ YAZDIRMA\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    char message[32];\n    int length = snprintf(message, sizeof message, \"item=%d\", 7);\n    if (length < 0 || (size_t)length >= sizeof message) {\n        return 1;\n    }\n    puts(message);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "item=7",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_file_io_flow_tr",
+      "caption": "stdin → fgets → boyutu denetle → stdout",
+      "alt": "stdin → fgets → boyutu denetle → stdout"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "fgets bir satırı birkaç parçaya bölebilir; satır sonu yoksa arabellek dolmuş olabilir."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "fgets başarısız olduğunda arabelleği kullanmayın. snprintf için negatif dönüş hata, arabellek boyutuna eşit veya daha büyük dönüş ise kesilme anlamına gelir."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Biçim dizgesini sabit tutun: kullanıcı metnini biçim olarak geçirmeyin. Denetlenmeyen bir biçim dizgesi biçim dizgesi güvenlik açığına ve bellek bozulmasına yol açabilir."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nfgets ile sınırlandırılmış okuyun, snprintf ile sınırlandırılmış biçimlendirin ve dönüş değerlerini denetleyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic io.c -o io && printf 'Ada\\n' | ./io",
+      "showCopyButton": true
+    }
+  ]
+}

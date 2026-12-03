@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "ota_transport_choices",
+      "topicId": "embedded_ota_transport_choices_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Update paths: USB, local Wi-Fi, remote Wi-Fi, and SD” correctly?",
+      "prompt": "A board is nearby and a cable can be used. Which update path is simple but not remote?",
       "options": [
-        "OTA (Over-The-Air) updates a device over a network instead of plugging in a USB cable.",
-        "There are several ways to deliver firmware to a board.",
-        "For safer ESP32 updates, flash can hold the running application and another app slot.",
-        "This example uploads from Arduino IDE to a supported ESP32 on the same Wi-Fi network."
+        "A remote HTTPS download initiated by the device.",
+        "A USB/serial upload through the board's bootloader.",
+        "A local Wi-Fi update over the network.",
+        "An SD-card update performed on an offline device."
       ],
-      "answer": "There are several ways to deliver firmware to a board.",
-      "explanation": "There are several ways to deliver firmware to a board."
+      "answer": "A USB/serial upload through the board's bootloader.",
+      "explanation": "USB/serial is convenient when a computer can reach the board with a cable. That connection does not provide a remote update path."
     },
     {
       "id": "q2",
-      "topicId": "ota_transport_choices",
+      "topicId": "embedded_ota_transport_choices_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Update paths: USB, local Wi-Fi, remote Wi-Fi, and SD” is accurate?",
+      "prompt": "What distinguishes an OTA update from a local IDE upload over USB?",
       "options": [
-        "Choose based on whether you can reach the device, available networks and storage, and how it can recover after a failed update.",
-        "The first setup still needs USB: install a sketch with Wi-Fi and OTA support over the cable, then later uploads can use the network.",
-        "For example, new firmware can be sent over Wi-Fi to a greenhouse sensor.",
-        "The new image is written to the inactive slot"
+        "It is OTA only when the board was never connected by USB.",
+        "Any IDE upload that installs new firmware is OTA.",
+        "Copying an image to an SD card is always OTA.",
+        "OTA sends firmware over a network; a cable-based IDE upload is not OTA."
       ],
-      "answer": "Choose based on whether you can reach the device, available networks and storage, and how it can recover after a failed update.",
-      "explanation": "Choose based on whether you can reach the device, available networks and storage, and how it can recover after a failed update."
+      "answer": "OTA sends firmware over a network; a cable-based IDE upload is not OTA.",
+      "explanation": "The delivery path defines the distinction: network transfer is over-the-air, while a local IDE upload over USB uses a cable and bootloader."
     },
     {
       "id": "q3",
-      "topicId": "ota_transport_choices",
+      "topicId": "embedded_ota_transport_choices_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Update paths: USB, local Wi-Fi, remote Wi-Fi, and SD”?",
+      "prompt": "Why is transferring a firmware file over Bluetooth not, by itself, a complete update method?",
       "options": [
-        "`WiFi.begin()` connects the board",
-        "OTA makes remote maintenance easier, but the device needs a safe recovery path if power or connectivity fails.",
-        "after reboot, the device performs basic health checks.",
-        "USB/Serial: the board is nearby and a cable uploads through its bootloader"
+        "A complete method also needs a defined boot/flash process, integrity checks, and recovery behavior.",
+        "Bluetooth automatically writes any received file to the active application on every board.",
+        "A completed transfer proves the image is compatible with the target.",
+        "Any Bluetooth-capable board can update firmware without additional support."
       ],
-      "answer": "USB/Serial: the board is nearby and a cable uploads through its bootloader",
-      "explanation": "USB/Serial: the board is nearby and a cable uploads through its bootloader"
+      "answer": "A complete method also needs a defined boot/flash process, integrity checks, and recovery behavior.",
+      "explanation": "Moving bytes is only one part of firmware updating. The board needs a supported way to validate and install the image and recover if the process fails."
     },
     {
       "id": "q4",
-      "topicId": "ota_transport_choices",
+      "topicId": "embedded_ota_transport_choices_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Update paths: USB, local Wi-Fi, remote Wi-Fi, and SD” lesson is correct?",
+      "prompt": "What can an ESP-IDF A/B application-slot design provide when configured for OTA rollback?",
       "options": [
-        "If they pass, the new image is confirmed.",
-        "simple, but not remote.",
-        "`ArduinoOTA.begin()` starts the receiver",
-        "The key difference is how firmware reaches the board: USB/serial needs a computer and cable nearby"
+        "It guarantees rollback for every board and every update method.",
+        "It provides two network interfaces for transferring firmware.",
+        "It can write a new image to the inactive app slot while retaining the previous image for boot checks and possible rollback.",
+        "It removes the need to verify the image or check compatibility."
       ],
-      "answer": "simple, but not remote.",
-      "explanation": "simple, but not remote."
+      "answer": "It can write a new image to the inactive app slot while retaining the previous image for boot checks and possible rollback.",
+      "explanation": "With the required partition layout and rollback settings, ESP-IDF can select the inactive application slot for an update. This behavior depends on configuration and does not apply to every board or transport."
     }
   ]
 }

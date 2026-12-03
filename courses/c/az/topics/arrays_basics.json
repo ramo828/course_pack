@@ -1,0 +1,120 @@
+{
+  "id": "c_arrays_basics_az",
+  "title": "Massivlər və təhlükəsiz indeksləmə",
+  "difficulty": "easy",
+  "testId": "c_test_arrays_basics_az",
+  "sources": [
+    "https://en.cppreference.com/w/c/language/array",
+    "https://en.cppreference.com/w/c/types/size_t",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə C massivinin ölçüsünü hesablayacaq, elementlərə təhlükəsiz indekslə müraciət edəcək və massivlə birlikdə ölçünü funksiyaya ötürəcəksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "MÖVZU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C massivinin indeksləri sıfırdan başlayır. Üç elementli massiv üçün etibarlı indekslər 0, 1 və 2-dir. Massiv funksiya parametrində göstəriciyə çevrilir; element sayını ayrıca parametr kimi ötürün. `sizeof` üsulu yalnız həmin əhatə dairəsində massiv hələ massiv olduqda ölçünü verir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ KOD\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "TƏXMİN ET: Proqram nə çap edir?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    const size_t count = sizeof values / sizeof values[0];\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Bu kodda hər indeks etibarlıdır, çünki dövr `count`-dan əvvəl dayanır.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_arrays_basics_diagram",
+      "caption": "İndekslər 0-dan başlayır; sərhəd `count`-dur.",
+      "alt": "İndekslər 0-dan başlayır; sərhəd `count`-dur."
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Funksiyada parametr massiv kimi yazılsa da, funksiya onun element sayını avtomatik bilmir. `values[3]` kimi sərhəddən kənar müraciət müəyyən edilməmiş davranışdır; indeksin `< count` olmasını yoxlayın."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Massiv elementlərinin sayını element ölçüsünə bölərək tapın: `sizeof values / sizeof values[0]`. Bu ifadəni göstəriciyə çevrilmiş funksiya parametrində işlətməyin."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ TƏCRÜBƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int sum_values(const int values[], size_t count) {\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    return sum;\n}\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    printf(\"%d\\n\", sum_values(values, 3));\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Sərhəddən kənar oxuma və yazma C-də müəyyən edilməmiş davranışdır. Xarici ölçüləri istifadə etməzdən əvvəl yoxlayın və ölçü hesablamasında vurma daşmasını nəzərə alın."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nMassivin sərhədlərini qoruyun, element sayını ayrıca saxlayın və indeks üçün `i < count` şərtindən istifadə edin.\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic arrays.c -o arrays && ./arrays",
+      "showCopyButton": true
+    }
+  ]
+}

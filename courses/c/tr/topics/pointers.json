@@ -1,0 +1,120 @@
+{
+  "id": "c_pointers_tr",
+  "title": "İşaretçiler: adres ve dereference",
+  "difficulty": "medium",
+  "testId": "c_test_pointers_tr",
+  "sources": [
+    "https://en.cppreference.com/c/language/pointer",
+    "https://en.cppreference.com/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu derste işaretçilerin bellek adreslerini tuttuğunu ve nesne yaşam süresine uygun güvenli kullanımı öğreneceksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İşaretçi bir nesnenin adresini tutar. `&` nesnenin adresini, `*` ise işaretçinin gösterdiği değeri verir. Bir işaretçiyi yalnızca yaşamı süren bir nesneyi gösterirken dereference edin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Program ne yazdırır?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Değer adres üzerinden değiştirilir; işlev NULL işaretçiyi kullanmaz.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_pointers_diagram",
+      "caption": "İşaretçi adres saklar; dereference yaşayan nesneye erişir.",
+      "alt": "İşaretçi adres saklar; dereference yaşayan nesneye erişir."
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Boş veya yaşamı sona ermiş bir nesneyi gösteren işaretçiyi dereference etmeyin. İşleve işaretçi aktarırken `NULL` denetimini ve nesnenin yaşam süresini belirleyin."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Adresi almak için `&`, o adresteki değeri okumak için `*` kullanılır. İşaretçi adresin kendisi değil, adresi tutan değişkendir."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "8",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "İşaretçiyi kullanmadan önce geçerli bir nesneyi gösterdiğini doğrulayın; `NULL` denetimi sarkan işaretçiyi düzeltmez."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nİşaretçinin adresini, içinde tuttuğu adresi ve bu adresteki değeri birbirinden ayırın. Yaşamı bitmiş bir nesneye erişmeyin.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
+      "showCopyButton": true
+    }
+  ]
+}

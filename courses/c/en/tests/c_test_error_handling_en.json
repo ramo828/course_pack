@@ -1,0 +1,62 @@
+{
+  "id": "c_test_error_handling_en",
+  "title": "Handling input errors and errno in C",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "c_error_handling_en",
+      "type": "multiple_choice",
+      "prompt": "Why clear `errno` before calling `strtol`?",
+      "options": [
+        "To erase all digits before conversion",
+        "To stop the next `strtol` call automatically",
+        "To distinguish a prior error from an error in this call",
+        "To store the pointer in decimal form"
+      ],
+      "answer": "To distinguish a prior error from an error in this call",
+      "explanation": "`errno` may contain a value left by an earlier function, so clearing it lets the caller identify a range error from this conversion."
+    },
+    {
+      "id": "q2",
+      "topicId": "c_error_handling_en",
+      "type": "multiple_choice",
+      "prompt": "Which check detects that `strtol` converted no digits?",
+      "options": [
+        "`end == text`",
+        "`errno == 0`",
+        "`value == LONG_MAX`",
+        "`*end == '\\0'`"
+      ],
+      "answer": "`end == text`",
+      "explanation": "When no character is converted, the end pointer remains equal to the original input pointer."
+    },
+    {
+      "id": "q3",
+      "topicId": "c_error_handling_en",
+      "type": "multiple_choice",
+      "prompt": "What indicates that the converted value is outside the `long` range?",
+      "options": [
+        "`errno == EDOM`",
+        "`end == NULL`",
+        "`value < 0`",
+        "`errno == ERANGE`"
+      ],
+      "answer": "`errno == ERANGE`",
+      "explanation": "`strtol` sets `errno` to `ERANGE` for a range error; its returned boundary value alone is not a success signal."
+    },
+    {
+      "id": "q4",
+      "topicId": "c_error_handling_en",
+      "type": "multiple_choice",
+      "prompt": "When does the example write to `*out_value`?",
+      "options": [
+        "Immediately when the function starts",
+        "Only after input, conversion, and range checks succeed",
+        "Only when `strtol` returns zero",
+        "On every call, whether conversion succeeds or not"
+      ],
+      "answer": "Only after input, conversion, and range checks succeed",
+      "explanation": "Writing the value last prevents a failed call from leaving a partial result in the output parameter."
+    }
+  ]
+}

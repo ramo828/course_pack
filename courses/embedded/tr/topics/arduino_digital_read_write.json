@@ -1,35 +1,97 @@
 {
-  "id": "arduino_digital_read_write",
+  "id": "embedded_arduino_digital_read_write_tr",
   "title": "pinMode, digitalRead ve digitalWrite: dijital pinler",
   "difficulty": "medium",
   "estimatedMinutes": 12,
   "sources": [
-    "https://docs.arduino.cc/language-reference/en/functions/digital-io/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Önce `pinMode` ile pin yönünü seçin. `digitalRead` `HIGH` veya `LOW` okur; `digitalWrite` çıkış seviyesini ayarlar. `INPUT_PULLUP` dahili zayıf direnci açar; D2 ile GND arasındaki düğme basılınca `LOW` okunur.\n\n",
-      "size": 16
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "DERSİN AMACI"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "pinMode, digitalRead ve digitalWrite işlevlerini tek bir örnekte kullanın: butonun durumunu okuyup LED_BUILTIN çıkışını kontrol edin.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "TEMEL KAVRAMLAR"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "pinMode pini INPUT, OUTPUT veya INPUT_PULLUP olarak yapılandırır. digitalRead giriş pininden HIGH ya da LOW okur; digitalWrite ise çıkış pinine HIGH veya LOW yazar. INPUT_PULLUP, buton açıkken belirli bir HIGH seviyesi sağlar; D2 ile GND arasındaki butona basıldığında LOW okunur.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ÖRNEK DEVRE"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Butonu D2 ile GND arasına bağlayın. Örnek, LED_BUILTIN ile kartın dahili LED’ini kontrol eder. Harici LED kullanırsanız uygun bir seri akım sınırlama direnci ekleyin ve pin sınırlarını kart belgelerinden doğrulayın.\n\n"
     },
     {
       "type": "diagram",
       "id": "electronics_button_circuit",
-      "caption": "pinMode, digitalRead ve digitalWrite: dijital pinler"
+      "caption": "Butonun D2 ile GND arasındaki bağlantısını gösterin: bırakıldığında HIGH, basıldığında LOW. LED_BUILTIN çıkışını ayrıca işaretleyin."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ARDUINO KODU"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "constexpr uint8_t BUTTON_PIN = 2;\nconstexpr uint8_t LED_PIN = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(BUTTON_PIN) == LOW;\n  digitalWrite(LED_PIN, pressed ? HIGH : LOW);\n}",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
       "showCopyButton": true
     },
     {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "DENEYİN"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Buton bırakıldığında giriş HIGH olur ve LED söner; basıldığında giriş LOW okunur. Program LOW değerini pressed durumu sayarak LED’i yakar.\n\n"
+    },
+    {
       "type": "warning",
-      "title": "Önemli not",
-      "text": "UNO genellikle 5 V, ESP32 ise 3.3 V mantık kullanır. Pin akım sınırını aşmayın; LED'i dirençsiz GPIO'ya bağlamayın."
+      "title": "SIK YAPILAN HATALAR",
+      "text": "digitalWrite ile kontrol edilen pin OUTPUT olarak ayarlanmalıdır. INPUT_PULLUP devresinde basılı durum LOW’dur; koşulu HIGH kontrol edecek biçimde yazmak mantığı tersine çevirir. GPIO düzeyleri ve pin sınırları karta göre değişir; kart belgelerini kontrol edin."
+    },
+    {
+      "type": "tip",
+      "title": "ÖZET",
+      "text": "pinMode pinin rolünü ayarlar, digitalRead giriş düzeyini okur, digitalWrite çıkış düzeyini belirler. INPUT_PULLUP, buton bırakıldığında HIGH; GND’ye bağlanıp basıldığında LOW verir."
     }
   ],
   "testId": "embedded_test_arduino_digital_read_write_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "D2-GND buton devresini, bırakılmış HIGH/basılmış LOW düzeylerini ve LED_BUILTIN çıkışını gösterin; pin haritasını belirli karta göre verin."
 }

@@ -1,58 +1,98 @@
 {
-  "id": "arduino_button_input",
-  "title": "Button input",
+  "id": "embedded_arduino_button_input_en",
+  "title": "Button input with INPUT_PULLUP",
   "difficulty": "easy",
   "testId": "embedded_test_arduino_button_input_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 12,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON GOAL",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "LESSON GOAL"
     },
     {
       "type": "text",
-      "text": "Learn to use a button to turn LED on when pressed.\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Connect a pushbutton to digital input D2, read its released and pressed states with INPUT_PULLUP, and control LED_BUILTIN from the result.\n\n"
     },
     {
       "type": "text",
-      "text": "WHAT YOU NEED",
-      "size": 19,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "• Arduino, breadboard, wires\n• Push button\n• LED + 220Ω resistor",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "CODE EXAMPLE (INTERNAL PULL-UP)",
-      "size": 19,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "HOW IT WORKS"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "INPUT_PULLUP enables an internal pull-up resistor on the input. The input reads HIGH while the button is open (released); pressing the button connects D2 to GND, so it reads LOW. The pressed state is therefore LOW, the inverse of an active-HIGH arrangement. An undriven input can float; the pull-up gives the released input a defined HIGH level.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "WIRING"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Connect one button contact to D2 and the other to GND. Check the switch contact layout rather than assuming which legs are connected internally. LED_BUILTIN names the board-provided built-in LED pin; if your board has no built-in LED, choose a documented pin and connect an external LED with a suitable series resistor.\n\n"
     },
     {
       "type": "diagram",
       "id": "electronics_button_circuit",
-      "caption": "Button input"
+      "caption": "Show the button between D2 and GND, with HIGH when released and LOW when pressed; do not add an external pull-down resistor."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "CODE EXAMPLE"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "const int buttonPin = 2;\nconst int ledPin = 13;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(buttonPin) == LOW) {\n    digitalWrite(ledPin, HIGH);\n  } else {\n    digitalWrite(ledPin, LOW);\n  }\n}",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
       "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "TRY IT"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Upload the sketch: the built-in LED should turn on while the button is pressed and off when released. If it does not, recheck the board pin labels and the button contacts.\n\n"
+    },
+    {
+      "type": "warning",
+      "title": "COMMON MISTAKES",
+      "text": "With INPUT_PULLUP, LOW means pressed and HIGH means released. Reversing the condition makes the LED behave in the opposite way. A pull-up does not remove mechanical contact bounce; code that counts presses or toggles state needs separate debouncing."
+    },
+    {
+      "type": "tip",
+      "title": "SUMMARY",
+      "text": "Wire the button between D2 and GND. INPUT_PULLUP reads HIGH while released and LOW while pressed. The example treats LOW as pressed and uses that state to control the LED."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Show a pushbutton between D2 and GND, the LED_BUILTIN output, and the released-HIGH/pressed-LOW logic; omit an external pull-down resistor."
 }

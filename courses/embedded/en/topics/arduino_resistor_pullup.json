@@ -1,45 +1,99 @@
 {
-  "id": "arduino_resistor_pullup",
-  "title": "Pull-up/pull-down resistors and debouncing",
+  "id": "embedded_arduino_resistor_pullup_en",
+  "title": "Pull-up/pull-down resistors and switch debouncing",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_resistor_pullup_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://docs.arduino.cc/built-in-examples/digital/Debounce/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "LESSON GOAL"
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Learn why an idle input needs a defined level, how pull-up/pull-down circuits work, and how software can filter mechanical switch bounce.\n\n"
     },
     {
       "type": "text",
-      "text": "arduino_resistor_pullup",
-      "size": 16,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "PULL-UP AND PULL-DOWN"
     },
     {
       "type": "text",
-      "text": ".\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "A pull-up makes an idle input HIGH; a pull-down makes it LOW, preventing an undriven pin from floating. INPUT_PULLUP enables the board’s internal pull-up: a button between D2 and GND reads HIGH when released and LOW when pressed. In an external pull-down circuit, a resistor connects the input to GND and the button connects it to the board’s compatible logic-high rail. Choose components using the board documentation.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "EXAMPLE AND BEHAVIOR"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "A mechanical contact can produce several brief HIGH/LOW transitions while changing state. A debounce filter waits for the reading to remain stable for an interval. This example starts with 50 ms; verify or tune the interval for the actual switch and application. The sketch reads the button with INPUT_PULLUP and controls LED_BUILTIN from the stable state.\n\n"
     },
     {
       "type": "diagram",
-      "id": "electronics_circuit_symbols",
-      "caption": "Pull-up/pull-down resistors and debouncing"
+      "id": "electronics_button_circuit",
+      "caption": "Show the D2-to-GND button with released-HIGH/pressed-LOW levels and a time-based debounce filter that ignores brief transitions."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ARDUINO CODE"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\nconst unsigned long debounceMs = 50;\n\nint lastReading = HIGH;\nint stableReading = HIGH;\nunsigned long lastChangeMs = 0;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int reading = digitalRead(buttonPin);\n  if (reading != lastReading) {\n    lastChangeMs = millis();\n    lastReading = reading;\n  }\n  if (millis() - lastChangeMs >= debounceMs) {\n    stableReading = reading;\n  }\n  digitalWrite(ledPin, stableReading == LOW ? HIGH : LOW);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "TRY IT"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Press and release the button and confirm the built-in LED follows the stable state. If you change the interval, test the result again; do not assume one debounce duration fits every circuit.\n\n"
+    },
+    {
+      "type": "warning",
+      "title": "COMMON MISTAKES",
+      "text": "A pull-up defines the idle input level; debouncing filters brief contact transitions. They solve different problems. With INPUT_PULLUP, pressed is LOW; an external pull-down circuit has the opposite logic. Check GPIO logic levels and external component limits in the board documentation."
+    },
+    {
+      "type": "tip",
+      "title": "SUMMARY",
+      "text": "Pull-up and pull-down circuits give an open input a defined HIGH or LOW level. Debouncing waits for a stable reading after brief contact changes. This example uses INPUT_PULLUP, so a pressed button reads LOW."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Show pull-up and pull-down button circuits, the D2-GND INPUT_PULLUP wiring, and a before/after debounce timing trace; do not assume a board logic voltage."
 }

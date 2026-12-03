@@ -1,0 +1,62 @@
+{
+  "id": "c_test_opaque_api_tr",
+  "title": "C’de opak işaretçiler ve modüler API",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "c_opaque_api_tr",
+      "type": "multiple_choice",
+      "prompt": "`typedef struct Counter Counter;` bildirimi başlıkta ne sağlar?",
+      "options": [
+        "Yapının boyutunu başlıktan herkese açar.",
+        "Counter belleğini otomatik ayırır.",
+        "Tamamlanmamış türü bildirir ve API’de işaretçi kullanılmasını sağlar.",
+        "Yapının tüm alanlarını otomatik temizler."
+      ],
+      "answer": "Tamamlanmamış türü bildirir ve API’de işaretçi kullanılmasını sağlar.",
+      "explanation": "Tamamlanmamış türün işaretçisi kullanılabilir, ancak kullanıcı kodu yapının alanlarını göremez."
+    },
+    {
+      "id": "q2",
+      "topicId": "c_opaque_api_tr",
+      "type": "multiple_choice",
+      "prompt": "`struct Counter` alanlarının tanımı nerede tutulmalıdır?",
+      "options": [
+        "Her `main.c` dosyasında.",
+        "`counter.h` içinde, koruma makrosunun dışında.",
+        "Yalnızca `main` işlevinin gövdesinde.",
+        "İç yapıyı gizlemek için `counter.c` içinde."
+      ],
+      "answer": "İç yapıyı gizlemek için `counter.c` içinde.",
+      "explanation": "Tanımın yalnızca uygulama .c dosyasında bulunması API’nin iç bellek düzenini gizler."
+    },
+    {
+      "id": "q3",
+      "topicId": "c_opaque_api_tr",
+      "type": "multiple_choice",
+      "prompt": "`counter_create` NULL döndürürse çağıran ne yapmalıdır?",
+      "options": [
+        "NULL işaretçiyi kullanıp işleme devam etmek.",
+        "Başarısızlığı saptayıp nesneyi kullanmadan hatayı yönetmek.",
+        "`sizeof(Counter)` ile boyutu hesaplamak.",
+        "İşaretçiyi denetlemeden `counter_increment` çağırmak."
+      ],
+      "answer": "Başarısızlığı saptayıp nesneyi kullanmadan hatayı yönetmek.",
+      "explanation": "NULL, ayırmanın başarısız olduğunu gösterir; böyle bir işaretçi kullanılmamalıdır."
+    },
+    {
+      "id": "q4",
+      "topicId": "c_opaque_api_tr",
+      "type": "multiple_choice",
+      "prompt": "`counter_destroy` çağrısından kim sorumludur?",
+      "options": [
+        "Hiç kimse; malloc belleği program bitince otomatik temizler.",
+        "Yalnızca başlık dosyasının yazarı.",
+        "Derleyici; destroy çağrısını otomatik ekler.",
+        "Nesneyi oluşturan çağıran, kullanım bittiğinde."
+      ],
+      "answer": "Nesneyi oluşturan çağıran, kullanım bittiğinde.",
+      "explanation": "Bu API sahipliği çağırana verir; ayrılan nesne kullanım bitince açıkça serbest bırakılmalıdır."
+    }
+  ]
+}

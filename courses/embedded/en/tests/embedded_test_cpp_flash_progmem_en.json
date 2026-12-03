@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_flash_progmem",
+      "topicId": "embedded_cpp_flash_progmem_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “PROGMEM, F(), and flash memory” correctly?",
+      "prompt": "What is `PROGMEM` used for on AVR boards?",
       "options": [
-        "Everyday counting uses decimal, whose place weights are powers of 10.",
-        "On AVR boards such as the UNO, `PROGMEM` can keep large constant tables in flash instead of scarce SRAM",
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255",
-        "`#define` performs textual substitution before compilation"
+        "To turn a string literal into a mutable RAM string.",
+        "To disable SRAM on every Arduino board.",
+        "To keep large constant tables in flash instead of SRAM.",
+        "To replace variable names with text before compilation."
       ],
-      "answer": "On AVR boards such as the UNO, `PROGMEM` can keep large constant tables in flash instead of scarce SRAM",
-      "explanation": "On AVR boards such as the UNO, `PROGMEM` can keep large constant tables in flash instead of scarce SRAM"
+      "answer": "To keep large constant tables in flash instead of SRAM.",
+      "explanation": "AVR uses separate flash and SRAM regions; keeping constant tables in flash can preserve SRAM for data used while the program runs."
     },
     {
       "id": "q2",
-      "topicId": "cpp_flash_progmem",
+      "topicId": "embedded_cpp_flash_progmem_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “PROGMEM, F(), and flash memory” is accurate?",
+      "prompt": "What do `pgm_read_byte()` and `pgm_read_word()` do?",
       "options": [
-        "it is not a typed, scoped variable.",
-        "`uint8_t` is explicitly 8 bits.",
-        "Binary uses only `0` and `1`",
-        "`pgm_read_byte()` and `pgm_read_word()` read them."
+        "Allocate new space in flash memory.",
+        "Read data stored in `PROGMEM` using the corresponding access size.",
+        "Automatically convert the read value to a `String` object.",
+        "Write to memory without checking the pointer type."
       ],
-      "answer": "`pgm_read_byte()` and `pgm_read_word()` read them.",
-      "explanation": "`pgm_read_byte()` and `pgm_read_word()` read them."
+      "answer": "Read data stored in `PROGMEM` using the corresponding access size.",
+      "explanation": "Their names indicate the size read: one retrieves a byte and the other a word; neither function allocates memory."
     },
     {
       "id": "q3",
-      "topicId": "cpp_flash_progmem",
+      "topicId": "embedded_cpp_flash_progmem_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “PROGMEM, F(), and flash memory”?",
+      "prompt": "What is the `F(\"...\")` macro for with supported `Print` functions?",
       "options": [
-        "`constexpr` is a typed C++ value evaluated at compile time when possible.",
-        "`F(\"...\")` passes a string literal to functions such as `Serial.print` without copying it into RAM, where supported.",
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32."
+        "To pass a string literal without copying it into RAM for each supported call.",
+        "To make a string literal mutable.",
+        "To call AVR flash-reading functions on every board.",
+        "To allocate a new RAM buffer automatically for constant text."
       ],
-      "answer": "`F(\"...\")` passes a string literal to functions such as `Serial.print` without copying it into RAM, where supported.",
-      "explanation": "`F(\"...\")` passes a string literal to functions such as `Serial.print` without copying it into RAM, where supported."
+      "answer": "To pass a string literal without copying it into RAM for each supported call.",
+      "explanation": "The macro lets supported `Print` functions consume flash-resident text; the same behavior must not be assumed for functions without flash-string support."
     },
     {
       "id": "q4",
-      "topicId": "cpp_flash_progmem",
+      "topicId": "embedded_cpp_flash_progmem_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “PROGMEM, F(), and flash memory” lesson is correct?",
+      "prompt": "Why should AVR flash-reading code be conditionally compiled with `ARDUINO_ARCH_AVR`?",
       "options": [
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "`const` prevents modification but is not always a compile-time constant.",
-        "This can save memory on small boards.",
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes."
+        "It makes every board use the same flash-memory map.",
+        "It tells the compiler to generate every template version.",
+        "It makes SRAM retain data when power is removed.",
+        "AVR read helpers are platform-specific and may not suit other boards."
       ],
-      "answer": "This can save memory on small boards.",
-      "explanation": "This can save memory on small boards."
+      "answer": "AVR read helpers are platform-specific and may not suit other boards.",
+      "explanation": "Different boards can map flash differently. Conditional compilation prevents AVR-specific code from being compiled for an incompatible architecture."
     }
   ]
 }

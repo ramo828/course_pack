@@ -1,0 +1,116 @@
+{
+  "id": "cpp_exceptions_tr",
+  "title": "C++ istisnaları ve stack unwinding",
+  "difficulty": "medium",
+  "testId": "cpp_test_exceptions_tr",
+  "sources": [
+    "https://eel.is/c++draft/except",
+    "https://en.cppreference.com/cpp/language/exceptions",
+    "https://en.cppreference.com/cpp/string/basic_string/stol"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İstisnaları türüyle yakalamayı ve stack unwinding sırasında RAII temizliğinin nasıl çalıştığını öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İstisna throw ile oluşturulur ve eşleşen bir catch bulunana kadar çağrı zincirinde yukarı yayılır. Aradaki kapsamlar terk edilirken otomatik nesnelerin yıkıcıları çağrılır; buna stack unwinding denir. std::stoi gibi standart dönüştürme işlevleri farklı hatalar için farklı istisna türleri atabilir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İSTİSNAYI YAKALA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Programı çalıştırmadan önce çıktıyı tahmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nint main() {\n    try {\n        const int value = std::stoi(\"42\");\n        std::cout << \"value=\" << value << '\\n';\n    } catch (const std::invalid_argument&) {\n        std::cout << \"invalid integer\\n\";\n    } catch (const std::out_of_range&) {\n        std::cout << \"integer out of range\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "value=42",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "STACK UNWINDING\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nstruct Cleanup {\n    ~Cleanup() { std::cout << \"resource released\\n\"; }\n};\n\nvoid work() {\n    Cleanup cleanup;\n    throw std::runtime_error(\"failure\");\n}\n\nint main() {\n    try {\n        work();\n    } catch (const std::runtime_error&) {\n        std::cout << \"error handled\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "resource released\nerror handled",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_exceptions_flow_tr",
+      "caption": "throw → stack unwinding → RAII yıkıcıları → eşleşen catch",
+      "alt": "throw → stack unwinding → RAII yıkıcıları → eşleşen catch"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Temel türü değer olarak yakalamak türetilmiş istisnayı dilimleyebilir; const başvuru kullanın."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Bir istisna noexcept olarak işaretli işlevin dışına çıkarsa std::terminate çağrılır. Yıkıcılar temizleme sırasında yeni bir istisna atmamalıdır."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "İstisnaları olağan döngü denetimi için kullanmayın. Stack unwinding RAII nesnelerini temizler, ancak ham kaynak sahipliğini kendiliğinden yönetmez."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nİstisnaları doğru türde yakalayın, kaynak sahipliğinde RAII kullanın ve noexcept işlevden istisna çıkmasına izin vermeyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic exceptions.cpp -o exceptions && ./exceptions",
+      "showCopyButton": true
+    }
+  ]
+}

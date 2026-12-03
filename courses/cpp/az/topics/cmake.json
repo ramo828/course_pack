@@ -1,0 +1,89 @@
+{
+  "id": "cpp_cmake_az",
+  "title": "C++: CMake ilə target əsaslı qurma",
+  "difficulty": "medium",
+  "testId": "cpp_test_cmake_az",
+  "sources": [
+    "https://cmake.org/cmake/help/latest/guide/tutorial/",
+    "https://cmake.org/cmake/help/latest/manual/cmake-buildsystem.7.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CMakeLists.txt ilə target, kitabxana, include yolu və link asılılıqları qur.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CMake platformaya uyğun build sistemi yaradır. `project`, `add_library`, `add_executable`, `target_include_directories` və `target_link_libraries` əsas əmrlərdir. `PRIVATE`/`PUBLIC`/`INTERFACE` istifadə tələblərini ötürür. `cmake -S . -B build` out-of-source qurmadır. Make/Ninja kimi tək-konfiqurasiyalı generatorlarda Debug/Release `CMAKE_BUILD_TYPE` ilə, Visual Studio kimi çox-konfiqurasiyalı generatorlarda `cmake --build build --config Debug` ilə seçilir. `CMAKE_EXPORT_COMPILE_COMMANDS=ON` uyğun generatorlarda compile_commands.json yaradır; xarici paketlər `find_package` və import olunmuş target-larla qoşulur.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏTBİQİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\nmkdir -p include src\ncat > include/answer.hpp <<'EOF'\n#pragma once\nint answer();\nEOF\ncat > src/answer.cpp <<'EOF'\n#include \"answer.hpp\"\nint answer() { return 42; }\nEOF\ncat > src/main.cpp <<'EOF'\n#include <iostream>\n#include <thread>\n#include \"answer.hpp\"\nint main() { std::thread worker([] {}); worker.join(); std::cout << answer() << '\\n'; }\nEOF\ncat > CMakeLists.txt <<'EOF'\ncmake_minimum_required(VERSION 3.16)\nproject(ToolchainDemo LANGUAGES CXX)\nfind_package(Threads REQUIRED)\nadd_library(answer STATIC src/answer.cpp)\ntarget_include_directories(answer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)\nadd_executable(demo src/main.cpp)\ntarget_link_libraries(demo PRIVATE answer Threads::Threads)\nEOF\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null\ncmake --build build --parallel >/dev/null\n./build/demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN ÇIXIŞ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cmake_az_diagram",
+      "caption": "CMakeLists.txt → generator → target asılılıqları → proqram",
+      "alt": "CMakeLists.txt → generator → target asılılıqları → proqram"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Qlobal `-I` və `-l` flag-ləri əvəzinə asılılığı konkret target-a bağla."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Build qovluğunu mənbə ağacından kənarda saxla."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "compile_commands.json hər generator tərəfindən dəstəklənmir; seçilmiş generatoru yoxla."
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\nLokal statik kitabxana və icra faylını CMake target-ları ilə qur.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --parallel",
+      "showCopyButton": true
+    }
+  ]
+}

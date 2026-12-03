@@ -1,0 +1,115 @@
+{
+  "id": "c_preprocessor_ru",
+  "title": "Препроцессор и макросы C",
+  "difficulty": "medium",
+  "testId": "c_test_preprocessor_ru",
+  "sources": [
+    "https://en.cppreference.com/c/preprocessor",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь правильно применять макросы препроцессора и стандартные алгоритмы.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Директивы препроцессора обрабатывают исходный код до компиляции. Макросы подставляют токены: `#` превращает аргумент в строку, `##` склеивает токены, а `#if` условно выбирает код.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите вывод.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define VALUE_COUNT 3\n#define LABEL \"total\"\n\nint main(void) {\n    int values[VALUE_COUNT] = {2, 3, 4};\n    printf(\"%s=%d\\n\", LABEL, values[0] + values[1] + values[2]);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "total=9",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_preprocessor_diagram",
+      "caption": "Схема обработки директивы препроцессором или входного диапазона алгоритма.",
+      "alt": "Схема обработки директивы препроцессором или входного диапазона алгоритма."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Аргументы макросов не проверяются по типам так, как аргументы функций. Отсутствие скобок может изменить приоритет операций, а повторное использование аргумента — повторить его побочные эффекты."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Для вычисления значений предпочитайте функцию или объект `const`, а не макрос. `sizeof(array) / sizeof(array[0])` работает только там, где массив ещё не преобразован в указатель."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define JOIN(left, right) left##right\n#define SPELL(name) #name\n\nint main(void) {\n    int JOIN(item_, count) = 3;\n    printf(\"%s=%d\\n\", SPELL(item_count), item_count);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "item_count=3",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Макросы подставляют токены; директивы работают до компиляции и не обеспечивают проверку типов."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n`#` преобразует аргумент в строку, `##` склеивает токены, `#if` управляет условной компиляцией. Макрос не является выражением C и не проверяет типы.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic preprocess.c -o preprocess && ./preprocess",
+      "showCopyButton": true
+    }
+  ]
+}

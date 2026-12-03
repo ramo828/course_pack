@@ -1,51 +1,128 @@
 {
-  "id": "arduino_potentiometer",
-  "title": "Potentiometer as analog input",
-  "difficulty": "easy",
+  "id": "embedded_arduino_potentiometer_en",
+  "title": "Potentiometer: adjustable voltage and analog input",
+  "difficulty": "medium",
   "testId": "embedded_test_arduino_potentiometer_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/built-in-examples/analog/AnalogInOutSerial/",
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
+    "https://docs.arduino.cc/hardware/uno-rev3"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
+      "text": "LESSON OBJECTIVE\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
+      "text": "Explain how a three-terminal potentiometer acts as an adjustable divider, what its wiper provides, and how to read it through an analog input.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_potentiometer",
-      "size": 16,
+      "text": "HOW IT WORKS\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "In a common three-terminal potentiometer, the two outer terminals are the ends of a resistive track and the middle wiper moves along it. The wiper voltage changes with rotation and can be read by a board’s analog input. Pinout and electrical limits depend on the exact part and board.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_adc_pwm_en.png",
-      "alt": "From sensor input to PWM output",
-      "caption": "From sensor input to PWM output"
-    },
-    {
       "type": "diagram",
       "id": "electronics_voltage_divider",
-      "caption": "Potentiometer as analog input"
+      "caption": "Three-terminal potentiometer: outer terminals are the resistive-track ends and the middle wiper goes to an analog input. Supply and pin labels depend on the part."
+    },
+    {
+      "type": "text",
+      "text": "CONNECTION AND SAFETY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "For the UNO R3 example, connect the wiper to A0 and the outer terminals to a board-compatible supply and GND. Check the manufacturer’s pin labels and keep the input within the board’s documented limits. Swapping the outer supply/GND connections can reverse whether the reading rises or falls as you turn the shaft.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "This example targets an UNO R3; use the documented analog input on another board. Turn the potentiometer slowly and compare raw readings in Serial Monitor. The 250 ms pause only limits serial output rate; it is not a component specification. Do not label the raw value as voltage or percentage without applying the board’s documented analog conversion range.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "// UNO R3 example: A0. Choose a documented analog input for another board.\nconst uint8_t potPin = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int rawReading = analogRead(potPin);\n  Serial.println(rawReading);\n  delay(250); // Only limits serial output rate; it is not a component specification.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Connecting the wiper to supply instead of an analog input.\n• Assuming the pin order without checking the part labels.\n• Ignoring the analog input’s electrical limits.\n• Forgetting that swapping the outer terminals reverses the reading direction.\n• Calling a raw reading volts or a percentage without calibration/conversion.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The middle wiper provides a variable voltage. A compatible analog input turns it into a board-dependent raw value; use the board’s documented analog range for any conversion.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Hardware check",
+      "text": "No exact potentiometer model is specified. Verify its pinout, supply, and the board’s analog-input limits in the relevant documentation."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "If the reading changes in the opposite direction, power down and swap the outer terminals; keep the wiper on the analog input."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Three-terminal potentiometer: outer terminals are the resistive-track ends and the middle wiper goes to an analog input. Supply and pin labels depend on the part."
 }

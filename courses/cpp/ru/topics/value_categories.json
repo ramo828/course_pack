@@ -1,0 +1,112 @@
+{
+  "id": "cpp_value_categories_ru",
+  "title": "lvalue, rvalue и перемещение в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_value_categories_ru",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/value_category",
+    "https://en.cppreference.com/cpp/utility/move",
+    "https://eel.is/c++draft/basic.lval"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Различайте категории значений и понимайте, что именно делает std::move.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Именованное выражение переменной — lvalue; временные результаты часто prvalue, а истекающие ресурсы — xvalue. `std::move` не перемещает объект: он приводит выражение к rvalue для выбора подходящей операции перемещения. Перемещённый объект остаётся допустимым, но его значение может быть не задано.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    int number = 5;\n    int& lvalue_reference = number;\n    int&& rvalue_reference = 7;\n    std::cout << \"sum=\" << lvalue_reference + rvalue_reference << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "sum=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <string>\n#include <utility>\n\nint main() {\n    std::string source = \"move\";\n    std::string destination = std::move(source);\n    std::cout << \"destination=\" << destination << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "destination=move",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_value_categories_diagram_ru",
+      "caption": "ссылка lvalue → ссылка rvalue → std::move → конструктор перемещения",
+      "alt": "ссылка lvalue → ссылка rvalue → std::move → конструктор перемещения"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "std::move сам по себе не перемещает объект; должен выбираться подходящий конструктор или оператор перемещения."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Перемещённый объект можно уничтожить или присвоить заново; не полагайтесь на прежнее значение."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "Не возвращайте ссылку на локальный объект: после его уничтожения ссылка станет висячей."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nstd::move — приведение к rvalue; перемещение выполняется только подходящей операцией.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic values.cpp -o values && ./values",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "c_error_handling_ru",
+  "title": "Обработка ошибок ввода и errno в C",
+  "difficulty": "medium",
+  "testId": "c_test_error_handling_ru",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Преобразовывать десятичный текст с помощью `strtol`, проверять ошибки преобразования и диапазона и сообщать об успехе кодом состояния.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`strtol` возвращает преобразованное число и записывает в `end` адрес символа после последнего обработанного символа. Если цифры не преобразованы, `end` совпадает с исходным указателем. При ошибке диапазона `errno` получает значение `ERANGE`. Перед вызовом обнулите `errno`: в нём может остаться значение от предыдущей операции. Пример допускает начальные пробелы, но отклоняет любые символы после преобразованного числа.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nint parse_decimal(const char *text, long *out_value) {\n    if (text == NULL || out_value == NULL) return 0;\n    errno = 0;\n    char *end = NULL;\n    long value = strtol(text, &end, 10);\n    if (end == text || *end != '\\0' || errno == ERANGE) return 0;\n    *out_value = value;\n    return 1;\n}\n\nint main(void) {\n    long value;\n    if (parse_decimal(\"42\", &value)) {\n        printf(\"value=%ld\\n\", value);\n    }\n    if (!parse_decimal(\"42x\", &value)) {\n        puts(\"invalid input\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Результат: `value=42`, затем `invalid input`. Выходной указатель изменяется только после успешного прохождения всех проверок.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_error_handling_flow_ru",
+      "caption": "Проверка текста → обнуление errno → вызов strtol → проверка конца и ERANGE → принять или отклонить",
+      "alt": "Проверка текста → обнуление errno → вызов strtol → проверка конца и ERANGE → принять или отклонить"
+    },
+    {
+      "type": "text",
+      "text": "ТИПИЧНЫЕ ОШИБКИ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Проверять `errno`, не обнулив его, и приписывать этому вызову прежнюю ошибку.\n• Не проверять, преобразовался ли хотя бы один символ.\n• Считать граничное значение при ошибке диапазона обычным результатом.\n• Игнорировать символы после указателя конца.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Защитите результат `strtol` кодом состояния: сначала обнулите `errno`, затем проверьте преобразование, `ERANGE` и оставшиеся символы.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Покажите этапы преобразования: проверка ввода, обнуление errno, вызов strtol, проверка конца и диапазона, затем возврат успеха или ошибки."
+}

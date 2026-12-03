@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “FreeRTOS: when to use tasks, queues, and loop” correctly?",
+      "prompt": "What does each FreeRTOS task have?",
       "options": [
-        "Voltage pushes charge, current measures its flow, and resistance limits that flow.",
-        "Wires appear as lines and joined connections as dots.",
-        "An RTOS schedules tasks with separate stacks and priorities to meet timing needs.",
-        "A resistor limits current, divides voltage, and sets a stable input level."
+        "Its own stack and a priority used by the scheduler.",
+        "A shared stack and a guarantee that it runs at the same time as every task.",
+        "A requirement to be created only inside `loop()`.",
+        "A guarantee that it runs on a separate processor core."
       ],
-      "answer": "An RTOS schedules tasks with separate stacks and priorities to meet timing needs.",
-      "explanation": "An RTOS schedules tasks with separate stacks and priorities to meet timing needs."
+      "answer": "Its own stack and a priority used by the scheduler.",
+      "explanation": "FreeRTOS assigns a stack and priority when a task is created. The scheduler uses priority when choosing among ready tasks; core affinity is a separate setting."
     },
     {
       "id": "q2",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “FreeRTOS: when to use tasks, queues, and loop” is accurate?",
+      "prompt": "What is a suitable approach for simple sequential work in an Arduino sketch?",
       "options": [
-        "In a four-band code, the first two bands are digits, the third is a multiplier, and the last is tolerance.",
-        "Keep simple sequential work in `loop()`.",
-        "Recognizing resistor, capacitor, diode, and ground symbols helps explain how a circuit works.",
-        "Voltage is measured in volts, current in amperes, and resistance in ohms."
+        "Keep the straightforward sequence in `loop()` instead of creating a task for every function.",
+        "Start every statement in a separate FreeRTOS task.",
+        "Treat `loop()` as an ISR and use blocking calls inside it.",
+        "Send every variable through a queue even when the work is sequential."
       ],
-      "answer": "Keep simple sequential work in `loop()`.",
-      "explanation": "Keep simple sequential work in `loop()`."
+      "answer": "Keep the straightforward sequence in `loop()` instead of creating a task for every function.",
+      "explanation": "Straightforward sequential work does not need the extra scheduler and stack overhead of additional tasks. A task may help when work needs independent timing or can block."
     },
     {
       "id": "q3",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “FreeRTOS: when to use tasks, queues, and loop”?",
+      "prompt": "If one task must pass a sensor reading to another, what role does a queue serve?",
       "options": [
-        "Add a task for independent timing or blocking work, and use a queue to transfer data between tasks.",
-        "Do not assume crossing lines are connected unless the schematic shows a junction.",
-        "A closed circuit provides a complete path from the source through the load and back.",
-        "Yellow–violet–red–gold: 47 × 100 = 4700 Ω, tolerance ±5%."
+        "It provides a way to transfer data items between producer and consumer tasks.",
+        "It forces both tasks to run on the same core at the same time.",
+        "It automatically sets the sensor's sampling interval.",
+        "It merges the tasks' stacks into one memory region."
       ],
-      "answer": "Add a task for independent timing or blocking work, and use a queue to transfer data between tasks.",
-      "explanation": "Add a task for independent timing or blocking work, and use a queue to transfer data between tasks."
+      "answer": "It provides a way to transfer data items between producer and consumer tasks.",
+      "explanation": "A queue connects a task that sends data with one that receives it. The receiver can wait for an item; the queue does not create tasks or control the sensor."
     },
     {
       "id": "q4",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “FreeRTOS: when to use tasks, queues, and loop” lesson is correct?",
+      "prompt": "Why does the example check `configASSERT(readings)` after `xQueueCreate()`?",
       "options": [
-        "Ohm's law: V = I × R.",
-        "Resistors are non-polar",
-        "LED resistor: R = (supply voltage − LED drop) / current.",
-        "ESP32 Arduino core already uses FreeRTOS."
+        "When assertions are enabled, it exposes queue-creation failure immediately.",
+        "It changes the queue capacity to four items at compile time.",
+        "It automatically creates a new task from the queue.",
+        "It converts every queue item to the `int` type."
       ],
-      "answer": "ESP32 Arduino core already uses FreeRTOS.",
-      "explanation": "ESP32 Arduino core already uses FreeRTOS."
+      "answer": "When assertions are enabled, it exposes queue-creation failure immediately.",
+      "explanation": "`xQueueCreate()` may fail to return a usable queue handle. An enabled `configASSERT` helps prevent that result from being used silently by later calls; the assertion does not create the queue."
     }
   ]
 }

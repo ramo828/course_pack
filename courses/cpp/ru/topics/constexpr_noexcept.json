@@ -1,0 +1,69 @@
+{
+  "id": "cpp_constexpr_noexcept_ru",
+  "title": "constexpr и noexcept в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_constexpr_noexcept_ru",
+  "sources": [
+    "https://eel.is/c++draft/expr.const",
+    "https://eel.is/c++draft/dcl.constexpr",
+    "https://eel.is/c++draft/except.spec"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научиться применять `constexpr` для вычисления константных выражений и понимать, как `noexcept` задаёт поведение функции при исключениях.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Функция `constexpr` может вычисляться как часть константного выражения, если вызов и аргументы удовлетворяют соответствующим требованиям. Ключевое слово не гарантирует вычисление каждого вызова во время компиляции: ту же функцию можно вызвать во время выполнения с неконстантным аргументом. В таких контекстах, как `static_assert`, выражение должно быть константным на этапе компиляции.\n\nСпецификатор `noexcept` объявляет, что функция не пропустит исключение наружу. Если исключение всё же покинет такую функцию, будет вызвана `std::terminate`. Указывайте `noexcept`, только если функция действительно соблюдает это условие. Оператор `noexcept(выражение)` проверяет во время компиляции, может ли выражение выбросить исключение; операнд не вычисляется.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "РАЗОБРАННЫЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nconstexpr int square(int value) {\n    return value * value;\n}\n\nvoid cleanup() noexcept {}\n\nstatic_assert(square(4) == 16, \"square must be a constant expression\");\n\nint main() {\n    int runtime_value = 5;\n    std::cout << square(runtime_value) << ' '\n              << std::boolalpha << noexcept(cleanup()) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Результат — `25 true`. `static_assert` проверяет константный вызов, а вызов с неконстантным аргументом вычисляется во время выполнения. `noexcept(cleanup())` сообщает, что вызов не выбрасывает исключений, не вызывая саму `cleanup()`.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ТИПИЧНЫЕ ОШИБКИ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Считать, что каждый вызов функции `constexpr` выполняется во время компиляции.\n• Забывать, что `static_assert` требует константного выражения.\n• Принимать `noexcept` за механизм перехвата исключений.\n• Указывать `noexcept`, не проверив, может ли исключение выйти из функции во время выполнения.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`constexpr` допускает вычисление константных выражений, а `noexcept` задаёт контракт обработки исключений. Используйте эти спецификаторы только в соответствии с реальным поведением кода."
+    }
+  ]
+}

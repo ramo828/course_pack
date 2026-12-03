@@ -1,0 +1,88 @@
+{
+  "id": "c_make_ru",
+  "title": "C: Инкрементальная сборка с Make",
+  "difficulty": "medium",
+  "testId": "c_test_make_ru",
+  "sources": [
+    "https://www.gnu.org/software/make/manual/html_node/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Собрать многофайловый проект по целям и зависимостям Makefile.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Правило задаёт цель и предпосылки; рецепт с TAB создаёт цель. `$@` — цель, `$^` — все предпосылки, `$<` — первая. Шаблонные правила сокращают повторы. Без зависимости от заголовка после его изменения может остаться старый объект. `.PHONY` защищает не-файловые цели вроде `clean`; `make -j` параллельно строит независимые цели.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРАКТИЧЕСКИЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.h <<'EOF'\n#ifndef ANSWER_H\n#define ANSWER_H\nint answer(void);\n#endif\nEOF\ncat > answer.c <<'EOF'\n#include \"answer.h\"\nint answer(void) { return 42; }\nEOF\ncat > main.c <<'EOF'\n#include <stdio.h>\n#include \"answer.h\"\nint main(void) { printf(\"%d\\n\", answer()); return 0; }\nEOF\ncat > Makefile <<'EOF'\nCC ?= cc\nCFLAGS ?= -std=c17 -Wall -Wextra -Wpedantic\n.PHONY: all clean\nall: demo\ndemo: main.o answer.o\n\t$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)\nmain.o: main.c answer.h\nanswer.o: answer.c answer.h\n%.o: %.c\n\t$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@\nclean:\n\trm -f demo *.o\nEOF\nmake -s -j2\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_make_ru_diagram",
+      "caption": "предпосылки → обновление объектов → компоновка",
+      "alt": "предпосылки → обновление объектов → компоновка"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Если изменение заголовка не пересобирает объект, добавьте его в предпосылки."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "`make -n` показывает команды; перед параллельной сборкой укажите зависимости."
+    },
+    {
+      "type": "warning",
+      "title": "Безопасность",
+      "text": "В GNU Make строки рецептов обычно начинаются с TAB."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nСобрать и запустить многофайловую программу через Make.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "make -j2 && ./demo",
+      "showCopyButton": true
+    }
+  ]
+}

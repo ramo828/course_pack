@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_headers_extern",
+      "topicId": "embedded_cpp_headers_extern_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Headers, #include, extern, and shared variables” correctly?",
+      "prompt": "In a multi-file C++ project, what is the usual role of a header and a `.cpp` file?",
       "options": [
-        "A header (`.h`) shares type and function declarations",
-        "Everyday counting uses decimal, whose place weights are powers of 10.",
-        "`#define` performs textual substitution before compilation",
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255"
+        "Put every global variable definition in the header included by all files.",
+        "Put executable statements in the header and include no definitions in `.cpp` files.",
+        "Use the header to share declarations and `.cpp` files to provide definitions.",
+        "Use `.cpp` files only for comments; function definitions belong in headers."
       ],
-      "answer": "A header (`.h`) shares type and function declarations",
-      "explanation": "A header (`.h`) shares type and function declarations"
+      "answer": "Use the header to share declarations and `.cpp` files to provide definitions.",
+      "explanation": "A declaration tells other source files about a type or function; a definition provides its implementation. Including a header lets multiple translation units use the declaration while the definition is compiled from a `.cpp` file."
     },
     {
       "id": "q2",
-      "topicId": "cpp_headers_extern",
+      "topicId": "embedded_cpp_headers_extern_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Headers, #include, extern, and shared variables” is accurate?",
+      "prompt": "What does `extern uint32_t sampleCount;` do when it appears at namespace scope?",
       "options": [
-        "it is not a typed, scoped variable.",
-        "Binary uses only `0` and `1`",
-        "`.cpp` files hold definitions.",
-        "`uint8_t` is explicitly 8 bits."
+        "It defines and initializes `sampleCount` to zero.",
+        "It creates a local variable that exists only inside the current function.",
+        "It prevents the header containing it from being included twice.",
+        "It declares a variable whose definition is provided elsewhere."
       ],
-      "answer": "`.cpp` files hold definitions.",
-      "explanation": "`.cpp` files hold definitions."
+      "answer": "It declares a variable whose definition is provided elsewhere.",
+      "explanation": "This declaration makes the variable's name and type available here but does not provide storage or an initializer. A matching definition, such as `uint32_t sampleCount = 0;`, must appear in one source file."
     },
     {
       "id": "q3",
-      "topicId": "cpp_headers_extern",
+      "topicId": "embedded_cpp_headers_extern_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Headers, #include, extern, and shared variables”?",
+      "prompt": "Why can defining an ordinary global variable in a shared header cause a linker error?",
       "options": [
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "`extern` declares a variable defined in another translation unit",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible."
+        "Each source file that includes the header can produce a definition, leading to multiple definitions.",
+        "A header is never compiled as part of a program.",
+        "Global variables are not allowed in C++.",
+        "The linker cannot read a variable's type from a header."
       ],
-      "answer": "`extern` declares a variable defined in another translation unit",
-      "explanation": "`extern` declares a variable defined in another translation unit"
+      "answer": "Each source file that includes the header can produce a definition, leading to multiple definitions.",
+      "explanation": "A header is included into each translation unit that uses it. If it contains a non-inline variable definition, each translation unit may emit a definition, violating the one-definition requirement and causing a multiple-definition diagnostic."
     },
     {
       "id": "q4",
-      "topicId": "cpp_headers_extern",
+      "topicId": "embedded_cpp_headers_extern_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Headers, #include, extern, and shared variables” lesson is correct?",
+      "prompt": "What does `#pragma once` do when a header is included more than once in one translation unit?",
       "options": [
-        "define it in exactly one `.cpp` file.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "`const` prevents modification but is not always a compile-time constant."
+        "It makes every variable in the header have external linkage.",
+        "It defines the header's functions in a separate library.",
+        "It prevents the linker from seeing declarations from the header.",
+        "It asks the compiler to process that header only once in the current translation unit."
       ],
-      "answer": "define it in exactly one `.cpp` file.",
-      "explanation": "define it in exactly one `.cpp` file."
+      "answer": "It asks the compiler to process that header only once in the current translation unit.",
+      "explanation": "This avoids processing the same header repeatedly within one translation unit, which can prevent duplicate declarations. It does not ensure a global variable is defined only once across separate `.cpp` files."
     }
   ]
 }

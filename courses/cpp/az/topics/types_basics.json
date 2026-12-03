@@ -1,0 +1,120 @@
+{
+  "id": "cpp_types_basics_az",
+  "title": "C++ tipləri, auto və const",
+  "difficulty": "easy",
+  "testId": "cpp_test_types_basics_az",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/types",
+    "https://en.cppreference.com/cpp/language/auto",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə ədədi tipləri, format uyğunluğunu, `auto` və daşma qaydalarını təhlükəsiz nümunələrlə öyrənəcəksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C++-da tip ifadələrin icazə verilən əməliyyatlarını müəyyən edir. `auto` başlanğıc ifadəsindən tipi çıxarır; bu, dəyişən tipini runtime-da dəyişmir. `const` obyektin həmin ad vasitəsilə dəyişdirilməsini qadağan edir. İşarəsiz tiplərdə modul üzrə sarınma müəyyən edilib.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Əvvəlcə çıxışı təxmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    const int count = 3;\n    const auto ratio = 1.5;\n    std::cout << count << ' ' << ratio << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "3 1.5",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "`auto` `double` tipini çıxarır; `const` dəyişdirilməyə icazə vermir.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_types_basics_diagram",
+      "caption": "Tip → diapazon → icazə verilən əməliyyatlar",
+      "alt": "Tip → diapazon → icazə verilən əməliyyatlar"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "`auto ratio = 1.5;` üçün çıxarılan tip `double`-dır. `auto`-nu oxunaqlılığı azaltmaq və ya vacib çevirməni gizlətmək üçün istifadə etməyin."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "`std::numeric_limits<T>::max()` tip üçün maksimumu verir. İşarəli daşma müəyyən edilməmiş davranışdır; onu optimallaşdırıcıdan asılı nəticə kimi nümayiş etdirməyin."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <limits>\n\nint main() {\n    const auto maximum = std::numeric_limits<unsigned char>::max();\n    const auto next = static_cast<unsigned char>(static_cast<unsigned>(maximum) + 1U);\n    std::cout << static_cast<unsigned>(next) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "0",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Xarici dəyəri dar tipə çevirməzdən əvvəl diapazonu yoxlayın. `const` obyektini dəyişdirməyə cəhd kompilyasiya xətasıdır; bu, runtime təhlükəsizlik sərhədi deyil."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nTipi ifadədən çıxarmaq üçün `auto`, dəyişməzlik üçün `const`, sərhədlər üçün `std::numeric_limits` işlədin. İşarəli daşmadan qaçın.\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic types.cpp -o types && ./types",
+      "showCopyButton": true
+    }
+  ]
+}

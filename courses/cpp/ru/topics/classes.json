@@ -1,0 +1,120 @@
+{
+  "id": "cpp_classes_ru",
+  "title": "Классы, объекты и Rule of Zero",
+  "difficulty": "medium",
+  "testId": "cpp_test_classes_ru",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/class",
+    "https://en.cppreference.com/cpp/language/raii",
+    "https://en.cppreference.com/cpp/container/vector"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите классы, конструкторы, функции-члены и Rule of Zero.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Класс объединяет данные и функции для работы с ними. Конструктор задаёт начальное состояние объекта; функция-член `const` обещает не изменять объект. Rule of Zero рекомендует выбирать члены, уже управляющие ресурсами, чтобы не писать собственные копирующие, перемещающие функции и деструктор.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Что напечатает программа?\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nclass Counter {\npublic:\n    explicit Counter(int initial) : value_(initial) {}\n    void increment() { ++value_; }\n    int value() const { return value_; }\nprivate:\n    int value_;\n};\n\nint main() {\n    Counter counter(4);\n    counter.increment();\n    std::cout << counter.value() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "5",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Класс управляет ресурсом через поле `std::vector` и не задаёт собственный деструктор.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_classes_diagram",
+      "caption": "Класс: закрытое состояние + открытые операции",
+      "alt": "Класс: закрытое состояние + открытые операции"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Управление владением через сырые указатели может привести к утечке или двойному освобождению. Передавайте владение RAII-членам, например `std::vector` и умным указателям."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Храните состояние в `private`, а операции предоставляйте через открытые функции-члены. `explicit` запрещает нежелательное неявное преобразование через конструктор."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nclass Scoreboard {\npublic:\n    void add(int score) { scores_.push_back(score); }\n    int total() const {\n        int result = 0;\n        for (int score : scores_) { result += score; }\n        return result;\n    }\nprivate:\n    std::vector<int> scores_;\n};\n\nint main() {\n    Scoreboard board;\n    board.add(3);\n    board.add(6);\n    std::cout << board.total() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Rule of Zero работает, если типы-члены правильно управляют владением и временем жизни; он не делает владение сырыми ресурсами безопасным."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nЭкземпляр класса называется объектом. Предпочитайте типы-значения и RAII-члены; собственные копирующие или перемещающие операции добавляйте только при необходимости.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic classes.cpp -o classes",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,116 +1,97 @@
 {
-  "id": "arduino_led_basic",
+  "id": "embedded_arduino_led_basic_en",
   "title": "LED basics (steady and blinking)",
   "difficulty": "easy",
   "testId": "embedded_test_arduino_led_basic_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/built-in-examples/basics/Blink/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 12,
   "spans": [
     {
       "type": "text",
       "text": "LESSON GOAL",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Learn how to turn an LED on and off. Simple but very important.\n\n",
+      "text": "Use LED_BUILTIN to control the board’s built-in LED, changing its output state with pinMode and digitalWrite to make it blink.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "WHAT YOU NEED",
-      "size": 19,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "• Arduino UNO (or similar)\n• LED\n• 220Ω resistor\n• Breadboard\n• Jumper wires",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SIMPLE EXPLANATION",
-      "size": 19,
+      "text": "HOW IT WORKS",
+      "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "An LED only allows current to flow one way. Long leg (+/anode) to positive, short leg (-/cathode) to ground (GND). Always use a resistor with an LED.\n\n",
+      "text": "An LED is a polarized diode, so anode/cathode orientation matters. This sketch selects the board’s built-in LED pin through LED_BUILTIN. An external LED needs a suitable series current-limiting resistor; choose its value using the LED and board specifications.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
       "text": "WIRING",
-      "size": 19,
-      "color": "#F57C00",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "1. Connect long leg of LED to Arduino pin 13\n2. Connect short leg of LED to one end of 220Ω resistor\n3. Connect other end of resistor to GND",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "CODE EXAMPLE - BLINK",
-      "size": 19,
+      "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_led_circuit_en.png",
-      "alt": "Wire an LED safely",
-      "caption": "Wire an LED safely"
+      "type": "text",
+      "text": "No external wiring is needed to try this sketch: it controls the built-in LED. For a separate LED circuit, connect a GPIO output, LED, and current-limiting resistor in series; the resistor may be on either side of the LED. Check the pin number and component limits in the board and LED documentation.\n\n",
+      "size": 16,
+      "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_led_series",
-      "caption": "LED basics (steady and blinking)"
+      "caption": "Show a generic external LED series circuit: GPIO output, current-limiting resistor, polarized LED, and GND. Do not prescribe a pin or resistor value."
+    },
+    {
+      "type": "text",
+      "text": "CODE EXAMPLE",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "int ledPin = 13;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}",
+      "code": "const byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
       "text": "TRY IT",
-      "size": 19,
-      "color": "#2E7D32",
+      "size": 20,
+      "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Upload the code and watch the LED blink.\n\n",
+      "text": "Upload the sketch and observe the built-in LED blink. Change the delay values and compare how long the LED stays on and off.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "text",
-      "text": "EXERCISE",
-      "size": 19,
-      "color": "#D32F2F",
-      "bold": true
+      "type": "warning",
+      "title": "SAFETY AND COMMON MISTAKES",
+      "text": "Do not connect an external LED to a GPIO pin without a current-limiting resistor. Select the resistor using the LED documentation, supply voltage, and board pin limits; 220 Ω or 330 Ω is not universal for every board and LED. If the board has no built-in LED, confirm a suitable pin and circuit in its documentation."
     },
     {
-      "type": "text",
-      "text": "Change the delay to make it blink faster or slower.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "type": "tip",
+      "title": "SUMMARY",
+      "text": "LED_BUILTIN identifies the board’s built-in LED pin. OUTPUT mode lets digitalWrite set HIGH or LOW; an external LED needs suitable series current limiting and correct polarity."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Show an external LED in series between a GPIO output and GND with a current-limiting resistor, and mark LED polarity; avoid fixed pin and resistor values."
 }

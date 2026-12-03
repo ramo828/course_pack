@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “enum class, union, and bit operations” correctly?",
+      "prompt": "Why does `enum class Mode { Idle, Sample };` require an explicit conversion when an integer is needed?",
       "options": [
-        "An `enum` gives names to states",
-        "Everyday counting uses decimal, whose place weights are powers of 10.",
-        "`#define` performs textual substitution before compilation",
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255"
+        "`enum class` stores its values as text rather than numbers.",
+        "A scoped enum does not implicitly convert to an integer; use an explicit cast.",
+        "`Sample` is always a global name, so `Mode::Sample` is invalid.",
+        "An `enum class` cannot be used in expressions."
       ],
-      "answer": "An `enum` gives names to states",
-      "explanation": "An `enum` gives names to states"
+      "answer": "A scoped enum does not implicitly convert to an integer; use an explicit cast.",
+      "explanation": "`enum class` scopes its enumerators and prevents accidental integer conversion. When a numeric value is intentionally needed, make the conversion explicit, for example with `static_cast<uint8_t>(Mode::Sample)`."
     },
     {
       "id": "q2",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “enum class, union, and bit operations” is accurate?",
+      "prompt": "`flags` is an integer bit mask and `READY` is a mask for one bit. Which expression tests whether that bit is set?",
       "options": [
-        "Binary uses only `0` and `1`",
-        "`enum class` scopes those names and prevents accidental integer conversion.",
-        "`uint8_t` is explicitly 8 bits.",
-        "it is not a typed, scoped variable."
+        "`flags | READY`",
+        "`flags ^ READY`",
+        "`flags = READY`",
+        "`(flags & READY) != 0`"
       ],
-      "answer": "`enum class` scopes those names and prevents accidental integer conversion.",
-      "explanation": "`enum class` scopes those names and prevents accidental integer conversion."
+      "answer": "`(flags & READY) != 0`",
+      "explanation": "Bitwise AND keeps only the bits present in both operands. Comparing the result with zero tells whether the `READY` bit was already set, without changing `flags`."
     },
     {
       "id": "q3",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “enum class, union, and bit operations”?",
+      "prompt": "Given `uint8_t flags = 0;` and `constexpr uint8_t READY = 1u << 0;`, how do you set that bit without clearing other flags?",
       "options": [
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "Use `static_cast<uint8_t>(Mode::Sample)` when an explicit conversion is needed.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible."
+        "`flags |= READY;`",
+        "`flags &= READY;`",
+        "`flags ^= READY;`",
+        "`flags = 0;`"
       ],
-      "answer": "Use `static_cast<uint8_t>(Mode::Sample)` when an explicit conversion is needed.",
-      "explanation": "Use `static_cast<uint8_t>(Mode::Sample)` when an explicit conversion is needed."
+      "answer": "`flags |= READY;`",
+      "explanation": "Bitwise OR sets every bit present in `READY` while preserving the other bits already in `flags`. AND would clear unrelated bits in this example, while XOR toggles the bit and is not an idempotent “set” operation."
     },
     {
       "id": "q4",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “enum class, union, and bit operations” lesson is correct?",
+      "prompt": "After `value.word = 0x1234;`, which statement about reading a `union` is the portable default?",
       "options": [
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "`const` prevents modification but is not always a compile-time constant.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "Bitwise masks set, test, or clear register flags."
+        "Read `value.bytes`; writing to `value.word` makes every union member active.",
+        "Read `value.word` and `value.bytes` as independent values because union members have separate storage.",
+        "Read the active member, `value.word`; interpreting the other member needs careful rules and is not generally portable.",
+        "Reading `value.bytes` automatically converts the stored value to a byte array."
       ],
-      "answer": "Bitwise masks set, test, or clear register flags.",
-      "explanation": "Bitwise masks set, test, or clear register flags."
+      "answer": "Read the active member, `value.word`; interpreting the other member needs careful rules and is not generally portable.",
+      "explanation": "Union members share storage, but the member whose lifetime is active is the one to read in ordinary code. Reinterpreting the same bytes through another member is not a portable substitute for explicit byte serialization."
     }
   ]
 }

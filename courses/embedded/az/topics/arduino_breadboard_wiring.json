@@ -1,75 +1,41 @@
 {
-  "id": "arduino_breadboard_wiring",
+  "id": "embedded_arduino_breadboard_wiring_az",
   "title": "Breadboard və naqillərlə dövrə qurmaq",
   "difficulty": "easy",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 15,
   "sources": [
-    "https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard/all",
-    "https://docs.arduino.cc/learn/electronics/power-pins/"
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/built-in-examples/basics/Blink/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Məqsəd: breadboard-un birləşmə məntiqini yoxlamaq və kiçik dövrəni təhlükəsiz qurmaq. Breadboard lehimsiz sınaq üçündür; konkret modelin əlaqə xəritəsini əvvəlcədən yoxlayın.\n\nİş prinsipi: bir çox breadboard-da mərkəzi sahənin kontakt qrupları daxildən birləşir, lakin hər model eyni deyil. Kənar güc xətləri də qırıla və ya bir neçə hissəyə bölünə bilər. Rəng və `+`/`−` işarələri daxili əlaqəni zəmanət etmir. Lazım gələrsə, lövhə ayrılmış halda multimetrin continuity rejimi ilə əlaqəni yoxlayın.\n\n",
+      "size": 16
     },
     {
       "type": "text",
-      "text": "Breadboard lehimləmədən sınaq dövrəsi qurmağa yarayır. Ortadakı sahədə bir qrupun beş dəliyi çox vaxt bir-birinə bağlı olur; orta yarıq iki tərəfi ayırır. Kənar güc xətləri isə lövhədən asılı olaraq ortadan bölünə bilər.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
-      "size": 19,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "UNO 5V çıxışını qırmızı + xəttinə, GND-ni mavi − xəttinə qoşun. D9-dan 330 Ω rezistora, oradan LED-in uzun ayağına gedin; qısa ayağı GND xəttinə qoşun. Hər komponentin ayaqlarını eyni breadboard sırasına salıb təsadüfən qısaqapanma yaratmadığınızı yoxlayın.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
-    },
-    {
-      "type": "text",
-      "text": "ARDUINO KODU\n",
-      "size": 19,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Nümunə — Arduino UNO R3 ilə LED: USB-ni ayırın. D9-dan uyğun cərəyanməhdudlaşdırıcı rezistora, sonra LED-ə və GND-yə gedən ardıcıl yol qurun. LED-in istiqamətini öz datasheet-indən, rezistoru isə LED və lövhənin limitlərinə görə seçin. Breadboard qruplarının qısaqapanma yaratmadığını enerji verməzdən əvvəl yoxlayın.\n\n",
+      "size": 16
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "const byte ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, !digitalRead(ledPin));\n  delay(500);\n}",
+      "code": "const byte ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(500);\n  digitalWrite(ledPin, LOW);\n  delay(500);\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "\nTez-tez edilən səhvlər: bütün yan relslərin tam uzunluğu boyunca birləşdiyinə güvənmək; LED-i rezistorsuz GPIO-ya qoşmaq; eyni kontakt qrupuna səhvən iki siqnal salmaq; USB qoşulu ikən naqilləri dəyişmək.\n\nYekun: breadboard-un öz bağlantı xəritəsini təsdiqləyin, LED və rezistoru ardıcıl qoşun, pinləri enerji verməzdən əvvəl yoxlayın. UNO R3-də pin düzülüşü üçün Arduino-nun rəsmi pinout sənədinə baxın.",
+      "size": 16
     },
     {
-      "type": "warning",
-      "title": "Təhlükəsizlik və yoxlama",
-      "text": "Breadboard-un daxili xətləri modelə görə fərqlənə bilər. USB enerjisi qoşulu ikən naqilləri yerindən çıxarmayın; 5V ilə GND-ni birbaşa birləşdirmək qısaqapanmadır."
-    },
-    {
-      "type": "tip",
-      "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "type": "diagram",
+      "id": "electronics_led_series",
+      "caption": "Breadboard və naqillərlə dövrə qurmaq — LED in series with a resistor"
     }
   ],
   "testId": "embedded_test_arduino_breadboard_wiring_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "Breadboard-un mərkəzi kontakt qruplarını və mümkün bölünmüş yan relsləri fərqli rənglərlə göstərən sxem əlavə edin. UNO R3 D9 → cərəyanməhdudlaşdırıcı rezistor → LED → GND ardıcıl yolunu, GND-ni və USB ayrılmış vəziyyəti qeyd edin; relslərin hər modeldə eyni olmadığını alt mətndə bildirin."
 }

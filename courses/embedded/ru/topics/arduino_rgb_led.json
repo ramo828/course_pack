@@ -1,51 +1,111 @@
 {
-  "id": "arduino_rgb_led",
-  "title": "RGB-светодиод: общий катод/анод, смешивание цветов",
-  "difficulty": "easy",
+  "id": "embedded_arduino_rgb_led_ru",
+  "title": "RGB-светодиод: цветовые каналы и безопасное смешивание",
+  "difficulty": "medium",
   "testId": "embedded_test_arduino_rgb_led_ru",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 25,
   "spans": [
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА",
+      "text": "ЦЕЛЬ УРОКА\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке вы изучите ",
+      "text": "Объясните управление красным, зелёным и синим каналами RGB-светодиода с помощью PWM, различие общего анода и катода и необходимость ограничения тока для конкретной модели.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_rgb_led",
-      "size": 16,
+      "text": "ПРИНЦИП РАБОТЫ\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "RGB-светодиод объединяет в одном корпусе красный, зелёный и синий излучающие каналы. Их уровни PWM можно менять независимо, смешивая цвета. Общий вывод может быть анодом или катодом; распиновка, электрические параметры и подбор резисторов зависят от конкретного светодиода.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_led_circuit_ru.png",
-      "alt": "Безопасное подключение LED",
-      "caption": "Безопасное подключение LED"
+      "type": "diagram",
+      "id": "arduino_rgb_led_channels",
+      "caption": "Концептуальная схема с отдельным ограничительным элементом в каждом канале R, G и B и разными вариантами общего анода/катода. Не придумывайте распиновку или номиналы резисторов."
     },
     {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "RGB-светодиод: общий катод/анод, смешивание цветов"
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "В примере используются выводы PWM 9, 10 и 11 платы UNO R3. Начальная настройка предназначена для общего катода; для общего анода установите `commonAnode` в `true`, чтобы инвертировать PWM-значение каждого канала. Используйте отдельный ограничительный резистор для каждого цветового канала и проверьте распиновку и пределы по документации светодиода.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "КОД ARDUINO\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte redPin = 9;\nconst byte greenPin = 10;\nconst byte bluePin = 11;\nconst bool commonAnode = false;\n\nbyte channelDuty(byte brightness) {\n  return commonAnode ? static_cast<byte>(255u - brightness) : brightness;\n}\n\nvoid setColor(byte red, byte green, byte blue) {\n  analogWrite(redPin, channelDuty(red));\n  analogWrite(greenPin, channelDuty(green));\n  analogWrite(bluePin, channelDuty(blue));\n}\n\nvoid setup() {\n  pinMode(redPin, OUTPUT);\n  pinMode(greenPin, OUTPUT);\n  pinMode(bluePin, OUTPUT);\n}\n\nvoid loop() {\n  setColor(255, 0, 0);\n  delay(1000);\n  setColor(0, 255, 0);\n  delay(1000);\n  setColor(0, 0, 255);\n  delay(1000);\n  setColor(128, 0, 128);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nТИПИЧНЫЕ ОШИБКИ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Считать общий анод и общий катод одинаковыми вариантами подключения.\n• Определять распиновку без документации детали.\n• Ограничивать ток трёх каналов одним резистором.\n• Предполагать, что выводы 9, 10 и 11 поддерживают PWM на любой плате.\n• Игнорировать пределы светодиода и выходов платы.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Управляйте цветовыми каналами отдельными сигналами PWM. Проверьте общий вывод и распиновку конкретного светодиода, а для каждого канала предусмотрите ограничение тока.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Безопасность и совместимость модели",
+      "text": "Пример предназначен для UNO R3 и изначально настроен на общий катод. Сверьте распиновку, тип общего вывода и электрические параметры с документацией производителя."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Для общего анода значения яркости инвертируются; параметр `commonAnode` делает это для диапазона UNO R3 0–255. Для плат с другим диапазоном измените преобразование."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач."
+  "visual_description": "Концептуальная схема с отдельным ограничительным элементом в каждом канале R, G и B и разными вариантами общего анода/катода. Не придумывайте распиновку или номиналы резисторов."
 }

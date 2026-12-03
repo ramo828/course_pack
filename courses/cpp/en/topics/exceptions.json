@@ -1,0 +1,116 @@
+{
+  "id": "cpp_exceptions_en",
+  "title": "Exceptions and stack unwinding in C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_exceptions_en",
+  "sources": [
+    "https://eel.is/c++draft/except",
+    "https://en.cppreference.com/cpp/language/exceptions",
+    "https://en.cppreference.com/cpp/string/basic_string/stol"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn to catch exceptions by type and understand how RAII cleanup works during stack unwinding.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "An exception is thrown and propagates up the call chain until a matching catch is found. As intervening scopes are exited, automatic objects are destroyed; this is stack unwinding. Standard conversions such as std::stoi can throw different exception types for different failures.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "CATCH THE EXCEPTION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the output before running the program.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nint main() {\n    try {\n        const int value = std::stoi(\"42\");\n        std::cout << \"value=\" << value << '\\n';\n    } catch (const std::invalid_argument&) {\n        std::cout << \"invalid integer\\n\";\n    } catch (const std::out_of_range&) {\n        std::cout << \"integer out of range\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "value=42",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "STACK UNWINDING\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nstruct Cleanup {\n    ~Cleanup() { std::cout << \"resource released\\n\"; }\n};\n\nvoid work() {\n    Cleanup cleanup;\n    throw std::runtime_error(\"failure\");\n}\n\nint main() {\n    try {\n        work();\n    } catch (const std::runtime_error&) {\n        std::cout << \"error handled\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "resource released\nerror handled",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_exceptions_flow_en",
+      "caption": "throw → stack unwinding → RAII destructors → matching catch",
+      "alt": "throw → stack unwinding → RAII destructors → matching catch"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Catching a base type by value can slice a derived exception; use a const reference."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "If an exception escapes a function marked noexcept, std::terminate is called. Destructors should not throw while cleaning up."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Do not use exceptions for ordinary loop control. Stack unwinding cleans up RAII objects but does not manage raw resource ownership automatically."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nCatch the right exception type, use RAII for ownership, and never let an exception escape a noexcept function.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic exceptions.cpp -o exceptions && ./exceptions",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "id": "cpp_containers_ru",
+  "title": "Стандартные контейнеры C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_containers_ru",
+  "sources": [
+    "https://en.cppreference.com/cpp/container/array",
+    "https://en.cppreference.com/cpp/container/vector",
+    "https://en.cppreference.com/cpp/algorithm/sort",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите выбор vector или array, обход range-for и сортировку элементов.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`std::vector` хранит последовательность с изменяемым размером, а `std::array` — фиксированное число элементов, известное при компиляции. Цикл range-for обходит элементы по порядку, а `std::sort` сортирует элементы массива.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите результат.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> scores{3, 5, 8};\n    int total = 0;\n    for (int score : scores) {\n        total += score;\n    }\n    std::cout << total << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "16",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_containers_diagram",
+      "caption": "Контейнер хранит упорядоченные элементы для обработки алгоритмом.",
+      "alt": "Контейнер хранит упорядоченные элементы для обработки алгоритмом."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "При росте `vector` его ёмкость может измениться, а указатели, ссылки и итераторы — стать недействительными. `operator[]` не проверяет границы; используйте `at()` для проверки и не полагайтесь на старые итераторы после роста."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Выбирайте контейнер с учётом размера и изменений. Используйте итератор только с его контейнером-владельцем и проверяйте внешние индексы."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <array>\n#include <iostream>\n\nint main() {\n    std::array<int, 3> values{9, 1, 4};\n    std::sort(values.begin(), values.end());\n    bool first = true;\n    for (int value : values) {\n        if (!first) {\n            std::cout << ' ';\n        }\n        std::cout << value;\n        first = false;\n    }\n    std::cout << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "1 4 9",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Контейнеры управляют памятью; ограничивайте пользовательские размеры и учитывайте инвалидирование итераторов."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nvector имеет динамический размер, размер array входит в его тип; оба контейнера обеспечивают упорядоченный доступ к элементам.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic containers.cpp -o containers && ./containers",
+      "showCopyButton": true
+    }
+  ]
+}

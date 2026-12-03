@@ -1,47 +1,74 @@
 {
-  "id": "arduino_lcd_16x2",
-  "title": "16×2 LCD: sensor nəticəsini göstərmək",
+  "id": "embedded_arduino_lcd_16x2_az",
+  "title": "16×2 LCD: paralel və I2C interfeysləri",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "testId": "embedded_test_arduino_lcd_16x2_az",
   "sources": [
-    "https://docs.arduino.cc/libraries/liquidcrystal/",
-    "https://docs.arduino.cc/learn/communication/wire/"
+    "https://docs.arduino.cc/learn/electronics/lcd-displays",
+    "https://github.com/arduino-libraries/LiquidCrystal/blob/master/examples/HelloWorld/HelloWorld.ino"
   ],
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
-      "size": 20,
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "16×2 LCD iki sətirdə, hər sətirdə 16 simvol göstərir. I2C backpack LCD-ni dörd naqillə qoşmağa imkan verir; paralel tip daha çox pin istifadə edir.\n\n",
+      "text": "16×2 ekranın ölçüsünü izah edin, paralel qoşulma ilə I2C backpack arasındakı fərqi anlayın və LiquidCrystal kitabxanası ilə sadə mətn göstərin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
+      "text": "EKRANIN ÖLÇÜSÜ\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "I2C modulu: VCC → modulun icazə verdiyi gərginlik, GND → GND, SDA/SCL → lövhənin I2C pinləri. UNO R3-də adətən SDA=A4, SCL=A5; digər lövhədə çıxışların düzülüşü-u yoxlayın. I2C ünvanı çox vaxt 0x27 və ya 0x3F olur.\n\n",
+      "text": "16×2 LCD-də 16 sütun və 2 sətir var. Paralel qoşulma məlumat və idarəetmə xətləri üçün bir neçə lövhə pinindən istifadə edir. I2C backpack LCD kontrolleri ilə lövhə arasında I2C rabitəsindən istifadə edir və uyğun kitabxana tələb edir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İNTERFEYSİ SEÇİN VƏ YOXLAYIN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu nümunə Arduino-nun rəsmi LiquidCrystal HelloWorld eskizindəki paralel pin xəritəsini istifadə edir: RS=12, E=11, D4–D7=5,4,3,2. Bu xəritə universal deyil. Enerji verməzdən əvvəl dəqiq ekranın pinlərini, lövhənin gərginlik uyğunluğunu və kontrast pininin qoşulmasını istehsalçı sənədindən yoxlayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_lcd_i2c",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
+      "caption": "I2C backpack üçün nümunəvi qoşulma. Modul pinlərini və lövhə uyğunluğunu yoxlayın; paralel kod nümunəsindən ayrıdır."
     },
     {
       "type": "text",
-      "text": "ARDUINO KODU\n",
+      "text": "KİTABXANA VƏ İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "LiquidCrystal kitabxanasının nümunəsi HD44780 ilə uyğun ekranlar üçündür. Kod yalnız paralel interfeysli quruluşa aiddir; I2C backpack üçün onun kontrollerinə uyğun kitabxana seçin və ünvanı/pinləri modul sənədindən yoxlayın. Bütün backpack-lərdə eyni kitabxana və ünvanın olduğunu fərz etməyin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "PARALEL LCD KODU\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
@@ -49,27 +76,65 @@
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\n\nLiquidCrystal_I2C lcd(0x27, 16, 2);\n\nvoid setup() {\n  lcd.init();\n  lcd.backlight();\n  lcd.setCursor(0, 0);\n  lcd.print(\"Salam, Arduino!\");\n}\n\nvoid loop() {\n  const int value = analogRead(A0);\n  lcd.setCursor(0, 1);\n  lcd.print(\"Sensor: \");\n  lcd.print(value);\n  lcd.print(\"    \");\n  delay(250);\n}",
+      "code": "#include <LiquidCrystal.h>\n\n// Nümunə xəritəsi; lövhəniz və ekranınızla uyğunluğunu yoxlayın.\nconst int rs = 12, en = 11, d4 = 5, d5 = 4, d6 = 3, d7 = 2;\nLiquidCrystal lcd(rs, en, d4, d5, d6, d7);\n\nvoid setup() {\n  lcd.begin(16, 2);\n  lcd.print(\"LCD ready\");\n  lcd.setCursor(0, 1);\n  lcd.print(\"Second row\");\n}\n\nvoid loop() {}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏNİN İZAHI\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Konstruktor RS, E və D4–D7 xətlərini lövhə pinlərinə uyğunlaşdırır. lcd.begin(16, 2) ekranın 16 sütun və 2 sətirini başladır. lcd.print() mətni cari kursor mövqeyindən yazır; lcd.setCursor(0, 1) sayımı sıfırdan başladığı üçün ikinci sətirin ilk sütununa keçir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "TEZ-TEZ BURAXILAN SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• LCD pinlərini kodda göstərilən xəritəyə uyğun qoşmamaq.\n• Paralel ekran üçün LiquidCrystal əvəzinə uyğun olmayan I2C kitabxanası seçmək.\n• 16×2 ekran üçün begin ölçülərini səhv vermək.\n• I2C backpack ünvanının və gərginlik tələbinin bütün modullarda eyni olduğunu düşünmək.\n• Kontrast və lövhə uyğunluğunu yoxlamadan enerji vermək.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Ekran interfeysini müəyyən edin, pin xəritəsini həm naqildə, həm konstruktorda eyni saxlayın və ölçünü begin() ilə təyin edin. I2C modullarında uyğun backpack sənədini və kitabxanasını ayrıca yoxlayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik və yoxlama",
-      "text": "I2C kitabxanası və LCD backpack ünvanı moduldan asılıdır; lazım olsa I2C scanner ilə ünvanı tapın. SDA/SCL gərginliyinin lövhəyə uyğunluğunu yoxlayın."
+      "title": "Yoxlama",
+      "text": "Naqilləmə xəritəsi yalnız rəsmi nümunədəki paralel qoşulmaya aiddir. Konkret modul və lövhənin pin/elektrik tələblərini yoxlayın."
     },
     {
       "type": "tip",
       "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "text": "Mətn əvvəlki uzun mətnin qalıqlarını örtürsə, sabit uzunluqlu sahə yazın və ya artıq simvolları açıq şəkildə silin."
     }
   ],
-  "testId": "embedded_test_arduino_lcd_16x2_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "I2C backpack üçün nümunəvi qoşulma. Modul pinlərini və lövhə uyğunluğunu yoxlayın; paralel kod nümunəsindən ayrıdır."
 }

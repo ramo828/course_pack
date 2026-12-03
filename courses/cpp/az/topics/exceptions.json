@@ -1,0 +1,116 @@
+{
+  "id": "cpp_exceptions_az",
+  "title": "C++-da istisnalar və stack unwinding",
+  "difficulty": "medium",
+  "testId": "cpp_test_exceptions_az",
+  "sources": [
+    "https://eel.is/c++draft/except",
+    "https://en.cppreference.com/cpp/language/exceptions",
+    "https://en.cppreference.com/cpp/string/basic_string/stol"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İstisnaları tipli şəkildə tutmağı və stack unwinding zamanı RAII təmizlənməsinin necə işlədiyini öyrənin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İstisna throw ilə ötürülür və uyğun catch tapılana qədər çağırış zəncirində yuxarı yayılır. Aradakı əhatə dairələrindən çıxarkən avtomatik obyektlərin destruktorları çağırılır; buna stack unwinding deyilir. Standart çevirmə funksiyaları, məsələn std::stoi, fərqli xətalar üçün fərqli istisna tipləri ata bilər.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İSTİSNANI TUT\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Proqramı işə salmazdan əvvəl nəticəni təxmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nint main() {\n    try {\n        const int value = std::stoi(\"42\");\n        std::cout << \"value=\" << value << '\\n';\n    } catch (const std::invalid_argument&) {\n        std::cout << \"invalid integer\\n\";\n    } catch (const std::out_of_range&) {\n        std::cout << \"integer out of range\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "value=42",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "STACK UNWINDING\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nstruct Cleanup {\n    ~Cleanup() { std::cout << \"resource released\\n\"; }\n};\n\nvoid work() {\n    Cleanup cleanup;\n    throw std::runtime_error(\"failure\");\n}\n\nint main() {\n    try {\n        work();\n    } catch (const std::runtime_error&) {\n        std::cout << \"error handled\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "resource released\nerror handled",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_exceptions_flow_az",
+      "caption": "throw → stack unwinding → RAII destruktorları → uyğun catch",
+      "alt": "throw → stack unwinding → RAII destruktorları → uyğun catch"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Baza növünü dəyər kimi tutmaq törəmə istisnanı dilimləyə bilər; const istinad istifadə edin."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "İstisna noexcept ilə işarələnmiş funksiyadan kənara çıxarsa std::terminate çağırılır. Destruktorlar təmizləmə zamanı yeni istisna atmamalıdır."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "İstisnalardan adi dövr idarəsi üçün istifadə etməyin. Stack unwinding RAII obyektlərini təmizləyir, lakin xam resurs sahibliyini avtomatik idarə etmir."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nİstisnanı dəqiq tutun, sahiblik üçün RAII seçin və noexcept funksiyadan istisnanın çıxmasına yol verməyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ETMƏ ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic exceptions.cpp -o exceptions && ./exceptions",
+      "showCopyButton": true
+    }
+  ]
+}

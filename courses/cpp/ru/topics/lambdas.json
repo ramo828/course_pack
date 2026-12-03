@@ -1,0 +1,112 @@
+{
+  "id": "cpp_lambdas_ru",
+  "title": "Лямбда-выражения и захват переменных в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_lambdas_ru",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/lambda",
+    "https://en.cppreference.com/cpp/algorithm/for_each",
+    "https://eel.is/c++draft/expr.prim.lambda"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Создавайте лямбда-выражения, захватывайте переменные по значению или ссылке и учитывайте время жизни.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Лямбда создаёт безымянный вызываемый объект. Список захвата задаёт, как переменные из окружающей области доступны в теле. Захват по значению хранит копию, а по ссылке обращается к исходному объекту. Если лямбда сохраняется для последующего вызова, объекты по ссылке должны жить до этого вызова.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    const int factor = 3;\n    const auto scale = [factor](int value) { return factor * value; };\n    std::cout << \"scaled=\" << scale(4) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "scaled=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> values{1, 2, 3, 4};\n    int total = 0;\n    std::for_each(values.begin(), values.end(), [&total](int value) {\n        total += value;\n    });\n    std::cout << \"total=\" << total << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "total=10",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_lambdas_diagram_ru",
+      "caption": "список захвата → тело лямбды → вызываемый объект",
+      "alt": "список захвата → тело лямбды → вызываемый объект"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Захват короткоживущей локальной переменной по ссылке в долгоживущей лямбде может оставить висячую ссылку."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Используйте `[]`, если внешние переменные не нужны; захватывайте только то, что требуется лямбде."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "`[&]` может захватить все локальные переменные по ссылке; если лямбда переживёт функцию, возникнет ошибка времени жизни."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nЗахват по значению хранит копию; захват по ссылке требует, чтобы исходный объект оставался жив.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic lambdas.cpp -o lambdas && ./lambdas",
+      "showCopyButton": true
+    }
+  ]
+}

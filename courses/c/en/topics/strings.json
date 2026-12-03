@@ -1,0 +1,112 @@
+{
+  "id": "c_strings_en",
+  "title": "C strings and their bounds",
+  "difficulty": "medium",
+  "testId": "c_test_strings_en",
+  "sources": [
+    "https://en.cppreference.com/c/string/byte/strcmp",
+    "https://en.cppreference.com/c/string/byte/strlen",
+    "https://en.cppreference.com/c/io/snprintf"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Understand null-terminated string length and comparison, and copy text without exceeding a buffer.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A C string is a sequence of char elements terminated by NUL (\\0). strlen counts bytes before the terminator, while sizeof can report the total size of an array object. strcmp specifies the sign of its result; zero means equal. Ensure a NUL exists in bounds before using string functions.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char word[] = \"cat\";\n    printf(\"length=%zu\\n\", strlen(word));\n    if (strcmp(word, \"cat\") == 0) {\n        puts(\"same\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "length=3\nsame",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    const char source[] = \"C strings\";\n    char destination[16];\n    int length = snprintf(destination, sizeof destination, \"%s\", source);\n    if (length < 0 || (size_t)length >= sizeof destination) {\n        return 1;\n    }\n    puts(destination);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "C strings",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_strings_diagram_en",
+      "caption": "char array + final NUL → strlen / strcmp → bounded snprintf",
+      "alt": "char array + final NUL → strlen / strcmp → bounded snprintf"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Using a char array without NUL with strlen, strcmp, or %s can read past its bounds. Compare C strings with strcmp, not ==."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "A negative snprintf result indicates an error; a result at least the buffer size means truncation. Do not treat incomplete output as success."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Avoid unbounded strcpy and strcat. Validate user-input length and keep format strings fixed; an out-of-bounds write can corrupt memory."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nCheck NUL termination, array capacity, and snprintf results; do not compare strings with ==.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic strings.c -o strings && ./strings",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -4,59 +4,87 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_az",
       "type": "multiple_choice",
-      "prompt": "“Yaddaşın ölçüsü və ayrılması: sizeof, malloc və free” dərsinin əsas fikrini düzgün ifadə edən cavab hansıdır?",
+      "prompt": "Bu kod nə çap edər? `uint16_t samples[10]; std::cout << sizeof(samples) / sizeof(samples[0]);`",
       "options": [
-        "RAM proqram işləyərkən istifadə olunan masadır: lokal dəyişənlər adətən yığın-də, `malloc`/`new` ilə ayrılan yaddaş isə heap-də olur.",
-        "Gündəlik saydığımız sistem onluqdur: rəqəmlərin çəkisi 10-un qüvvətləridir.",
-        "`#define` kompilyasiyadan əvvəl mətn əvəzləməsi edir",
-        "`byte` Arduino-da 0–255 aralığında 8-bit unsigned dəyər üçün alias-dır"
+        "10",
+        "1",
+        "sizeof(size_t) qədər",
+        "Bu ifadə massiv ölçüsünü heç vaxt hesablaya bilməz"
       ],
-      "answer": "RAM proqram işləyərkən istifadə olunan masadır: lokal dəyişənlər adətən yığın-də, `malloc`/`new` ilə ayrılan yaddaş isə heap-də olur.",
-      "explanation": "RAM proqram işləyərkən istifadə olunan masadır: lokal dəyişənlər adətən yığın-də, `malloc`/`new` ilə ayrılan yaddaş isə heap-də olur."
+      "answer": "10",
+      "explanation": "Burada `samples` hələ massivdir; ümumi ölçünü element ölçüsünə bölmək 10 element verir. Funksiyaya ötürülmüş massiv göstəriciyə çevrilə bilər, ona görə həmin üsul orada işləmir."
     },
     {
       "id": "q2",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_az",
       "type": "multiple_choice",
-      "prompt": "“Yaddaşın ölçüsü və ayrılması: sizeof, malloc və free” barədə hansı əlavə məlumat doğrudur?",
+      "prompt": "`malloc` və `new` arasındakı hansı fərq doğrudur?",
       "options": [
-        "`uint8_t` dəqiq 8-bit tipdir.",
-        "dəyişənin tipi və əhatə dairəsi yoxdur.",
-        "Qlobal və `static` dəyişənlər proqramın bütün işləmə müddətində yaşayır.",
-        "İkilik sistem yalnız `0` və `1` istifadə edir, hər mövqe sağdan başlayaraq 1, 2, 4, 8, 16 kimi çəkilənir."
+        "`malloc` C++ obyektinin konstruktorunu çağırır, `new` çağırmır",
+        "`malloc` yaddaş ayırır, lakin konstruktor çağırmır; `new` ifadəsi obyekti başladır və sinif tiplərində konstruktoru çağırır",
+        "`new` ilə alınan yaddaşı yalnız `free` qaytarır",
+        "`malloc` alınmış yaddaşı `delete[]` ilə qaytarmaq lazımdır"
       ],
-      "answer": "Qlobal və `static` dəyişənlər proqramın bütün işləmə müddətində yaşayır.",
-      "explanation": "Qlobal və `static` dəyişənlər proqramın bütün işləmə müddətində yaşayır."
+      "answer": "`malloc` yaddaş ayırır, lakin konstruktor çağırmır; `new` ifadəsi obyekti başladır və sinif tiplərində konstruktoru çağırır",
+      "explanation": "`malloc` obyektin başlanğıcını və sinif konstruktorunu çağırmır. `new` ifadəsi obyekti başladır; sinif obyektləri üçün uyğun konstruktor işləyir. Tək obyekt `delete`, massiv `new[]` isə `delete[]` ilə cüt işləyir."
     },
     {
       "id": "q3",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_az",
       "type": "multiple_choice",
-      "prompt": "“Yaddaşın ölçüsü və ayrılması: sizeof, malloc və free” tətbiqində hansı praktik detal nəzərə alınmalıdır?",
+      "prompt": "`realloc` uğursuz ola biləndə ilkin yaddaş blokunu itirməmək üçün nə etmək lazımdır?",
       "options": [
-        "`constexpr` tipli C++ dəyişənidir, uyğun olduqda kompilyasiya vaxtında hesablanır.",
-        "`int` lövhəyə görə ölçü dəyişir: klassik UNO-da çox vaxt 16-bit, ESP32-də 32-bit.",
-        "`sizeof(tip)` həmin tipin baytla ölçüsünü, `sizeof(massiv)` isə massiv tam olduğu yerdə bütün massiv ölçüsünü qaytarır.",
-        "Məsələn, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`."
+        "Köhnə göstəricini çağırışdan əvvəl `nullptr` ilə əvəz etmək",
+        "Nəticəni yoxlamadan birbaşa ilkin göstəriciyə yazmaq",
+        "Nəticəni müvəqqəti `void*` dəyişənində yoxlamaq və yalnız uğurda ilkin göstəricini yeniləmək",
+        "Uğursuz nəticəni `delete[]` ilə qaytarmaq"
       ],
-      "answer": "`sizeof(tip)` həmin tipin baytla ölçüsünü, `sizeof(massiv)` isə massiv tam olduğu yerdə bütün massiv ölçüsünü qaytarır.",
-      "explanation": "`sizeof(tip)` həmin tipin baytla ölçüsünü, `sizeof(massiv)` isə massiv tam olduğu yerdə bütün massiv ölçüsünü qaytarır."
+      "answer": "Nəticəni müvəqqəti `void*` dəyişənində yoxlamaq və yalnız uğurda ilkin göstəricini yeniləmək",
+      "explanation": "Uğursuz `realloc` ilkin bloku saxlayır, amma nəticəni birbaşa sahib göstəriciyə yazmaq həmin ünvanı itirə bilər. Müvəqqəti göstərici əvvəlki bloka sahib olmağa davam etməyə imkan verir."
     },
     {
       "id": "q4",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_az",
       "type": "multiple_choice",
-      "prompt": "“Yaddaşın ölçüsü və ayrılması: sizeof, malloc və free” dərsində verilən hansı fikir düzgündür?",
+      "prompt": "`new int[5]` ilə yaradılmış massivi necə düzgün qaytarmaq olar?",
       "options": [
-        "Protokol və registrlər üçün `uint8_t`, böyük sayğac üçün `uint32_t`, massiv ölçüsü/indeksi üçün `size_t` seçin.",
-        "Onaltılıq sistem 16 rəqəm işlədir: `0–9`, sonra `A–F`",
-        "Məsələn, 10 ədəd `uint16_t` adətən 20 bayt tutur",
-        "`const` dəyərin dəyişməyəcəyini bildirir, amma həmişə kompilyasiya vaxtı sabit deyil."
+        "`free` ilə",
+        "`delete` ilə",
+        "Heç bir halda qaytarmaq olmaz",
+        "`delete[]` ilə"
       ],
-      "answer": "Məsələn, 10 ədəd `uint16_t` adətən 20 bayt tutur",
-      "explanation": "Məsələn, 10 ədəd `uint16_t` adətən 20 bayt tutur"
+      "answer": "`delete[]` ilə",
+      "explanation": "Massiv formasındakı `new[]` hər elementin ömrünü düzgün bitirmək üçün `delete[]` ilə cüt işləyir. Tək obyekt üçün `delete`, `malloc` ailəsi üçün `free` istifadə edilir."
+    },
+    {
+      "id": "q5",
+      "topicId": "embedded_cpp_memory_management_az",
+      "type": "multiple_choice",
+      "prompt": "Uğurlu `calloc(4, sizeof(uint16_t))` çağırışından sonra hansı xüsusiyyət doğrudur?",
+      "options": [
+        "Dörd `uint16_t` obyekti üçün avtomatik konstruktor çağırılıb",
+        "Ayırılmış sahənin bütün baytları sıfırlanıb; `uint16_t` elementləri sıfır dəyəri alır",
+        "Ayırma alınmasa da, sıfırdan ibarət göstərici qaytarılır",
+        "Yaddaş yalnız `delete[]` ilə qaytarıla bilər"
+      ],
+      "answer": "Ayırılmış sahənin bütün baytları sıfırlanıb; `uint16_t` elementləri sıfır dəyəri alır",
+      "explanation": "`calloc` uğurlu ayırmada sahənin baytlarını sıfırlayır; `uint16_t` üçün sıfır bit təsviri sıfır dəyəridir. Bu çağırış C++ obyekt konstruktoru çağırmır və uğursuzluq `nullptr` ilə yoxlanmalıdır."
+    },
+    {
+      "id": "q6",
+      "topicId": "embedded_cpp_memory_management_az",
+      "type": "multiple_choice",
+      "prompt": "Funksiyanın daxilində yaradılmış yerli dəyişənin ünvanını qaytarmaq niyə təhlükəlidir?",
+      "options": [
+        "Göstərici avtomatik olaraq heap yaddaşına köçürülür",
+        "Yerli dəyişənin ünvanını yalnız `free` ilə qaytarmaq olar",
+        "Funksiya bitəndə dəyişənin ömrü sona çatır; qaytarılan göstərici etibarsız olur",
+        "Yerli dəyişənlər yalnız `calloc` ilə yaradılır"
+      ],
+      "answer": "Funksiya bitəndə dəyişənin ömrü sona çatır; qaytarılan göstərici etibarsız olur",
+      "explanation": "Yerli avtomatik obyektin ömrü onun əhatə dairəsi bitəndə tamamlanır. Ünvanı sonradan istifadə etmək dangling göstərici yaradır; məlumatı dəyər kimi qaytarın və ya aydın sahiblik qaydası qurun."
     }
   ]
 }

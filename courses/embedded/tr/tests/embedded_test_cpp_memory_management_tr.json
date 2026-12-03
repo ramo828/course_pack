@@ -4,59 +4,87 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_tr",
       "type": "multiple_choice",
-      "prompt": "“Bellek ölçme ve ayırma: sizeof, malloc ve free” dersinin temel fikrini doğru anlatan seçenek hangisidir?",
+      "prompt": "Bu kod ne yazdırır? `uint16_t samples[10]; std::cout << sizeof(samples) / sizeof(samples[0]);`",
       "options": [
-        "Arduino'da `byte`, 0–255 aralığında 8 bit işaretsiz değer için takma addır",
-        "`#define` derlemeden önce metinsel değiştirme yapar",
-        "RAM, program çalışırken kullanılan çalışma masasıdır: yerel değişkenler çoğunlukla yığın'te, `malloc`/`new` ile ayrılan alan heap'te bulunur.",
-        "Günlük saydığımız sistem onluk sistemdir"
+        "10",
+        "1",
+        "sizeof(size_t) kadar",
+        "Bu ifade dizi boyutunu hiçbir zaman hesaplayamaz"
       ],
-      "answer": "RAM, program çalışırken kullanılan çalışma masasıdır: yerel değişkenler çoğunlukla yığın'te, `malloc`/`new` ile ayrılan alan heap'te bulunur.",
-      "explanation": "RAM, program çalışırken kullanılan çalışma masasıdır: yerel değişkenler çoğunlukla yığın'te, `malloc`/`new` ile ayrılan alan heap'te bulunur."
+      "answer": "10",
+      "explanation": "`samples` burada hâlâ bir dizidir; toplam boyutu eleman boyutuna bölmek 10 eleman verir. Bir işleve aktarılan dizi işaretçiye dönüşebilir; bu nedenle aynı yöntem orada çalışmaz."
     },
     {
       "id": "q2",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_tr",
       "type": "multiple_choice",
-      "prompt": "“Bellek ölçme ve ayırma: sizeof, malloc ve free” hakkında hangi ek bilgi doğrudur?",
+      "prompt": "`malloc` ile `new` arasındaki hangi fark doğrudur?",
       "options": [
-        "`uint8_t` de tam 8 bittir.",
-        "türü ve kapsamı olan bir değişken değildir.",
-        "basamak ağırlıkları 10'un kuvvetleridir.",
-        "Global ve `static` değişkenler programın tüm çalışma süresince yaşar."
+        "`malloc` C++ nesnesinin kurucusunu çağırır, `new` çağırmaz",
+        "`malloc` bellek ayırır ama kurucu çağırmaz; `new` ifadesi nesneyi başlatır ve sınıf türlerinde kurucuyu çağırır",
+        "`new` ile alınan bellek yalnızca `free` ile bırakılır",
+        "`malloc` ile alınan bellek `delete[]` ile bırakılmalıdır"
       ],
-      "answer": "Global ve `static` değişkenler programın tüm çalışma süresince yaşar.",
-      "explanation": "Global ve `static` değişkenler programın tüm çalışma süresince yaşar."
+      "answer": "`malloc` bellek ayırır ama kurucu çağırmaz; `new` ifadesi nesneyi başlatır ve sınıf türlerinde kurucuyu çağırır",
+      "explanation": "`malloc` nesneyi başlatmaz ve sınıf kurucusunu çağırmaz. `new` ifadesi nesneyi başlatır; sınıf nesnelerinde uygun kurucu çalışır. Tek nesne `delete`, `new[]` dizisi `delete[]` ile eşleşir."
     },
     {
       "id": "q3",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_tr",
       "type": "multiple_choice",
-      "prompt": "“Bellek ölçme ve ayırma: sizeof, malloc ve free” uygulanırken hangi pratik ayrıntı dikkate alınmalıdır?",
+      "prompt": "`realloc` başarısız olabileceğinde eski bloğu kaybetmemek için ne yapılmalıdır?",
       "options": [
-        "`sizeof(tür)` türün bayt boyutunu",
-        "`int` kartta değişir: klasik UNO'da çoğunlukla 16 bit, ESP32'de 32 bit.",
-        "`constexpr`, uygun olduğunda derleme zamanında hesaplanan tür güvenli bir C++ değişkenidir.",
-        "İkili sistem yalnız `0` ve `1` kullanır, sağdan başlayarak basamak ağırlıkları 1, 2, 4, 8, 16 şeklindedir."
+        "Çağrıdan önce eski işaretçiyi `nullptr` yapmak",
+        "Sonucu denetlemeden doğrudan eski işaretçiye atamak",
+        "Sonucu geçici bir `void*` içinde denetlemek ve yalnızca başarılıysa eski işaretçiyi güncellemek",
+        "Başarısız sonucu `delete[]` ile bırakmak"
       ],
-      "answer": "`sizeof(tür)` türün bayt boyutunu",
-      "explanation": "`sizeof(tür)` türün bayt boyutunu"
+      "answer": "Sonucu geçici bir `void*` içinde denetlemek ve yalnızca başarılıysa eski işaretçiyi güncellemek",
+      "explanation": "`realloc` başarısız olursa eski blok korunur; sonucu doğrudan sahip işaretçiye yazmak eski adresi kaybettirebilir. Geçici işaretçi, işlem başarılı olana kadar eski bloğun sahipliğini korur."
     },
     {
       "id": "q4",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_tr",
       "type": "multiple_choice",
-      "prompt": "“Bellek ölçme ve ayırma: sizeof, malloc ve free” dersinde verilen hangi ifade doğrudur?",
+      "prompt": "`new int[5]` ile oluşturulan dizi nasıl doğru bırakılır?",
       "options": [
-        "`const` değerin değiştirilemeyeceğini söyler ama her zaman derleme zamanı sabiti değildir.",
-        "Protokol ve register için `uint8_t`, büyük sayaç için `uint32_t`, dizi boyutu ve indeks için `size_t` seçin.",
-        "tam dizi üzerindeki `sizeof(dizi)` dizinin toplam boyutunu verir.",
-        "Örneğin `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`."
+        "`free` ile",
+        "`delete` ile",
+        "Hiçbir şekilde bırakılamaz",
+        "`delete[]` ile"
       ],
-      "answer": "tam dizi üzerindeki `sizeof(dizi)` dizinin toplam boyutunu verir.",
-      "explanation": "tam dizi üzerindeki `sizeof(dizi)` dizinin toplam boyutunu verir."
+      "answer": "`delete[]` ile",
+      "explanation": "Dizi biçimindeki `new[]`, her elemanın yaşam süresinin doğru bitmesi için `delete[]` ile eşleşir. Tek nesne için `delete`, `malloc` ailesi için `free` kullanılır."
+    },
+    {
+      "id": "q5",
+      "topicId": "embedded_cpp_memory_management_tr",
+      "type": "multiple_choice",
+      "prompt": "Başarılı `calloc(4, sizeof(uint16_t))` çağrısından sonra hangi özellik doğrudur?",
+      "options": [
+        "Dört `uint16_t` nesnesi için kurucu otomatik olarak çağrılmıştır",
+        "Ayrılan alanın tüm baytları sıfırlanır; `uint16_t` elemanları sıfır değerini alır",
+        "Ayırma başarısız olsa bile sıfır adresli bir işaretçi döner",
+        "Bellek yalnızca `delete[]` ile bırakılabilir"
+      ],
+      "answer": "Ayrılan alanın tüm baytları sıfırlanır; `uint16_t` elemanları sıfır değerini alır",
+      "explanation": "`calloc` başarılı ayırmada alanın baytlarını sıfırlar; `uint16_t` için sıfır bit gösterimi sıfır değeridir. Çağrı C++ nesne kurucusu çalıştırmaz ve başarısızlık `nullptr` ile denetlenmelidir."
+    },
+    {
+      "id": "q6",
+      "topicId": "embedded_cpp_memory_management_tr",
+      "type": "multiple_choice",
+      "prompt": "Bir işlev içindeki yerel değişkenin adresini döndürmek neden tehlikelidir?",
+      "options": [
+        "İşaretçi otomatik olarak heap belleğine taşınır",
+        "Yerel değişkenin adresi yalnızca `free` ile bırakılabilir",
+        "İşlev bitince değişkenin yaşam süresi biter; dönen işaretçi geçersiz kalır",
+        "Yerel değişkenler yalnızca `calloc` ile oluşturulur"
+      ],
+      "answer": "İşlev bitince değişkenin yaşam süresi biter; dönen işaretçi geçersiz kalır",
+      "explanation": "Yerel otomatik nesnenin yaşam süresi kapsam sona erince biter. Adresi daha sonra kullanmak dangling işaretçi oluşturur; değeri döndürün veya açık bir sahiplik kuralı kurun."
     }
   ]
 }

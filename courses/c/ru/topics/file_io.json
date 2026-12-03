@@ -1,0 +1,116 @@
+{
+  "id": "c_file_io_ru",
+  "title": "Стандартный ввод и вывод в C",
+  "difficulty": "medium",
+  "testId": "c_test_file_io_ru",
+  "sources": [
+    "https://en.cppreference.com/c/io/fgets",
+    "https://en.cppreference.com/c/io/snprintf",
+    "https://en.cppreference.com/w/c/io"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь читать строку через fgets, форматировать данные с ограничением размера через snprintf и проверять результат ввода-вывода.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "stdio.h объявляет стандартные потоки stdin, stdout и stderr, а также функции форматированного ввода-вывода. fgets читает не более чем на один символ меньше размера буфера и при успехе добавляет завершающий NUL. snprintf ограничивает запись размером буфера; проверяйте возвращённую длину, чтобы обнаружить усечение.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ЧТЕНИЕ СТРОКИ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите вывод до запуска программы.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char line[32];\n    if (fgets(line, sizeof line, stdin) == NULL) {\n        return 1;\n    }\n    line[strcspn(line, \"\\n\")] = '\\0';\n    printf(\"Hello, %s\\n\", line);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Hello, Ada",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ФОРМАТИРОВАННЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    char message[32];\n    int length = snprintf(message, sizeof message, \"item=%d\", 7);\n    if (length < 0 || (size_t)length >= sizeof message) {\n        return 1;\n    }\n    puts(message);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "item=7",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_file_io_flow_ru",
+      "caption": "stdin → fgets → проверка границ → stdout",
+      "alt": "stdin → fgets → проверка границ → stdout"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "fgets может разбить длинную строку на несколько чтений; отсутствие символа новой строки может означать заполнение буфера."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Не используйте буфер после ошибки fgets. Отрицательный результат snprintf означает ошибку, а результат не меньше размера буфера — усечение."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "Используйте постоянную строку формата и не передавайте пользовательский текст в качестве формата. Недоверенная строка формата может привести к уязвимости форматирования и повреждению памяти."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nЧитайте с ограничением через fgets, форматируйте с ограничением через snprintf и проверяйте возвращаемые значения.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic io.c -o io && printf 'Ada\\n' | ./io",
+      "showCopyButton": true
+    }
+  ]
+}

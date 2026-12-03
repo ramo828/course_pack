@@ -1,0 +1,116 @@
+{
+  "id": "c_file_io_az",
+  "title": "C-də standart giriş və çıxış",
+  "difficulty": "medium",
+  "testId": "c_test_file_io_az",
+  "sources": [
+    "https://en.cppreference.com/c/io/fgets",
+    "https://en.cppreference.com/c/io/snprintf",
+    "https://en.cppreference.com/w/c/io"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "fgets ilə sətir oxumağı, snprintf ilə məhdud formatlamağı və giriş/çıxış xətalarını yoxlamağı öyrənin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "stdio.h standart axınları stdin, stdout və stderr-i, həmçinin formatlı giriş/çıxış funksiyalarını müəyyən edir. fgets ən çox verilən bufer ölçüsündən bir bayt az oxuyur və uğur zamanı sətrin sonuna NUL əlavə edir. snprintf nəticəni bufer ölçüsü ilə məhdudlaşdırır; qaytarılan uzunluğu yoxlayaraq kəsilməni müəyyən edin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "SƏTRİ OXU\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Proqramı işə salmazdan əvvəl nəticəni təxmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char line[32];\n    if (fgets(line, sizeof line, stdin) == NULL) {\n        return 1;\n    }\n    line[strcspn(line, \"\\n\")] = '\\0';\n    printf(\"Hello, %s\\n\", line);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Hello, Ada",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "FORMATLI YAZI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    char message[32];\n    int length = snprintf(message, sizeof message, \"item=%d\", 7);\n    if (length < 0 || (size_t)length >= sizeof message) {\n        return 1;\n    }\n    puts(message);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "item=7",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_file_io_flow_az",
+      "caption": "stdin → fgets → ölçünü yoxla → stdout",
+      "alt": "stdin → fgets → ölçünü yoxla → stdout"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "fgets bir sətri bir neçə hissəyə bölə bilər; newline yoxdursa bufer dolmuş ola bilər."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "fgets uğursuz olduqda buferi istifadə etməyin. snprintf üçün mənfi nəticə xətanı, bufer ölçüsünə bərabər və ya ondan böyük nəticə isə kəsilməni bildirir."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Format sətrini sabit saxlayın: istifadəçi mətnini format kimi ötürməyin. Etibarsız format sətri format-string boşluğuna və yaddaş pozulmasına səbəb ola bilər."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nfgets ilə ölçü sərhədli oxuyun, snprintf ilə ölçü sərhədli formatlayın və qaytarılan nəticələri yoxlayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ETMƏ ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic io.c -o io && printf 'Ada\\n' | ./io",
+      "showCopyButton": true
+    }
+  ]
+}

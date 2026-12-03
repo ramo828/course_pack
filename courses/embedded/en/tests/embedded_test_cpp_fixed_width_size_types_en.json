@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_fixed_width_size_types",
+      "topicId": "embedded_cpp_fixed_width_size_types_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Fixed-width types, size_t, and ptrdiff_t” correctly?",
+      "prompt": "A protocol field is specified as exactly 16 bits. Which type expresses that width directly?",
       "options": [
-        "Everyday counting uses decimal, whose place weights are powers of 10.",
-        "`uint8_t`, `uint16_t`, `uint32_t`, `uint64_t`, and `int8_t`, `int16_t`, `int32_t` state their bit width explicitly.",
-        "`#define` performs textual substitution before compilation",
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255"
+        "`int`, because its width is always 16 bits.",
+        "`size_t`, because it stores all protocol values.",
+        "`long`, because it has the same width on every target.",
+        "`uint16_t`, which names an unsigned integer type with a 16-bit width."
       ],
-      "answer": "`uint8_t`, `uint16_t`, `uint32_t`, `uint64_t`, and `int8_t`, `int16_t`, `int32_t` state their bit width explicitly.",
-      "explanation": "`uint8_t`, `uint16_t`, `uint32_t`, `uint64_t`, and `int8_t`, `int16_t`, `int32_t` state their bit width explicitly."
+      "answer": "`uint16_t`, which names an unsigned integer type with a 16-bit width.",
+      "explanation": "The fixed-width name states the bit width directly, unlike `int` or `long`, whose widths can vary by target. Use the signed counterpart when the protocol field must represent negative values."
     },
     {
       "id": "q2",
-      "topicId": "cpp_fixed_width_size_types",
+      "topicId": "embedded_cpp_fixed_width_size_types_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Fixed-width types, size_t, and ptrdiff_t” is accurate?",
+      "prompt": "Which type is intended for an object's size and an array index?",
       "options": [
-        "`uint8_t` is explicitly 8 bits.",
-        "`size_t` is for array sizes and indexes",
-        "it is not a typed, scoped variable.",
-        "Binary uses only `0` and `1`"
+        "`size_t`.",
+        "`ptrdiff_t`, because it is unsigned.",
+        "`uint8_t`, regardless of the array length.",
+        "`int8_t`, because indexes are always negative or positive."
       ],
-      "answer": "`size_t` is for array sizes and indexes",
-      "explanation": "`size_t` is for array sizes and indexes"
+      "answer": "`size_t`.",
+      "explanation": "`size_t` is the unsigned type used for object sizes and indexes, including the result of `sizeof`. Check bounds before indexing; an unsigned type can underflow if code subtracts below zero."
     },
     {
       "id": "q3",
-      "topicId": "cpp_fixed_width_size_types",
+      "topicId": "embedded_cpp_fixed_width_size_types_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Fixed-width types, size_t, and ptrdiff_t”?",
+      "prompt": "What does `ptrdiff_t` represent when subtracting two valid pointers into the same array?",
       "options": [
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "`ptrdiff_t` is a signed distance between elements in the same array.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible.",
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32."
+        "The number of bytes occupied by the entire array.",
+        "The signed distance, in elements, between the pointed-to positions.",
+        "The unsigned index of the first pointer.",
+        "The address of the array's first element."
       ],
-      "answer": "`ptrdiff_t` is a signed distance between elements in the same array.",
-      "explanation": "`ptrdiff_t` is a signed distance between elements in the same array."
+      "answer": "The signed distance, in elements, between the pointed-to positions.",
+      "explanation": "Pointer subtraction yields the difference in element positions, not a byte count, and its result type is `ptrdiff_t`. The pointers must refer into the same array object (or one past it) for subtraction to be valid."
     },
     {
       "id": "q4",
-      "topicId": "cpp_fixed_width_size_types",
+      "topicId": "embedded_cpp_fixed_width_size_types_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Fixed-width types, size_t, and ptrdiff_t” lesson is correct?",
+      "prompt": "A temperature value in tenths of a degree can be negative. Why is `uint8_t` a poor choice?",
       "options": [
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "`const` prevents modification but is not always a compile-time constant.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "Since `int` size varies by board, fixed-width types make protocol fields more predictable."
+        "It is a floating-point type and cannot store fractions.",
+        "It always uses 64 bits, so it wastes memory.",
+        "It is unsigned and cannot represent negative values; a suitable signed type can.",
+        "It can store only values used as array indexes."
       ],
-      "answer": "Since `int` size varies by board, fixed-width types make protocol fields more predictable.",
-      "explanation": "Since `int` size varies by board, fixed-width types make protocol fields more predictable."
+      "answer": "It is unsigned and cannot represent negative values; a suitable signed type can.",
+      "explanation": "An unsigned 8-bit value represents only nonnegative values. The lesson's `int16_t temperatureTenths = -125;` uses a signed type, which can represent this negative measurement."
     }
   ]
 }

@@ -1,0 +1,111 @@
+{
+  "id": "c_bitwise_ru",
+  "title": "Побитовые операции и флаги в C",
+  "difficulty": "medium",
+  "testId": "c_test_bitwise_ru",
+  "sources": [
+    "https://en.cppreference.com/c/language/operator_arithmetic",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Создавайте маски битов на беззнаковых типах, проверяйте и обновляйте отдельные биты.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "OR объединяет биты, AND выбирает их маской, NOT инвертирует. Используйте беззнаковый тип uint32_t и сдвиг меньше ширины типа. PRIu32 задаёт переносимый формат.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <inttypes.h>\n#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    uint32_t flags = (UINT32_C(1) << 1) | (UINT32_C(1) << 3);\n    const uint32_t ready = UINT32_C(1) << 1;\n    printf(\"ready=%s\\n\", (flags & ready) != 0 ? \"yes\" : \"no\");\n    printf(\"flags=%\" PRIu32 \"\\n\", flags);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "ready=yes\nflags=10",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <inttypes.h>\n#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    uint32_t flags = UINT32_C(10);\n    const uint32_t debug = UINT32_C(1) << 3;\n    flags &= ~debug;\n    printf(\"flags=%\" PRIu32 \"\\n\", flags);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "flags=2",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_bitwise_diagram_ru",
+      "caption": "flags → проверка через AND → установка OR → сброс AND/NOT",
+      "alt": "flags → проверка через AND → установка OR → сброс AND/NOT"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Не сдвигайте отрицательное значение или на число бит не меньше ширины типа: это нарушает правила C."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Создавайте маски через UINT32_C(1), явно задавая беззнаковую ширину."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "Проверяйте внешние маски и величины сдвига, чтобы избежать неожиданных результатов."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nИспользуйте беззнаковые типы, явные маски и корректные границы сдвига.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic bitwise.c -o bitwise && ./bitwise",
+      "showCopyButton": true
+    }
+  ]
+}

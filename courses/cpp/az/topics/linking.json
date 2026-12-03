@@ -1,0 +1,90 @@
+{
+  "id": "cpp_linking_az",
+  "title": "C++: Obyekt faylından icra faylına",
+  "difficulty": "medium",
+  "testId": "cpp_test_linking_az",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+    "https://sourceware.org/binutils/docs/binutils/",
+    "https://sourceware.org/binutils/docs/ld/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Obyekt fayllarının necə link edildiyini və tipik xətaları öyrən.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Önişləyici → compiler → assembler → linker ardıcıllığı ilə işləyir. Hər translation unit .o/.obj yaradır; obyekt faylında simvollar və relocation qeydləri olur. Linker xarici simvolları həll edib icra faylı yaradır. `undefined reference` tərifin linkə verilmədiyini, `multiple definition` isə eyni xarici simvolun bir neçə tərifini bildirir. GNU ld statik arxivləri soldan sağa yoxladığından istifadə edən obyekt kitabxanadan əvvəl yazılır. `.a` statik arxivdir; Windows `.lib` statik və ya import kitabxana ola bilər. `.so`/`.dylib`/`.dll` dinamik kitabxanaları iş vaxtı loader yükləyir. IDE və terminal fərqli mənbə, kitabxana sırası və flag-lərlə qurula bilər. C++ adları mangling oluna bilər; C ABI üçün `extern \"C\"` istifadə edilir. `nm`/`objdump -t`, Linux `readelf -Ws`/`ldd`, macOS `otool -L`, Windows `dumpbin`/`link` platforma alətləridir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏTBİQİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.hpp <<'EOF'\n#pragma once\nint answer();\nEOF\ncat > answer.cpp <<'EOF'\n#include \"answer.hpp\"\nint answer() { return 42; }\nEOF\ncat > main.cpp <<'EOF'\n#include <iostream>\n#include \"answer.hpp\"\nint main() { std::cout << answer() << '\\n'; }\nEOF\ng++ -std=c++20 -Wall -Wextra -Wpedantic -c answer.cpp -o answer.o\nar rcs libanswer.a answer.o\ng++ -std=c++20 -Wall -Wextra -Wpedantic -c main.cpp -o main.o\ng++ main.o -L. -lanswer -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN ÇIXIŞ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_linking_az_diagram",
+      "caption": ".c/.cpp → .o/.obj → simvol həlli → icra faylı",
+      "alt": ".c/.cpp → .o/.obj → simvol həlli → icra faylı"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Header-də funksiyanın gövdəsini yazıb onu çox mənbə faylına daxil etmək multiple definition yarada bilər."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "`nm -u main.o` və `objdump -t main.o` simvolları göstərir; Linux-da `ldd ./demo`, macOS-da `otool -L ./demo`, Windows-da `dumpbin /symbols main.obj` yoxla."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "GNU linker davranışını başqa platformaya tətbiq etməzdən əvvəl sənədini yoxla."
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\nİki obyekt faylı yarat, birini statik arxivə yığ, link et və proqramı işə sal.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -c source files; ar rcs libanswer.a answer.o; link main.o before -lanswer",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "id": "cpp_enum_union_bit_operations",
+  "id": "embedded_cpp_enum_union_bit_operations_en",
   "title": "enum class, union, and bit operations",
   "difficulty": "medium",
   "estimatedMinutes": 12,
@@ -10,13 +10,13 @@
   "spans": [
     {
       "type": "text",
-      "text": "An `enum` gives names to states; `enum class` scopes those names and prevents accidental integer conversion. Use `static_cast<uint8_t>(Mode::Sample)` when an explicit conversion is needed. Bitwise masks set, test, or clear register flags. `union` members share storage, so only the most recently written member is generally valid to read.\n\n",
+      "text": "An `enum` gives names to values; `enum class` scopes its enumerators and prevents implicit integer conversion. Use an explicit cast when a numeric value is required. Bit masks can set, test, or clear flags in an integer. A `union` gives its members shared storage; ordinary code should read the active member. Interpreting another member requires specific language rules and is not a portable default.\n\n",
       "size": 16
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "enum class Mode : uint8_t { Idle, Sample, Alarm };\nuint8_t flags = 0;\nconstexpr uint8_t READY = 1u << 0;\nflags |= READY;                 // Set bit\nbool ready = (flags & READY) != 0;\nflags &= static_cast<uint8_t>(~READY); // Clear bit\n\nunion RawValue { uint16_t word; uint8_t bytes[2]; };\nstruct StatusBits { unsigned ready : 1; unsigned mode : 2; };",
+      "code": "#include <cstdint>\n\nenum class Mode : std::uint8_t { Idle, Sample, Alarm };\nunion RawValue { std::uint16_t word; std::uint8_t bytes[2]; };\nstruct StatusBits { unsigned ready : 1; unsigned mode : 2; };\n\nint main() {\n  std::uint8_t flags = 0;\n  constexpr std::uint8_t READY = 1u << 0;\n  flags |= READY;\n  const bool ready = (flags & READY) != 0;\n  flags &= static_cast<std::uint8_t>(~READY);\n\n  const Mode mode = Mode::Sample;\n  const auto modeValue = static_cast<std::uint8_t>(mode);\n  RawValue raw{};\n  raw.word = 0x1234;\n  const std::uint16_t word = raw.word;\n  StatusBits status{};\n  status.ready = 1;\n\n  return (ready && modeValue == 1 && word == 0x1234 && status.ready) ? 0 : 1;\n}",
       "showCopyButton": true
     },
     {
@@ -27,5 +27,5 @@
   ],
   "testId": "embedded_test_cpp_enum_union_bit_operations_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Show enum class names within their scope, a byte mask with a bit being set/tested/cleared, and a union's shared storage with only its active member highlighted."
 }

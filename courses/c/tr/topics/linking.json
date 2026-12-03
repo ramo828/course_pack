@@ -1,0 +1,90 @@
+{
+  "id": "c_linking_tr",
+  "title": "C: Nesne dosyasından çalıştırılabilir dosyaya",
+  "difficulty": "medium",
+  "testId": "c_test_linking_tr",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+    "https://sourceware.org/binutils/docs/binutils/",
+    "https://sourceware.org/binutils/docs/ld/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Nesne dosyalarının nasıl bağlandığını ve yaygın hataları öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Önişlemci → derleyici → assembler → bağlayıcı sırasıyla çalışır. Her çeviri birimi .o/.obj üretir; nesne dosyası simgeler ve relocation kayıtları taşır. Bağlayıcı dış simgeleri çözüp çalıştırılabilir dosya üretir. `undefined reference` tanımın link girdilerine verilmediğini, `multiple definition` aynı dış simgenin birden çok tanımı olduğunu gösterir. GNU ld statik arşivleri soldan sağa tarar; kullanan nesne kitaplıktan önce yazılır. `.a` statik arşivdir; Windows `.lib` statik veya import kitaplığı olabilir. `.so`/`.dylib`/`.dll` dinamik kitaplıklarını çalışma zamanında yükleyici yükler. IDE ve terminal farklı kaynak, kitaplık sırası ve bayraklarla derlenebilir. C++ adları mangling içerebilir; C ABI için `extern \"C\"` kullanılır. `nm`/`objdump -t`, Linux `readelf -Ws`/`ldd`, macOS `otool -L`, Windows `dumpbin`/`link` platform araçlarıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.h <<'EOF'\n#ifndef ANSWER_H\n#define ANSWER_H\nint answer(void);\n#endif\nEOF\ncat > answer.c <<'EOF'\n#include \"answer.h\"\nint answer(void) { return 42; }\nEOF\ncat > main.c <<'EOF'\n#include <stdio.h>\n#include \"answer.h\"\nint main(void) { printf(\"%d\\n\", answer()); return 0; }\nEOF\ngcc -std=c17 -Wall -Wextra -Wpedantic -c answer.c -o answer.o\nar rcs libanswer.a answer.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -c main.c -o main.o\ngcc main.o -L. -lanswer -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_linking_tr_diagram",
+      "caption": ".c/.cpp → .o/.obj → simge çözümü → çalıştırılabilir dosya",
+      "alt": ".c/.cpp → .o/.obj → simge çözümü → çalıştırılabilir dosya"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "İşlev gövdesini header’da tanımlayıp birçok kaynak dosyaya eklemek multiple definition oluşturabilir."
+    },
+    {
+      "type": "tip",
+      "title": "Akılda tut",
+      "text": "`nm -u main.o` ve `objdump -t main.o` simgeleri gösterir; Linux’ta `ldd ./demo`, macOS’ta `otool -L ./demo`, Windows’ta `dumpbin /symbols main.obj` kullanın."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "GNU bağlayıcı davranışını başka platformda kullanmadan önce belgesini kontrol edin."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nİki nesne dosyası üretin, birini statik arşive koyun, bağlayıp çalıştırın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -c source files; ar rcs libanswer.a answer.o; link main.o before -lanswer",
+      "showCopyButton": true
+    }
+  ]
+}

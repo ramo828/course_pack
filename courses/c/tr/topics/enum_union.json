@@ -1,0 +1,116 @@
+{
+  "id": "c_enum_union_tr",
+  "title": "C enum ve union türleri",
+  "difficulty": "medium",
+  "testId": "c_test_enum_union_tr",
+  "sources": [
+    "https://en.cppreference.com/c/language/enum",
+    "https://en.cppreference.com/c/language/union",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Enum ile durumları adlandırmayı ve union içinde etkin üyeyi izlemeyi öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`enum` durumlara ad verir, `union` ise aynı bellek alanını birden çok üye arasında paylaştırır. Her zaman yalnızca son yazılan union üyesini okuyun; enum’un bellek boyutunu sabit varsaymayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Çıktıyı tahmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef enum { MODE_IDLE = 0, MODE_ACTIVE = 1 } Mode;\ntypedef union { int whole; double fraction; } Value;\n\nint main(void) {\n    Value value;\n    value.whole = 7;\n    Mode mode = MODE_ACTIVE;\n    printf(\"%d %d\\n\", mode, value.whole);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "1 7",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_enum_union_diagram",
+      "caption": "Enum çalışma durumunu adlandırır; union aynı bellek alanında tek bir etkin değeri tutar.",
+      "alt": "Enum çalışma durumunu adlandırır; union aynı bellek alanında tek bir etkin değeri tutar."
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Union’ın alternatif üyelerini yanlış okumak uygulamaya bağlı sonuç verebilir. Üyenin türünü ayrı bir enum etiketiyle saklayın ve yalnızca etkin üyeyi okuyun."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Enum üyelerine açık değer verirken dış biçimle eşleşmeyi açıkça tanımlayın."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef enum { STATUS_READY, STATUS_BUSY } Status;\n\nstatic const char *status_name(Status status) {\n    switch (status) {\n        case STATUS_READY: return \"ready\";\n        case STATUS_BUSY: return \"busy\";\n    }\n    return \"invalid\";\n}\n\nint main(void) {\n    printf(\"%s\\n\", status_name(STATUS_BUSY));\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "busy",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Enum üyelerine sabit adlar verin ve union’ı protokollerin dosya bayt düzeni olarak kullanmayın. Dış değeri enum’a dönüştürmeden önce izin verilen üyeleri doğrulayın."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nEnum uygulamaya bağlı bir tamsayı türüyle gösterilebilir; union üyeleri belleği paylaşır ve güvenle yalnızca etkin üye yorumlanır.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic enum_union.c -o enum_union && ./enum_union",
+      "showCopyButton": true
+    }
+  ]
+}

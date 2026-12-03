@@ -1,0 +1,112 @@
+{
+  "id": "cpp_lambdas_az",
+  "title": "C++ lambda ifadələri və capture",
+  "difficulty": "medium",
+  "testId": "cpp_test_lambdas_az",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/lambda",
+    "https://en.cppreference.com/cpp/algorithm/for_each",
+    "https://eel.is/c++draft/expr.prim.lambda"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Lambda ifadəsi yazın, dəyişənləri dəyər və istinadla capture edin, ömür müddətini nəzərə alın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Lambda adsız çağırıla bilən obyekt yaradır. Capture siyahısı lambda gövdəsinin ətraf mühitdən hansı dəyişənləri və necə götürdüyünü bildirir. Dəyər capture-ı surət saxlayır, istinad capture-ı isə orijinal obyektə bağlanır. Lambda saxlanılır və sonradan çağırılırsa, istinadla capture edilmiş obyekt lambda istifadə olunana qədər yaşamalıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    const int factor = 3;\n    const auto scale = [factor](int value) { return factor * value; };\n    std::cout << \"scaled=\" << scale(4) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "scaled=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> values{1, 2, 3, 4};\n    int total = 0;\n    std::for_each(values.begin(), values.end(), [&total](int value) {\n        total += value;\n    });\n    std::cout << \"total=\" << total << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "total=10",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_lambdas_diagram_az",
+      "caption": "capture siyahısı → lambda gövdəsi → çağırıla bilən obyekt",
+      "alt": "capture siyahısı → lambda gövdəsi → çağırıla bilən obyekt"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Uzunömürlü lambda-da qısaömürlü lokal dəyişəni istinadla capture etmək dangling istinada səbəb ola bilər."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Heç nə capture edilmirsə `[]` istifadə edin; yalnız lazım olan dəyişənləri siyahıda göstərin."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "`[&]` bütün lokal dəyişənləri istinadla capture edə bilər; lambda obyektini funksiya xaricində saxlayırsınızsa bu, ömür müddəti xətası yarada bilər."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nDəyər capture-ı surət yaradır, istinad capture-ı isə orijinal obyektin ömrünü tələb edir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ETMƏ ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic lambdas.cpp -o lambdas && ./lambdas",
+      "showCopyButton": true
+    }
+  ]
+}

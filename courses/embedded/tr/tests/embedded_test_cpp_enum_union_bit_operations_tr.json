@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_tr",
       "type": "multiple_choice",
-      "prompt": "“enum class, union ve bit işlemleri” dersinin temel fikrini doğru anlatan seçenek hangisidir?",
+      "prompt": "`enum class Mode { Idle, Sample };` tanımında tamsayı gerektiğinde neden açık dönüşüm gerekir?",
       "options": [
-        "Günlük saydığımız sistem onluk sistemdir",
-        "`#define` derlemeden önce metinsel değiştirme yapar",
-        "`enum` durumlara ad verir",
-        "Arduino'da `byte`, 0–255 aralığında 8 bit işaretsiz değer için takma addır"
+        "`enum class` değerleri sayı yerine metin olarak saklar.",
+        "Kapsamlı enum tamsayıya kendiliğinden dönüşmez; açık bir dönüşüm kullanın.",
+        "`Sample` her zaman genel kapsamdadır; bu nedenle `Mode::Sample` geçersizdir.",
+        "`enum class` ifadelerde kullanılamaz."
       ],
-      "answer": "`enum` durumlara ad verir",
-      "explanation": "`enum` durumlara ad verir"
+      "answer": "Kapsamlı enum tamsayıya kendiliğinden dönüşmez; açık bir dönüşüm kullanın.",
+      "explanation": "`enum class` adları kapsar ve istenmeden tamsayıya dönüşümü önler. Sayısal değer gerçekten gerektiğinde dönüşümü örneğin `static_cast<uint8_t>(Mode::Sample)` ile açıkça belirtin."
     },
     {
       "id": "q2",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_tr",
       "type": "multiple_choice",
-      "prompt": "“enum class, union ve bit işlemleri” hakkında hangi ek bilgi doğrudur?",
+      "prompt": "`flags` tamsayı bir bit maskesi, `READY` ise tek bir bitin maskesidir. Bu bitin ayarlı olduğunu hangi ifade sınar?",
       "options": [
-        "türü ve kapsamı olan bir değişken değildir.",
-        "basamak ağırlıkları 10'un kuvvetleridir.",
-        "`uint8_t` de tam 8 bittir.",
-        "`enum class` adları kapsam içinde tutar ve kazara tam sayıya dönüşümü önler."
+        "`flags | READY`",
+        "`flags ^ READY`",
+        "`flags = READY`",
+        "`(flags & READY) != 0`"
       ],
-      "answer": "`enum class` adları kapsam içinde tutar ve kazara tam sayıya dönüşümü önler.",
-      "explanation": "`enum class` adları kapsam içinde tutar ve kazara tam sayıya dönüşümü önler."
+      "answer": "`(flags & READY) != 0`",
+      "explanation": "Bit düzeyinde AND, iki operandda da ayarlı olan bitleri bırakır. Sonucu sıfırla karşılaştırmak, `flags` değerini değiştirmeden `READY` bitinin ayarlı olup olmadığını gösterir."
     },
     {
       "id": "q3",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_tr",
       "type": "multiple_choice",
-      "prompt": "“enum class, union ve bit işlemleri” uygulanırken hangi pratik ayrıntı dikkate alınmalıdır?",
+      "prompt": "`uint8_t flags = 0;` ve `constexpr uint8_t READY = 1u << 0;` verildiğinde başka bayrakları temizlemeden bu bit nasıl ayarlanır?",
       "options": [
-        "`constexpr`, uygun olduğunda derleme zamanında hesaplanan tür güvenli bir C++ değişkenidir.",
-        "`int` kartta değişir: klasik UNO'da çoğunlukla 16 bit, ESP32'de 32 bit.",
-        "Gerektiğinde `static_cast<uint8_t>(Mode::Sample)` açık dönüşümdür.",
-        "İkili sistem yalnız `0` ve `1` kullanır, sağdan başlayarak basamak ağırlıkları 1, 2, 4, 8, 16 şeklindedir."
+        "`flags |= READY;`",
+        "`flags &= READY;`",
+        "`flags ^= READY;`",
+        "`flags = 0;`"
       ],
-      "answer": "Gerektiğinde `static_cast<uint8_t>(Mode::Sample)` açık dönüşümdür.",
-      "explanation": "Gerektiğinde `static_cast<uint8_t>(Mode::Sample)` açık dönüşümdür."
+      "answer": "`flags |= READY;`",
+      "explanation": "Bit düzeyinde OR, `READY` içindeki biti ayarlar ve `flags` değerindeki diğer bitleri korur. AND bu örnekte ilgisiz bitleri temizler; XOR ise biti değiştirir, dolayısıyla yinelendiğinde aynı sonucu veren bir \"ayarla\" işlemi değildir."
     },
     {
       "id": "q4",
-      "topicId": "cpp_enum_union_bit_operations",
+      "topicId": "embedded_cpp_enum_union_bit_operations_tr",
       "type": "multiple_choice",
-      "prompt": "“enum class, union ve bit işlemleri” dersinde verilen hangi ifade doğrudur?",
+      "prompt": "`value.word = 0x1234;` atamasından sonra `union` üyesini okumak için hangi yaklaşım taşınabilirdir?",
       "options": [
-        "Protokol ve register için `uint8_t`, büyük sayaç için `uint32_t`, dizi boyutu ve indeks için `size_t` seçin.",
-        "Bit işlemleri maskeyle register bayrağı kurma, denetleme ve temizleme için kullanılır.",
-        "`const` değerin değiştirilemeyeceğini söyler ama her zaman derleme zamanı sabiti değildir.",
-        "Örneğin `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`."
+        "`value.bytes` değerini okuyun; `value.word`'a yazmak union'daki tüm üyeleri etkinleştirir.",
+        "`value.word` ve `value.bytes` değerlerini ayrı ayrı okuyun; union üyeleri ayrı bellek kullanır.",
+        "Etkin üye olan `value.word` değerini okuyun; diğer üyeyi yorumlamak özel kurallar gerektirir ve genelde taşınabilir değildir.",
+        "`value.bytes` değerini okumak saklanan değeri kendiliğinden bayt dizisine çevirir."
       ],
-      "answer": "Bit işlemleri maskeyle register bayrağı kurma, denetleme ve temizleme için kullanılır.",
-      "explanation": "Bit işlemleri maskeyle register bayrağı kurma, denetleme ve temizleme için kullanılır."
+      "answer": "Etkin üye olan `value.word` değerini okuyun; diğer üyeyi yorumlamak özel kurallar gerektirir ve genelde taşınabilir değildir.",
+      "explanation": "Union üyeleri aynı belleği paylaşır, ancak sıradan kodda etkin yaşam süresine sahip üye okunmalıdır. Aynı baytları başka bir üye üzerinden yorumlamak, açık bayt serileştirmesinin taşınabilir bir alternatifi değildir."
     }
   ]
 }

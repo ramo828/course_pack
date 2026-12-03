@@ -1,0 +1,99 @@
+{
+  "id": "c_opaque_api_en",
+  "title": "Opaque pointers and modular APIs in C",
+  "difficulty": "medium",
+  "testId": "c_test_opaque_api_en",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Build an opaque API by hiding a structure definition from its header, and explain ownership and status-code error handling.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`typedef struct Counter Counter;` declares an incomplete structure type in the header. Client code can hold a `Counter *` and pass it to API functions, but cannot access fields or use `sizeof(Counter)`. The type is completed only in `counter.c`. The create function returns `NULL` if allocation fails; operations return status 1 for success and 0 for failure.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`main.c` creates the counter, checks creation, calls an operation, and reads the value only after a success status. The caller owns the created object and releases it through the API when finished. The example prints `1`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_opaque_api_flow",
+      "caption": "Client code passes a Counter pointer only through the API; counter.c manages the hidden representation, allocation, status codes, and destruction. Show that the caller owns the allocated object.",
+      "alt": "Client code passes a Counter pointer only through the API; counter.c manages the hidden representation, allocation, status codes, and destruction. Show that the caller owns the allocated object."
+    },
+    {
+      "type": "text",
+      "text": "MULTI-FILE LAB\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef COUNTER_H\n#define COUNTER_H\ntypedef struct Counter Counter;\nCounter *counter_create(void);\nvoid counter_destroy(Counter *counter);\nint counter_increment(Counter *counter);\nint counter_read(const Counter *counter, int *out_value);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\n#include <limits.h>\n#include <stdlib.h>\n\nstruct Counter { int value; };\n\nCounter *counter_create(void) {\n    Counter *counter = malloc(sizeof *counter);\n    if (counter == NULL) return NULL;\n    counter->value = 0;\n    return counter;\n}\n\nvoid counter_destroy(Counter *counter) { free(counter); }\n\nint counter_increment(Counter *counter) {\n    if (counter == NULL || counter->value == INT_MAX) return 0;\n    ++counter->value;\n    return 1;\n}\n\nint counter_read(const Counter *counter, int *out_value) {\n    if (counter == NULL || out_value == NULL) return 0;\n    *out_value = counter->value;\n    return 1;\n}\nEOF\n\ncat > main.c <<'EOF'\n#include \"counter.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    Counter *counter = counter_create();\n    if (counter == NULL) return EXIT_FAILURE;\n    int value;\n    if (!counter_increment(counter) || !counter_read(counter, &value)) {\n        counter_destroy(counter);\n        return EXIT_FAILURE;\n    }\n    printf(\"%d\\n\", value);\n    counter_destroy(counter);\n    return EXIT_SUCCESS;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nCOMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Putting the complete structure definition in the header and exposing its fields.\n• Using the pointer after the create function returned `NULL`.\n• Ignoring a failure status and reading an output value anyway.\n• Forgetting to release an object created by the API.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The header declares an incomplete type and its functions; the .c file hides the representation. Callers check status codes and manage the object lifetime according to the API contract.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Client code passes a Counter pointer only through the API; counter.c manages the hidden representation, allocation, status codes, and destruction. Show that the caller owns the allocated object."
+}

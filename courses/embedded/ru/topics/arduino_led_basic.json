@@ -1,116 +1,97 @@
 {
-  "id": "arduino_led_basic",
+  "id": "embedded_arduino_led_basic_ru",
   "title": "Светодиод: постоянное свечение и мигание",
   "difficulty": "easy",
   "testId": "embedded_test_arduino_led_basic_ru",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/built-in-examples/basics/Blink/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 12,
   "spans": [
     {
       "type": "text",
       "text": "ЦЕЛЬ УРОКА",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Научиться включать и выключать светодиод. Просто, но очень важно.\n\n",
+      "text": "Управляйте встроенным светодиодом платы через LED_BUILTIN: настройте вывод с помощью pinMode и меняйте его состояние функцией digitalWrite, чтобы светодиод мигал.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "ЧТО ПОТРЕБУЕТСЯ",
-      "size": 19,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "• Arduino UNO (или похожая)\n• Светодиод\n• Резистор 220 Ом\n• Макетная плата\n• Провода",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ПРОСТОЕ ОБЪЯСНЕНИЕ",
-      "size": 19,
+      "text": "КАК ЭТО РАБОТАЕТ",
+      "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Светодиод пропускает ток только в одну сторону. Длинная ножка (+, анод) - к плюсу, короткая (-, катод) - к земле (GND). Всегда подключайте светодиод через резистор.\n\n",
+      "text": "Светодиод — полярный диод, поэтому важно различать анод и катод. В скетче для выбора вывода встроенного светодиода используется LED_BUILTIN. Для внешнего светодиода нужен подходящий последовательный резистор, ограничивающий ток; его номинал выбирают с учётом характеристик светодиода и платы.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "СХЕМА ПОДКЛЮЧЕНИЯ",
-      "size": 19,
-      "color": "#F57C00",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "1. Длинную ножку светодиода подключите к пину 13 Arduino\n2. Короткую ножку - к одному концу резистора 220 Ом\n3. Другой конец резистора - к GND",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР КОДА",
-      "size": 19,
+      "text": "ПОДКЛЮЧЕНИЕ",
+      "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_led_circuit_ru.png",
-      "alt": "Безопасное подключение LED",
-      "caption": "Безопасное подключение LED"
+      "type": "text",
+      "text": "Для запуска этого скетча внешнее подключение не требуется: он управляет встроенным светодиодом. Для отдельной цепи подключите GPIO, светодиод и резистор последовательно; резистор можно поставить с любой стороны светодиода. Проверьте номер вывода и допустимые параметры по документации платы и светодиода.\n\n",
+      "size": 16,
+      "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_led_series",
-      "caption": "Светодиод: постоянное свечение и мигание"
+      "caption": "Покажите общую последовательную цепь внешнего светодиода: выход GPIO, токоограничивающий резистор, полярный светодиод и GND. Не указывайте фиксированные вывод или номинал резистора."
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР КОДА",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "int ledPin = 13;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}",
+      "code": "const byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "ПРОВЕРЬТЕ",
-      "size": 19,
-      "color": "#2E7D32",
+      "text": "ПРОВЕРКА",
+      "size": 20,
+      "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Загрузите код и посмотрите, как мигает светодиод.\n\n",
+      "text": "Загрузите скетч и проверьте мигание встроенного светодиода. Измените значения задержки и сравните длительность включённого и выключенного состояний.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "text",
-      "text": "ЗАДАНИЕ",
-      "size": 19,
-      "color": "#D32F2F",
-      "bold": true
+      "type": "warning",
+      "title": "БЕЗОПАСНОСТЬ И ЧАСТЫЕ ОШИБКИ",
+      "text": "Не подключайте внешний светодиод к GPIO без токоограничивающего резистора. Подбирайте резистор с учётом документации светодиода, напряжения питания и ограничений вывода платы; 220 Ом или 330 Ом не являются универсальным выбором для любых плат и светодиодов. Если на плате нет встроенного светодиода, проверьте подходящий вывод и схему по документации."
     },
     {
-      "type": "text",
-      "text": "Попробуйте изменить задержку, чтобы светодиод мигал быстрее или медленнее.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "type": "tip",
+      "title": "ИТОГ",
+      "text": "LED_BUILTIN обозначает вывод встроенного светодиода платы. Режим OUTPUT позволяет digitalWrite задавать HIGH или LOW; внешнему светодиоду нужны подходящий последовательный резистор и правильная полярность."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач."
+  "visual_description": "Покажите внешний светодиод последовательно между выходом GPIO и GND с токоограничивающим резистором и обозначьте полярность; не фиксируйте номер вывода и номинал."
 }

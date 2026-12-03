@@ -1,0 +1,81 @@
+{
+  "id": "c_volatile_note_en",
+  "title": "C volatile: scope and limitations",
+  "difficulty": "medium",
+  "testId": "c_test_volatile_note_en",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Explain what the `volatile` qualifier communicates and what it does not guarantee.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`volatile` informs the implementation about accesses to an object whose value can change outside the visible program flow; the exact meaning of such accesses is implementation-defined. It does not provide atomicity, inter-thread synchronization, or memory ordering. Correct access to memory-mapped devices depends on compiler and target-platform documentation; `volatile` alone is not a portable device interface.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nvolatile unsigned int sample_value = 7;\n\nint main(void) {\n    unsigned int snapshot = sample_value;\n    printf(\"sample=%u\\n\", snapshot);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "This code only demonstrates reading a volatile-qualified variable; it is not connected to a device register. For data shared between threads, use C atomic types or an appropriate synchronization mechanism.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_volatile_scope_en",
+      "caption": "volatile: implementation-defined external-access treatment; not atomicity, thread synchronization, or device-register mapping",
+      "alt": "volatile: implementation-defined external-access treatment; not atomicity, thread synchronization, or device-register mapping"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Declaring a `volatile` variable safe for sharing between threads.\n• Assuming it guarantees atomic reads/writes or memory ordering.\n• Using a register address without the target compiler and device documentation.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`volatile` is not an atomic or synchronization facility. Use target documentation for device registers and atomic or synchronization facilities for threads.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Show how volatile relates to externally changeable accesses, and separately note that it provides no atomicity, thread synchronization, or hardware address."
+}

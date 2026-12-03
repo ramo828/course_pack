@@ -1,0 +1,81 @@
+{
+  "id": "c_assert_testing_az",
+  "title": "C-də assert ilə minimal yoxlamalar",
+  "difficulty": "medium",
+  "testId": "c_test_assert_testing_az",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Sadə C testləri üçün `assert` makrosundan istifadə edin və onun `NDEBUG` ilə necə söndürüldüyünü anlayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`<assert.h>` daxilindəki `assert(şərt)` şərt sıfır olduqda diaqnostik məlumat verir və proqramı dayandırır. `NDEBUG` başlıq daxil edilməzdən əvvəl təyin olunarsa, `assert` heç bir iş görmür. Buna görə test proqramını `NDEBUG` olmadan qurun və assert ifadələrində funksiyanın icrası kimi yan təsirlərə yol verməyin. `assert` proqramın daxili fərziyyələrini yoxlamaq üçündür; istifadəçi girişini yoxlamaq üçün açıq xəta/status kodlarından istifadə edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#ifdef NDEBUG\n#error \"Build this test without NDEBUG\"\n#endif\n#include <assert.h>\n#include <stdio.h>\n\nint add(int left, int right) {\n    return left + right;\n}\n\nint main(void) {\n    assert(add(2, 3) == 5);\n    assert(add(-2, 2) == 0);\n    puts(\"2 checks passed\");\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Hər assert ifadəsi yan təsirsiz şərti yoxlayır. Uğursuz şərt diaqnostika çap edir və proqramı dayandırır; hər iki yoxlama keçəndə `2 checks passed` çap olunur.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_assert_testing_flow_az",
+      "caption": "Test quruluşu: NDEBUG yoxdur → assert şərtləri yoxlanır → uğursuzluq diaqnostikası və dayanma, yaxud testlərin keçməsi",
+      "alt": "Test quruluşu: NDEBUG yoxdur → assert şərtləri yoxlanır → uğursuzluq diaqnostikası və dayanma, yaxud testlərin keçməsi"
+    },
+    {
+      "type": "text",
+      "text": "ÇOX YAYILAN SƏHVLƏR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Test makrosunun `NDEBUG` ilə söndürüldüyünü unudaraq nəticəyə inanmaq.\n• Assert şərtinə dəyişiklik və ya vacib funksiya çağırışı yerləşdirmək.\n• İstifadəçi girişini yalnız `assert` ilə yoxlamaq.\n• Uğursuz assert-in adi xəta qaytaracağını gözləmək.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Test quruluşunda `NDEBUG`-in söndürülmədiyini yoxlayın, assert daxilində yan təsirlərdən yayın və xarici giriş üçün ayrıca xəta idarəsi yazın.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Test axınını göstərin: NDEBUG müəyyən edilməyib, assert şərti yoxlanır, uğursuzluq proqramı dayandırır, uğur isə növbəti yoxlamaya keçir."
+}

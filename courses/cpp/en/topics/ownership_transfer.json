@@ -1,0 +1,120 @@
+{
+  "id": "cpp_ownership_transfer_en",
+  "title": "Unique ownership and moves in C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_ownership_transfer_en",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+    "https://en.cppreference.com/w/cpp/language/raii",
+    "https://en.cppreference.com/w/cpp/container/vector"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn dynamic allocation, ownership, and safe resource release.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "RAII ties a resource lifetime to an object lifetime. `std::unique_ptr` gives one owner; moving transfers ownership to another object. `std::vector` can manage storage for elements, including smart pointers.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the output.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto source = std::make_unique<int>(7);\n    auto target = std::move(source);\n    std::cout << *target << ' ' << static_cast<bool>(source) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7 0",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "The move transfers ownership; the moved-from source is not dereferenced.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_ownership_transfer_diagram",
+      "caption": "Owner → move → new owner → cleanup",
+      "alt": "Owner → move → new owner → cleanup"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "After a move, the source `unique_ptr` is empty; use the resource through its new owner. `std::move` does not move a resource by itself; it enables a move operation."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Prefer `std::make_unique` and standard containers to raw `new` and `delete`. Allocation failure can throw `std::bad_alloc`; RAII provides cleanup on normal and exception paths."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    std::vector<std::unique_ptr<int>> values;\n    values.push_back(std::make_unique<int>(4));\n    values.push_back(std::make_unique<int>(6));\n    std::cout << *values[0] + *values[1] << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "10",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Prefer unique ownership over manual raw-memory management; exactly one object should manage the resource."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nMake ownership explicit, move unique owners, and never dereference a moved-from owner. Do not create two owners for one resource.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic memory.cpp -o memory && ./memory",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "cpp_functions_basics_en",
+  "title": "Functions, overloads, and reference parameters",
+  "difficulty": "easy",
+  "testId": "cpp_test_functions_basics_en",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/language/functions",
+    "https://en.cppreference.com/w/cpp/language/overload_resolution",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn C++ overloads, default arguments, and reference parameters.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A function defines a call contract through its parameter and return types. Overloading uses one name with different parameter lists; the argument types select an overload. A default argument supplies an omitted parameter. A reference parameter lets a function modify the caller’s object.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the output.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) { return width * height; }\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9 3",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Argument types select an overload; a reference parameter can change the caller’s value.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_functions_basics_diagram",
+      "caption": "Argument type → overload selection → result",
+      "alt": "Argument type → overload selection → result"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "`area(3)` selects the integer overload, while `area(3.0)` selects the double overload. A default argument is applied after a viable overload is selected."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Keep overloads distinguishable and account for reference-parameter side effects."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nvoid increment(int& value) { ++value; }\n\nint main() {\n    int value = 7;\n    increment(value);\n    std::cout << value << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "8",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Accept large objects that should not change through `const` references; make mutation explicit with a non-const reference. Never return a reference to a local object."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nUse overloads for related forms of one operation. Reference parameters can change caller state, so make that side effect clear in the API.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic functions.cpp -o functions && ./functions",
+      "showCopyButton": true
+    }
+  ]
+}

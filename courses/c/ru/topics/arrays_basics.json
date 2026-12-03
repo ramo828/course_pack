@@ -1,0 +1,120 @@
+{
+  "id": "c_arrays_basics_ru",
+  "title": "Массивы и безопасная индексация",
+  "difficulty": "easy",
+  "testId": "c_test_arrays_basics_ru",
+  "sources": [
+    "https://en.cppreference.com/w/c/language/array",
+    "https://en.cppreference.com/w/c/types/size_t",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь вычислять размер массива C, обращаться к элементам по допустимым индексам и явно передавать длину функции.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Индексация массива C начинается с нуля. Для массива из трёх элементов допустимы индексы 0, 1 и 2. В параметре функции массив преобразуется в указатель, поэтому количество элементов нужно передавать отдельно. Приём с `sizeof` определяет размер только там, где объект ещё является массивом.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР КОДА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ПРЕДСКАЖИТЕ: Что напечатает программа?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    const size_t count = sizeof values / sizeof values[0];\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Здесь все индексы допустимы: цикл останавливается до `count`.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_arrays_basics_diagram",
+      "caption": "Допустимые индексы: от 0 до count − 1.",
+      "alt": "Допустимые индексы: от 0 до count − 1."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Даже если параметр функции записан как массив, функция автоматически не получает количество элементов. Обращение вроде `values[3]` выходит за границы и имеет неопределённое поведение; ограничивайте индекс условием `< count`."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Вычисляйте число элементов как общий размер массива, делённый на размер одного элемента: `sizeof values / sizeof values[0]`. Не применяйте это выражение к параметру-указателю."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int sum_values(const int values[], size_t count) {\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    return sum;\n}\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    printf(\"%d\\n\", sum_values(values, 3));\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Чтение или запись за границами массива в C имеют неопределённое поведение. Проверяйте внешние размеры и учитывайте переполнение при вычислении размера памяти."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nПроверяйте границы массива, передавайте количество элементов отдельно и используйте в цикле условие `i < count`.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic arrays.c -o arrays && ./arrays",
+      "showCopyButton": true
+    }
+  ]
+}

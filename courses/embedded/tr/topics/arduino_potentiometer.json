@@ -1,51 +1,128 @@
 {
-  "id": "arduino_potentiometer",
-  "title": "Potansiyometre ile analog giriş",
-  "difficulty": "easy",
+  "id": "embedded_arduino_potentiometer_tr",
+  "title": "Potansiyometre: ayarlanabilir gerilim ve analog okuma",
+  "difficulty": "medium",
   "testId": "embedded_test_arduino_potentiometer_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/built-in-examples/analog/AnalogInOutSerial/",
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
+    "https://docs.arduino.cc/hardware/uno-rev3"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
+      "text": "DERSİN AMACI\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "Üç uçlu potansiyometrenin ayarlanabilir bölücü olarak çalışmasını, sürgü çıkışını ve analog girişten ham okuma almayı açıklayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_potentiometer",
-      "size": 16,
+      "text": "ÇALIŞMA İLKESİ\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "Yaygın üç uçlu bir potansiyometrede iki dış uç direnç yolunun uçlarıdır; orta sürgü bu yol üzerinde hareket eder. Sürgü gerilimi çevirmeye bağlı olarak değişir ve kartın analog girişi bu gerilimi okuyabilir. Pin düzeni ve elektrik sınırları parçaya ve karta bağlıdır.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_adc_pwm_tr.png",
-      "alt": "Sensör girişinden PWM çıkışına",
-      "caption": "Sensör girişinden PWM çıkışına"
-    },
-    {
       "type": "diagram",
       "id": "electronics_voltage_divider",
-      "caption": "Potansiyometre ile analog giriş"
+      "caption": "Üç uçlu potansiyometre: iki dış uç direnç yolunun uçlarıdır, orta sürgü analog girişe gider. Besleme ve pin işaretleri parçaya göre değişir."
+    },
+    {
+      "type": "text",
+      "text": "BAĞLANTI VE GÜVENLİK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "UNO R3 örneğinde orta sürgüyü A0’a, iki dış ucu ise kartla uyumlu besleme ve GND’ye bağlayın. Üreticinin pin işaretlerini kontrol edin ve giriş gerilimini kartın izin verdiği sınırlar içinde tutun. Dış besleme ve GND uçlarını değiştirmek, çevirme sırasında artış/azalış yönünü tersine çevirebilir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÇALIŞILMIŞ ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Örnek UNO R3 içindir; başka bir kartta belgelenmiş analog girişini kullanın. Potansiyometreyi yavaşça çevirip Serial Monitor’daki ham okumaları karşılaştırın. Koddaki 250 ms bekleme yalnızca seri çıktı hızını sınırlar, parçanın özelliği değildir. Ham değeri gerilim veya yüzde diye sunmayın; bunun için kartın analog dönüşüm aralığını ayrıca uygulayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "// UNO R3 örneği: A0. Başka kart için belgelenmiş bir analog giriş seçin.\nconst uint8_t potPin = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int rawReading = analogRead(potPin);\n  Serial.println(rawReading);\n  delay(250); // Yalnızca seri çıktı hızını sınırlar; parçanın özelliği değildir.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Sürgü ucunu analog giriş yerine beslemeye bağlamak.\n• Potansiyometre işaretlerini kontrol etmeden pin sırasını varsaymak.\n• Analog girişin elektrik sınırlarını göz ardı etmek.\n• Dış uçları değiştirmenin çevirme yönündeki okumayı tersine çevireceğini unutmak.\n• Ham okumaya kalibrasyonsuz volt veya yüzde demek.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Orta sürgü değişen bir gerilim sağlar. Uyumlu analog giriş bu gerilimden karta bağlı ham bir sonuç üretir; dönüşüm için kartın belgelenmiş analog aralığını kullanın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Donanımı kontrol edin",
+      "text": "Bu örnek belirli bir potansiyometre modeli seçmez. Pin dizilimini, beslemeyi ve kartın analog giriş sınırını ilgili belgelerden doğrulayın."
+    },
+    {
+      "type": "tip",
+      "title": "Akılda tutun",
+      "text": "Okuma yönü beklediğinizin tersiyse gücü kesin ve dış uçları değiştirin; sürgü ucunu analog girişte bırakın."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: cihazları, bağlantı yönünü, protokolü ve veri akışını gösteren sistem mimarisi diyagramı."
+  "visual_description": "Üç uçlu potansiyometre: iki dış uç direnç yolunun uçlarıdır, orta sürgü analog girişe gider. Besleme ve pin işaretleri parçaya göre değişir."
 }

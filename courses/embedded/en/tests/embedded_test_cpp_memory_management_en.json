@@ -4,59 +4,87 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Memory size and allocation: sizeof, malloc, and free” correctly?",
+      "prompt": "What does this code print? `uint16_t samples[10]; std::cout << sizeof(samples) / sizeof(samples[0]);`",
       "options": [
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255",
-        "`#define` performs textual substitution before compilation",
-        "RAM is the workbench used while a program runs: local variables usually live on the stack, while memory requested with `malloc`/`new` comes from the heap.",
-        "Everyday counting uses decimal, whose place weights are powers of 10."
+        "10",
+        "1",
+        "The value of sizeof(size_t)",
+        "This expression can never count an array"
       ],
-      "answer": "RAM is the workbench used while a program runs: local variables usually live on the stack, while memory requested with `malloc`/`new` comes from the heap.",
-      "explanation": "RAM is the workbench used while a program runs: local variables usually live on the stack, while memory requested with `malloc`/`new` comes from the heap."
+      "answer": "10",
+      "explanation": "`samples` is still an array here, so its total size divided by one element's size gives 10. An array passed to a function can convert to a pointer, where this technique no longer measures the original array."
     },
     {
       "id": "q2",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Memory size and allocation: sizeof, malloc, and free” is accurate?",
+      "prompt": "Which difference between `malloc` and `new` is correct?",
       "options": [
-        "Binary uses only `0` and `1`",
-        "it is not a typed, scoped variable.",
-        "Global and `static` variables live for the whole program.",
-        "`uint8_t` is explicitly 8 bits."
+        "`malloc` calls a C++ object's constructor, while `new` does not",
+        "`malloc` obtains storage without calling a constructor; a `new`-expression initializes an object and calls a class constructor when applicable",
+        "Memory obtained with `new` must be released with `free`",
+        "Memory obtained with `malloc` must be released with `delete[]`"
       ],
-      "answer": "Global and `static` variables live for the whole program.",
-      "explanation": "Global and `static` variables live for the whole program."
+      "answer": "`malloc` obtains storage without calling a constructor; a `new`-expression initializes an object and calls a class constructor when applicable",
+      "explanation": "`malloc` does not initialize an object or call a class constructor. A `new`-expression initializes an object and invokes the applicable constructor for class types. Pair scalar `new` with `delete`, and array `new[]` with `delete[]`."
     },
     {
       "id": "q3",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Memory size and allocation: sizeof, malloc, and free”?",
+      "prompt": "How can you avoid losing the old allocation when `realloc` might fail?",
       "options": [
-        "`sizeof(type)` reports a type's size in bytes",
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible.",
-        "from the right, place weights are 1, 2, 4, 8, 16."
+        "Set the old pointer to `nullptr` before the call",
+        "Assign the result directly to the owning pointer without checking it",
+        "Check the result in a temporary `void*` and update the owning pointer only on success",
+        "Release a failed result with `delete[]`"
       ],
-      "answer": "`sizeof(type)` reports a type's size in bytes",
-      "explanation": "`sizeof(type)` reports a type's size in bytes"
+      "answer": "Check the result in a temporary `void*` and update the owning pointer only on success",
+      "explanation": "On failure, `realloc` leaves the old block allocated. Assigning directly to the owning pointer can lose its address; a temporary preserves ownership until success is confirmed."
     },
     {
       "id": "q4",
-      "topicId": "cpp_memory_management",
+      "topicId": "embedded_cpp_memory_management_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Memory size and allocation: sizeof, malloc, and free” lesson is correct?",
+      "prompt": "How should an array created with `new int[5]` be released?",
       "options": [
-        "`sizeof(array)` reports the whole array only where it is still an array.",
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "`const` prevents modification but is not always a compile-time constant.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`."
+        "With `free`",
+        "With `delete`",
+        "It cannot be released",
+        "With `delete[]`"
       ],
-      "answer": "`sizeof(array)` reports the whole array only where it is still an array.",
-      "explanation": "`sizeof(array)` reports the whole array only where it is still an array."
+      "answer": "With `delete[]`",
+      "explanation": "Array-form `new[]` must be paired with `delete[]` so each element's lifetime ends correctly. Use scalar `delete` for scalar `new`, and `free` for the `malloc` family."
+    },
+    {
+      "id": "q5",
+      "topicId": "embedded_cpp_memory_management_en",
+      "type": "multiple_choice",
+      "prompt": "After a successful `calloc(4, sizeof(uint16_t))`, which statement is correct?",
+      "options": [
+        "The constructor ran automatically for four `uint16_t` objects",
+        "Every allocated byte is zeroed, so the `uint16_t` elements have value zero",
+        "The call returns a zero address even if allocation fails",
+        "The memory can only be released with `delete[]`"
+      ],
+      "answer": "Every allocated byte is zeroed, so the `uint16_t` elements have value zero",
+      "explanation": "`calloc` zeroes the allocated bytes on success; an all-zero representation is zero for `uint16_t`. It does not call C++ constructors, and allocation failure must be checked as `nullptr`."
+    },
+    {
+      "id": "q6",
+      "topicId": "embedded_cpp_memory_management_en",
+      "type": "multiple_choice",
+      "prompt": "Why is returning the address of a local variable from a function unsafe?",
+      "options": [
+        "The pointer is automatically moved to heap storage",
+        "The address of a local can only be released with `free`",
+        "The variable's lifetime ends when the function returns, leaving an invalid pointer",
+        "Local variables are created only by `calloc`"
+      ],
+      "answer": "The variable's lifetime ends when the function returns, leaving an invalid pointer",
+      "explanation": "A local automatic object's lifetime ends when its scope exits. Using its address afterward produces a dangling pointer; return the value or define explicit ownership instead."
     }
   ]
 }

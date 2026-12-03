@@ -1,0 +1,69 @@
+{
+  "id": "cpp_testing_memory_safety_ru",
+  "title": "Тестирование и проверка границ в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_testing_memory_safety_ru",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/container/vector/at",
+    "https://en.cppreference.com/w/cpp/container/vector/operator_at",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Написать небольшую тестовую программу для проверки ожидаемых результатов, применять `std::vector::at` для проверки индекса и сообщать о сбое через код завершения процесса.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Небольшая тестовая программа сравнивает известные входные данные с ожидаемыми результатами и явно сообщает о несовпадениях. Пример использует C++11. `vector::at(i)` выбрасывает `std::out_of_range`, если индекс находится за границами вектора; `operator[]` границы не проверяет и должен использоваться только с допустимым индексом. Отдельно проверяйте граничные случаи, обрабатывайте исключение и возвращайте ненулевой код завершения при сбое любой проверки. Не передавайте внешний индекс напрямую в `operator[]`.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР И ЛАБОРАТОРНАЯ РАБОТА\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nvoid check(bool condition, const char* name, int& total, int& passed) {\n    ++total;\n    if (condition) {\n        ++passed;\n    } else {\n        std::cerr << \"FAIL: \" << name << '\\n';\n    }\n}\n\nint main() {\n    const std::vector<int> readings{18, 22, 25};\n    int total = 0;\n    int passed = 0;\n\n    check(readings.at(0) == 18, \"first reading\", total, passed);\n    check(readings.at(2) == 25, \"last valid index\", total, passed);\n\n    bool rejected = false;\n    try {\n        (void)readings.at(readings.size());\n    } catch (const std::out_of_range&) {\n        rejected = true;\n    }\n    check(rejected, \"index at size is rejected\", total, passed);\n\n    std::cout << passed << '/' << total << \" checks passed\\n\";\n    return passed == total ? 0 : 1;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Ожидаемый вывод — `3/3 checks passed`, программа возвращает 0. Вызов `readings.at(readings.size())` проверяет границу; исключение перехватывается, поэтому тест продолжается. Намеренно измените одну проверку так, чтобы она завершилась неудачно, и убедитесь, что программа сообщает о сбое и возвращает ненулевой код.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ТИПИЧНЫЕ ОШИБКИ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Читать индекс за границами через `operator[]`.\n• Не решать, как обрабатывать исключение от `at()`, позволяя ему бесконтрольно выйти наружу.\n• Не связывать результат проверки с кодом завершения процесса.\n• Запускать тест, но игнорировать его код завершения.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Пишите небольшие повторяемые проверки, явно тестируйте граничные индексы и сообщайте о сбое диагностикой и ненулевым кодом завершения.\n"
+    }
+  ]
+}

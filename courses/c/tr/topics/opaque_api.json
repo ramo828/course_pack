@@ -1,0 +1,99 @@
+{
+  "id": "c_opaque_api_tr",
+  "title": "C’de opak işaretçiler ve modüler API",
+  "difficulty": "medium",
+  "testId": "c_test_opaque_api_tr",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Yapı tanımını başlıktan gizleyerek opak bir API oluşturmayı, bellek sahipliğini ve durum kodlarıyla hata yönetimini gösterin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`typedef struct Counter Counter;` bildirimi başlıkta tamamlanmamış bir yapı türü tanımlar. Kullanıcı kodu `Counter *` tutup API işlevlerine geçirebilir; ancak yapının alanlarını göremez ve `sizeof(Counter)` kullanamaz. Yapı yalnızca `counter.c` içinde tamamlanır. Ayırma başarısız olursa oluşturma işlevi `NULL` döndürür; işlemler başarı için 1, başarısızlık için 0 durum kodu döndürür.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`main.c` sayacı oluşturur, oluşturmanın başarılı olup olmadığını denetler, işlemi çağırır ve yalnızca başarı durumundan sonra sonucu okur. Çağıran, oluşturduğu nesnenin sahipliğini taşır ve iş bitince API aracılığıyla belleği serbest bırakır. Örnek `1` yazdırır.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_opaque_api_flow",
+      "caption": "Kullanıcı kodu Counter işaretçisini yalnızca API’ye geçirir; counter.c gizli yapıyı, ayırmayı, durum kodlarını ve yok etmeyi yönetir. Bellek sahipliğinin çağıranda olduğunu gösterin.",
+      "alt": "Kullanıcı kodu Counter işaretçisini yalnızca API’ye geçirir; counter.c gizli yapıyı, ayırmayı, durum kodlarını ve yok etmeyi yönetir. Bellek sahipliğinin çağıranda olduğunu gösterin."
+    },
+    {
+      "type": "text",
+      "text": "ÇOK DOSYALI LAB\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef COUNTER_H\n#define COUNTER_H\ntypedef struct Counter Counter;\nCounter *counter_create(void);\nvoid counter_destroy(Counter *counter);\nint counter_increment(Counter *counter);\nint counter_read(const Counter *counter, int *out_value);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\n#include <limits.h>\n#include <stdlib.h>\n\nstruct Counter { int value; };\n\nCounter *counter_create(void) {\n    Counter *counter = malloc(sizeof *counter);\n    if (counter == NULL) return NULL;\n    counter->value = 0;\n    return counter;\n}\n\nvoid counter_destroy(Counter *counter) { free(counter); }\n\nint counter_increment(Counter *counter) {\n    if (counter == NULL || counter->value == INT_MAX) return 0;\n    ++counter->value;\n    return 1;\n}\n\nint counter_read(const Counter *counter, int *out_value) {\n    if (counter == NULL || out_value == NULL) return 0;\n    *out_value = counter->value;\n    return 1;\n}\nEOF\n\ncat > main.c <<'EOF'\n#include \"counter.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    Counter *counter = counter_create();\n    if (counter == NULL) return EXIT_FAILURE;\n    int value;\n    if (!counter_increment(counter) || !counter_read(counter, &value)) {\n        counter_destroy(counter);\n        return EXIT_FAILURE;\n    }\n    printf(\"%d\\n\", value);\n    counter_destroy(counter);\n    return EXIT_SUCCESS;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nSIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Yapının tam tanımını başlığa koyup iç alanları API üzerinden görünür kılmak.\n• Oluşturma işlevi `NULL` döndürdüğünde işaretçiyi kullanmak.\n• Başarısızlık durum kodunu yok sayıp çıktı değerini okumak.\n• API'nin oluşturduğu nesnenin belleğini serbest bırakmayı unutmak.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Başlık tamamlanmamış türü ve işlevleri bildirir; .c dosyası yapının tanımını gizler. Çağıran durum kodlarını denetler ve nesnenin ömrünü API sözleşmesine göre yönetir.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Kullanıcı kodu Counter işaretçisini yalnızca API’ye geçirir; counter.c gizli yapıyı, ayırmayı, durum kodlarını ve yok etmeyi yönetir. Bellek sahipliğinin çağıranda olduğunu gösterin."
+}

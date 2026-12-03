@@ -1,0 +1,104 @@
+{
+  "id": "c_translation_units_headers_ru",
+  "title": "Единицы трансляции, заголовки и защита включения в C",
+  "difficulty": "medium",
+  "testId": "c_test_translation_units_headers_ru",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/cpp/Once-Only-Headers.html",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Объясните, как заголовки предоставляют объявления, как защита включения предотвращает повторную обработку и как несколько файлов C компилируются и компонуются.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Препроцессор подставляет содержимое заголовка в файл .c, который его подключает; поэтому каждый файл .c компилируется как отдельная единица трансляции. В заголовках обычно размещают общие объявления и макросы, а функцию с внешним связыванием определяют в одном файле .c. Защита включения не даёт повторно обработать содержимое заголовка в одной единице трансляции, но не устраняет повторные внешние определения в разных файлах .c.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "В примере `counter.h` объявляет функцию счётчика. Файл `counter.c` один раз определяет функцию, а `main.c` использует объявление. Каждый исходный файл компилируется в объектный файл, затем компоновщик объединяет их в исполняемый файл. Ожидаемый вывод: `1 2`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_translation_units_pipeline",
+      "caption": "Объявление из counter.h включается в main.c и counter.c; каждый файл .c становится объектным файлом, а компоновщик объединяет объекты. Защита блокирует повторную обработку заголовка в одной единице трансляции.",
+      "alt": "Объявление из counter.h включается в main.c и counter.c; каждый файл .c становится объектным файлом, а компоновщик объединяет объекты. Защита блокирует повторную обработку заголовка в одной единице трансляции."
+    },
+    {
+      "type": "text",
+      "text": "ТИПИЧНЫЕ ОШИБКИ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Считать, что защита заголовка скрывает повторные определения на этапе компоновки.\n• Определять внешнюю функцию в заголовке, включаемом несколькими файлами .c.\n• Считать объявление функции и её определение взаимозаменяемыми.\n• Компилировать только `main.c`, не добавляя `counter.c` при компоновке.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ЛАБОРАТОРНАЯ РАБОТА\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef C_COUNTER_H\n#define C_COUNTER_H\nint counter_next(void);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\nstatic int value;\nint counter_next(void) { return ++value; }\nEOF\n\ncat > main.c <<'EOF'\n#include <stdio.h>\n#include \"counter.h\"\n#include \"counter.h\"\nint main(void) {\n    int first = counter_next();\n    int second = counter_next();\n    printf(\"%d %d\\n\", first, second);\n    return 0;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nИТОГ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Заголовок предоставляет общие объявления; защита включения не допускает повторной обработки в одной единице трансляции. Файлы .c компилируются отдельно, а объектные файлы объединяются при компоновке.\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Размещайте прототип в заголовке, а единственное внешнее определение функции — в одном файле .c. Используйте уникальное имя макроса защиты."
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Объявление из counter.h включается в main.c и counter.c; каждый файл .c становится объектным файлом, а компоновщик объединяет объекты. Защита блокирует повторную обработку заголовка в одной единице трансляции."
+}

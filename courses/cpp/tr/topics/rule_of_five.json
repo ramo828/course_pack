@@ -1,0 +1,83 @@
+{
+  "id": "cpp_rule_of_five_tr",
+  "title": "C++: Rule of Zero ve Rule of Five",
+  "difficulty": "medium",
+  "testId": "cpp_test_rule_of_five_tr",
+  "sources": [
+    "https://eel.is/c++draft/class.copy.ctor",
+    "https://eel.is/c++draft/class.copy.assign",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-zero"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bir kaynak sahibinin beş özel üye işlevini tanıyın ve mümkün olduğunda Rule of Zero yaklaşımını seçin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Rule of Five, kaynağa doğrudan sahip olan bir sınıfta yıkıcıyı, kopyalama kurucusunu, kopyalama atamasını, taşıma kurucusunu ve taşıma atamasını birlikte ele alır. Bu örnekte `FILE*` tek bir sahibindir: kopyalama yasaktır; taşıma ise işaretçiyi yeni sahibe aktarır ve kaynağı boşaltır. Genel sınıflarda `std::vector` ve `std::unique_ptr` gibi RAII üyelerini tercih edin; kaynak yönetimini bu üye türleri üstlenir ve özel işlev yazma gereği kalmaz (Rule of Zero).\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK VE LAB\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <cstdio>\n#include <cstdlib>\n#include <utility>\n\nclass FileOwner {\n    std::FILE* file_;\npublic:\n    explicit FileOwner(std::FILE* file) noexcept : file_(file) {}\n    ~FileOwner() { if (file_) std::fclose(file_); }\n    FileOwner(const FileOwner&) = delete;\n    FileOwner& operator=(const FileOwner&) = delete;\n    FileOwner(FileOwner&& other) noexcept\n        : file_(std::exchange(other.file_, nullptr)) {}\n    FileOwner& operator=(FileOwner&& other) noexcept {\n        if (this != &other) {\n            if (file_) std::fclose(file_);\n            file_ = std::exchange(other.file_, nullptr);\n        }\n        return *this;\n    }\n    std::FILE* get() const noexcept { return file_; }\n};\n\nint main() {\n    FileOwner first(std::tmpfile());\n    if (!first.get()) return EXIT_FAILURE;\n    FileOwner second(std::move(first));\n    FileOwner destination(std::tmpfile());\n    if (!destination.get()) return EXIT_FAILURE;\n    destination = std::move(second);\n    if (first.get() == nullptr && second.get() == nullptr &&\n        destination.get() != nullptr) {\n        std::puts(\"ownership transferred\");\n        return EXIT_SUCCESS;\n    }\n    return EXIT_FAILURE;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Taşıma kurucusu `first` sahibini boşaltır. Ardından taşıma ataması `destination` nesnesinin önceki dosyasını kapatır, `second` kaynağını boşaltır ve kaynağı aktarır. Her `std::tmpfile` çağrısı başarısız olabileceğinden örnek sonuçları denetler.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_rule_of_five_flow_tr",
+      "caption": "Bir kaynak sahibinin beş işlemi: yıkıcı, kopyalama kurucusu, kopyalama ataması, taşıma kurucusu ve taşıma ataması",
+      "alt": "Bir kaynak sahibinin beş işlemi: yıkıcı, kopyalama kurucusu, kopyalama ataması, taşıma kurucusu ve taşıma ataması"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Ham kaynağı yönetip varsayılan kopyalamayı açık bırakarak çift kapatma riski oluşturmak.\n• Taşıma sonrasında kaynak sahibini boş bırakmamak.\n• Taşıma atamasında hedefin eski kaynağını kapatmamak.\n• `std::vector` veya `std::unique_ptr` yeterliyken özel üye işlevler yazmak.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Kaynağı doğrudan yönetmeniz gerekiyorsa beş özel üye işlevi birlikte tasarlayın. Mümkün olduğunda Rule of Zero için kaynağı yöneten bir RAII üyesi kullanın.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "İşaretçi sahipliğinin aktarımını gösterin: önce kaynak first'e aittir; taşıma sonrasında first boştur, second sahibidir ve yok ederken kaynağı kapatır."
+}

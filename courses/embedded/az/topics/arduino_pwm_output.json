@@ -1,30 +1,111 @@
 {
-  "id": "arduino_pwm_output",
-  "title": "analogWrite və PWM: rəqəmsal pindən parlaqlıq və sürət",
+  "id": "embedded_arduino_pwm_output_az",
+  "title": "PWM: rəqəmsal çıxışda parlaqlıq idarəsi",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 22,
   "sources": [
-    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "PWM çıxışı rəqəmsal siqnalı sürətlə açıb-bağlayaraq orta gücü dəyişir; LED parlaqlığı və uyğun DC motor sürəti belə idarə oluna bilər. Klassik UNO-da `analogWrite` çox vaxt 0–255 duty diapazonu olan PWM verir, həqiqi analoq gərginlik deyil. ESP32-də PWM LEDC periferiya/API-si ilə qurulur.\n\n",
-      "size": 16
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "UNO R3 nümunəsində PWM-in orta çıxış gücünü necə dəyişdirdiyini izah edin və analogWrite davranışını rəqəmsal pinin sadəcə “analoq gərginlik verməsi” ilə qarışdırmayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞ PRİNSİPİ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM rəqəmsal pini HIGH və LOW vəziyyətləri arasında sürətlə keçirir. Duty cycle dəyişdikcə yükə ötürülən orta güc də dəyişir; pin yenə rəqəmsal siqnal verir, DAC çıxışı yaratmır. UNO R3 üçün `analogWrite` 0–255 qiymət diapazonu və PWM üçün ayrılmış pinlərdən istifadə edir. Başqa lövhələrdə pin, diapazon və tezliyi lövhənin sənədindən yoxlayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_pwm_waveforms",
+      "caption": "Eyni tezlikdə 25%, 50% və 75% duty cycle göstərən üç PWM dalğa forması. Rəqəmsal siqnalı analoq çıxış kimi təsvir etməyin."
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Nümunə UNO R3-ün PWM dəstəkləyən D9 pinində duty qiymətini tədricən artırıb-azaldır. LED istifadə edilirsə, uyğun cərəyan məhdudlaşdırıcı rezistor seçin; motoru GPIO pinindən qidalandırmayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "constexpr uint8_t LED_PIN = 9;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(LED_PIN, 128);\n}",
+      "code": "const byte pwmPin = 9;\n\nvoid setup() {\n  pinMode(pwmPin, OUTPUT);\n}\n\nvoid loop() {\n  for (int duty = 0; duty <= 255; ++duty) {\n    analogWrite(pwmPin, duty);\n    delay(10);\n  }\n  for (int duty = 255; duty >= 0; --duty) {\n    analogWrite(pwmPin, duty);\n    delay(10);\n  }\n}",
       "showCopyButton": true
     },
     {
+      "type": "text",
+      "text": "\n\nÜMUMİ SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Hər rəqəmsal pinin PWM dəstəklədiyini düşünmək.\n• PWM-i həqiqi analoq gərginlik saymaq.\n• Başqa lövhədə UNO R3 pinlərini və diapazonunu fərz etmək.\n• LED üçün cərəyan məhdudlaşdırmasını unutmaq.\n• Motoru birbaşa GPIO çıxışına qoşmaq.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM rəqəmsal çıxışın açıq/qapalı vaxt nisbətini dəyişir. UNO R3 nümunəsində `analogWrite` 0–255 diapazonundan istifadə edir; başqa platformanın sənədini ayrıca yoxlayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
       "type": "warning",
-      "title": "Vacib qeyd",
-      "text": "Yalnız PWM dəstəkləyən pin seçin və hər lövhənin tezlik/diapazon qaydasını yoxlayın. Motoru GPIO-dan birbaşa qidalandırmayın; sürücü və uyğun xarici qida istifadə edin."
+      "title": "Təhlükəsizlik və lövhəyə uyğunluq",
+      "text": "Nümunəni yalnız sənədləşdirilmiş PWM çıxışı və uyğun LED dövrəsi ilə sınayın. Motoru GPIO-dan qidalandırmayın; yük üçün uyğun sürücü və qida sxemindən istifadə edin."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "PWM pinləri, tezlik və qiymət diapazonu lövhədən/platformadan asılı ola bilər. Kodu köçürməzdən əvvəl lövhənin pin xəritəsini yoxlayın."
     }
   ],
   "testId": "embedded_test_arduino_pwm_output_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "Eyni tezlikdə 25%, 50% və 75% duty cycle göstərən üç PWM dalğa forması. Rəqəmsal siqnalı analoq çıxış kimi təsvir etməyin."
 }

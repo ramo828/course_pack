@@ -1,0 +1,115 @@
+{
+  "id": "c_preprocessor_tr",
+  "title": "C önişlemcisi ve makrolar",
+  "difficulty": "medium",
+  "testId": "c_test_preprocessor_tr",
+  "sources": [
+    "https://en.cppreference.com/c/preprocessor",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu derste önişlemci makrolarını ve algoritmaları doğru kullanmayı öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Önişlemci yönergeleri kaynak kodunu derlemeden önce işler. Makrolar metin ikamesidir: `#` argümanı metne, `##` belirteçleri tek bir belirtece dönüştürür. `#if` derlemeye koşullu kod seçer.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Çıktıyı tahmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define VALUE_COUNT 3\n#define LABEL \"total\"\n\nint main(void) {\n    int values[VALUE_COUNT] = {2, 3, 4};\n    printf(\"%s=%d\\n\", LABEL, values[0] + values[1] + values[2]);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "total=9",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_preprocessor_diagram",
+      "caption": "Önişlemci yönergesi veya algoritmanın adım şeması.",
+      "alt": "Önişlemci yönergesi veya algoritmanın adım şeması."
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Makro argümanları işlev argümanları gibi tür denetiminden geçmez. Parantezsiz makro ifadesi işleç önceliğini bozabilir; yan etkili argümanı iki kez kullanan makro işlemi yineleyebilir."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Değer hesapları için makro yerine işlev veya `const` nesne kullanın. `sizeof(array) / sizeof(array[0])` yalnızca dizi henüz işaretçiye dönüşmemişken, aynı kapsamda geçerlidir."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define JOIN(left, right) left##right\n#define SPELL(name) #name\n\nint main(void) {\n    int JOIN(item_, count) = 3;\n    printf(\"%s=%d\\n\", SPELL(item_count), item_count);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "item_count=3",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Makro parametreleri: metinleştirme ve belirteç birleştirme; yönergeler derlemeden önce çalışır."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n`#` metinleştirme, `##` belirteç birleştirme, `#if` koşullu derlemedir. Makro bir C ifadesi değildir ve tür güvenliği sağlamaz.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic preprocess.c -o preprocess && ./preprocess",
+      "showCopyButton": true
+    }
+  ]
+}

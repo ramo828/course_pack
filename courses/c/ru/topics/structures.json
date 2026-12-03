@@ -1,0 +1,116 @@
+{
+  "id": "c_structures_ru",
+  "title": "Структуры в C",
+  "difficulty": "medium",
+  "testId": "c_test_structures_ru",
+  "sources": [
+    "https://en.cppreference.com/c/language/struct",
+    "https://en.cppreference.com/w/c/language",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь объединять связанные поля с помощью `struct`, создавать объект структуры и передавать его функции.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Структура — тип, объединяющий именованные поля в одном объекте. Каждое поле сохраняет собственный тип. При присваивании структуры объект копируется; передача указателя позволяет функции обращаться к этому объекту.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите результат.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef struct {\n    int x;\n    int y;\n} Point;\n\nstatic Point translate(Point point, int dx, int dy) {\n    point.x += dx;\n    point.y += dy;\n    return point;\n}\n\nint main(void) {\n    Point start = {2, 3};\n    Point end = translate(start, 1, 2);\n    printf(\"start=(%d,%d) end=(%d,%d)\\n\", start.x, start.y, end.x, end.y);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "start=(2,3) end=(3,5)",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_structures_diagram",
+      "caption": "Объект структуры хранит два независимых поля координат.",
+      "alt": "Объект структуры хранит два независимых поля координат."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Запись необработанных байтов структуры в файл не является переносимой сериализацией: выравнивание, порядок байтов и ABI могут различаться. Кодируйте поля явно. Перед разыменованием проверьте указатель на структуру."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Инициализируйте каждое поле. Если структура хранит указатель, память по нему должна существовать всё время использования структуры."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef struct {\n    const char *name;\n    unsigned int quantity;\n} StockItem;\n\nstatic void print_item(const StockItem *item) {\n    if (item != NULL) {\n        printf(\"%s:%u\\n\", item->name, item->quantity);\n    }\n}\n\nint main(void) {\n    const StockItem item = {\"bolts\", 12};\n    print_item(&item);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "bolts:12",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Не копируйте ввод пользователя без проверки границ в поле фиксированного массива; учитывайте ёмкость и завершающий байт текстовых полей."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nstruct группирует связанные поля; для объекта используют точку, для указателя на структуру — `->`. Не считайте необработанную память структуры форматом файла.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic structures.c -o structures && ./structures",
+      "showCopyButton": true
+    }
+  ]
+}

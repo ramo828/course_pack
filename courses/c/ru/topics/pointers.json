@@ -1,0 +1,120 @@
+{
+  "id": "c_pointers_ru",
+  "title": "Указатели: адрес и разыменование",
+  "difficulty": "medium",
+  "testId": "c_test_pointers_ru",
+  "sources": [
+    "https://en.cppreference.com/c/language/pointer",
+    "https://en.cppreference.com/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите хранение адресов в указателях и безопасное использование с учётом времени жизни объектов.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Указатель хранит адрес объекта. Оператор `&` получает адрес объекта, а `*` обращается к значению по этому адресу. Разыменовывайте указатель, только пока он указывает на существующий объект.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Что напечатает программа?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Значение изменяется через адрес; функция не разыменовывает NULL.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_pointers_diagram",
+      "caption": "Указатель хранит адрес; разыменование обращается к действующему объекту.",
+      "alt": "Указатель хранит адрес; разыменование обращается к действующему объекту."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Не разыменовывайте нулевой указатель или указатель на объект, время жизни которого завершилось. При передаче указателя в функцию задайте правила проверки на `NULL` и времени жизни объекта."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Используйте `&`, чтобы получить адрес, и `*`, чтобы прочитать значение по нему. Указатель — это переменная, хранящая адрес, а не сам адрес."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "8",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Перед использованием убедитесь, что указатель ссылается на допустимый объект. Проверка `NULL` не исправляет висячий указатель."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nРазличайте переменную-указатель, хранящийся в ней адрес и значение по этому адресу. Не обращайтесь к объекту после завершения его времени жизни.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
+      "showCopyButton": true
+    }
+  ]
+}

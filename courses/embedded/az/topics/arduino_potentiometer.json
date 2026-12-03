@@ -1,54 +1,69 @@
 {
-  "id": "arduino_potentiometer",
-  "title": "Potensiometr: fırlanan analoq idarəetmə",
+  "id": "embedded_arduino_potentiometer_az",
+  "title": "Potensiometr: dəyişən gərginlik və analoq oxunuş",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "testId": "embedded_test_arduino_potentiometer_az",
   "sources": [
     "https://docs.arduino.cc/built-in-examples/analog/AnalogInOutSerial/",
-    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
+    "https://docs.arduino.cc/hardware/uno-rev3"
   ],
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
-      "size": 20,
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Potensiometr üç çıxışlı dəyişən rezistordur. İki kənar ayaq qidalanma və GND-yə, ortadakı sürgü isə fırladıldıqca dəyişən gərginlik çıxışına bağlanır. Səs səviyyəsi və parlaqlıq kimi idarəetmələrdə istifadə olunur.\n\n",
+      "text": "Üç çıxışlı potensiometrin dəyişən bölücü kimi işini, sürgü çıxışını və analoq girişdən xam oxunuşun alınmasını izah edin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
+      "text": "İŞ PRİNSİPİ\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "UNO 5V → pot-un bir kənar ayağı; GND → digər kənar ayaq; orta ayaq → A0. Kənar 5V/GND ayaqlarını dəyişmək olar; bu halda fırlatma istiqaməti əksinə dəyişir.\n\n",
+      "text": "Adi üç çıxışlı potensiometrdə iki kənar çıxış rezistiv yolun uclarıdır, orta sürgü isə həmin yol boyunca hərəkət edir. Sürgüdəki gərginlik fırlanmaya görə dəyişir və lövhənin analoq girişi bu gərginliyi oxuya bilər. Dəqiq pin quruluşu və elektrik hədləri konkret hissə və lövhədən asılıdır.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_voltage_divider",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
+      "caption": "Üç çıxışlı potensiometr: iki kənar çıxış rezistiv yolun uclarıdır, orta sürgü analoq girişə gedir. Qidalanma və pin göstəriciləri konkret hissədən asılıdır."
     },
     {
       "type": "text",
-      "text": "SADƏ HESABLAMA\n",
+      "text": "QOŞULMA VƏ TƏHLÜKƏSİZLİK\n",
       "size": 19,
-      "color": "#2E7D32",
+      "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "UNO-nun 10-bit ADC-si adətən 0–1023 arası nəticə verir. PWM parlaqlığı üçün 0–255 aralığına map(dəyər, 0, 1023, 0, 255) ilə çevirin.\n\n",
+      "text": "UNO R3 üçün nümunədə orta sürgünü A0-a, iki kənar çıxışı isə uyğun lövhə qidalanmasına və GND-yə qoşun. İstehsalçının pin işarələrini yoxlayın və girişi lövhənin icazə verdiyi həddən kənara çıxarmayın. Kənar qidalanma və GND xətlərini dəyişmək fırlatma zamanı artma/azalma istiqamətini tərsinə çevirə bilər.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Nümunə UNO R3 üçündür; başqa lövhədə onun sənədlə göstərilən analoq pinindən istifadə edin. Potensiometri yavaş fırladıb Serial Monitor-da bir neçə xam oxunuşu müqayisə edin. Kodun 250 ms fasiləsi yalnız serial çıxışın tempini məhdudlaşdırır; potensiometrin texniki göstəricisi deyil. Xam dəyəri gərginlik və ya faiz kimi təqdim etməyin; bunun üçün lövhənin analoq çevirmə diapazonunu ayrıca tətbiq edin.\n\n",
       "size": 16,
       "color": "#212121"
     },
@@ -62,22 +77,52 @@
     {
       "type": "code",
       "language": "cpp",
-      "code": "const byte potPin = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int value = analogRead(potPin);\n  Serial.println(value);\n  delay(100);\n}",
+      "code": "// UNO R3 nümunəsi: A0. Başqa lövhədə sənədləşdirilmiş analoq pini seçin.\nconst uint8_t potPin = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int rawReading = analogRead(potPin);\n  Serial.println(rawReading);\n  delay(250); // Yalnız serial çıxışın tempini məhdudlaşdırır; hissənin xüsusiyyəti deyil.\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "text": "\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
+      "type": "text",
+      "text": "TEZ-TEZ BURAXILAN SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Sürgü çıxışını analoq giriş əvəzinə qidalanmaya qoşmaq.\n• Potensiometrin işarələrini yoxlamadan pin sırasını fərz etmək.\n• Analoq girişin elektrik həddini nəzərə almamaq.\n• Kənar ucları dəyişəndə fırlatma istiqamətinin tərsinə dönəcəyini unutmaq.\n• Xam oxunuşu kalibrləmədən volt və ya faiz adlandırmaq.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Potensiometrin orta sürgüsü dəyişən gərginlik verir. Uyğun analoq giriş bu gərginlikdən lövhədən asılı xam nəticə alır; dəqiq çevirmə üçün lövhənin sənədindəki analoq diapazonundan istifadə edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Avadanlığı yoxlayın",
+      "text": "Bu nümunə konkret potensiometr modelini seçmir. Pin düzülüşünü, qidalanmanı və lövhənin analoq giriş limitini dəqiq sənədlərdən təsdiqləyin."
+    },
+    {
       "type": "tip",
       "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "text": "Əgər çevirmə istiqaməti gözlədiyinizin əksidirsə, enerjini ayırıb kənar ucları dəyişin; sürgü pinini analoq girişdə saxlayın."
     }
   ],
-  "testId": "embedded_test_arduino_potentiometer_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "Üç çıxışlı potensiometr: iki kənar çıxış rezistiv yolun uclarıdır, orta sürgü analoq girişə gedir. Qidalanma və pin göstəriciləri konkret hissədən asılıdır."
 }

@@ -1,0 +1,112 @@
+{
+  "id": "cpp_inheritance_az",
+  "title": "C++-da irsiyyət və virtual çoxşəkillilik",
+  "difficulty": "medium",
+  "testId": "cpp_test_inheritance_az",
+  "sources": [
+    "https://eel.is/c++draft/class.virtual",
+    "https://en.cppreference.com/cpp/language/derived_class",
+    "https://en.cppreference.com/cpp/language/virtual"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Baza və törəmə siniflər arasında virtual çağırışları, override yoxlamasını və virtual destruktorun rolunu öyrənin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İctimai irsiyyət törəmə sinfi baza interfeysi ilə istifadə etməyə imkan verir. Virtual funksiyanı baza istinadı və ya göstəricisi ilə çağırdıqda faktiki obyektin override etdiyi funksiya seçilir. override yazılış səhvlərini kompilyasiya zamanı aşkarlayır. Baza göstəricisi ilə silinməsi nəzərdə tutulan sinifdə virtual destruktor olmalıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nclass Shape {\npublic:\n    virtual int area() const = 0;\n    virtual ~Shape() = default;\n};\n\nclass Rectangle final : public Shape {\npublic:\n    Rectangle(int width, int height) : width_(width), height_(height) {}\n    int area() const override { return width_ * height_; }\nprivate:\n    int width_;\n    int height_;\n};\n\nvoid print_area(const Shape& shape) {\n    std::cout << \"area=\" << shape.area() << '\\n';\n}\n\nint main() {\n    const Rectangle rectangle(3, 4);\n    print_area(rectangle);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "area=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nstruct Base {\n    virtual ~Base() { std::cout << \"base destroyed\\n\"; }\n};\n\nstruct Derived final : Base {\n    ~Derived() override { std::cout << \"derived destroyed\\n\"; }\n};\n\nint main() {\n    {\n        std::unique_ptr<Base> object = std::make_unique<Derived>();\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "derived destroyed\nbase destroyed",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_inheritance_diagram_az",
+      "caption": "Shape istinadı → virtual area() → Rectangle::area()",
+      "alt": "Shape istinadı → virtual area() → Rectangle::area()"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Törəmə obyekti baza sinfinə dəyər kimi köçürmək slicing yarada bilər və törəmə hissəsini itirər. Çoxşəkilli çağırış üçün istinad və ya göstərici istifadə edin."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Abstrakt interfeysi xalis virtual funksiya ilə yaradın (`= 0`). override və final açar sözləri interfeysin məqsədini ifadə edir."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Baza göstəricisindən törəmə obyektini virtual destruktor olmadan silmək düzgün deyil. std::unique_ptr kimi RAII sahibliyindən istifadə edin."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nVirtual çağırış üçün baza istinadından istifadə edin, override ilə imzanı yoxlayın və baza destruktorunu virtual edin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ETMƏ ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic inheritance.cpp -o inheritance && ./inheritance",
+      "showCopyButton": true
+    }
+  ]
+}

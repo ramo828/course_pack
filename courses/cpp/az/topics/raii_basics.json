@@ -1,0 +1,121 @@
+{
+  "id": "cpp_raii_basics_az",
+  "title": "RAII: resursların ömürlə idarəsi",
+  "difficulty": "medium",
+  "testId": "cpp_test_raii_basics_az",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/container/vector",
+    "https://en.cppreference.com/w/cpp/language/raii",
+    "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə C++ obyektinin ömrünü resursun ömrü ilə əlaqələndirən RAII yanaşmasını, `std::vector` və unikal sahiblik göstəricisi istifadəsini öyrənəcəksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "MÖVZU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "RAII resursu obyektə bağlayır: obyekt yaradılarkən resurs alınır, obyektin ömrü bitəndə yıxıcı onu buraxır. `std::vector` massiv yaddaşını, unikal sahiblik göstəricisi isə tək dinamik obyekti idarə edə bilər. Sahiblik üçün xam `new`/`delete` cütlərini əl ilə yazmaq əvəzinə standart kitabxana siniflərini seçin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ KOD\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "TƏXMİN ET: Proqram nə çap edir?\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Vektorun ömrü bitəndə resurs avtomatik buraxılır.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_raii_basics_diagram",
+      "caption": "Obyektin əhatə dairəsi → yıxıcı → resursun buraxılması",
+      "alt": "Obyektin əhatə dairəsi → yıxıcı → resursun buraxılması"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "`std::vector::operator[]` sərhədi yoxlamır. Xarici və ya etibarsız indeks üçün `at()` istifadə edin; indeks uyğunsuzdursa `std::out_of_range` istisnası yarana bilər. bu ağıllı göstərici kopyalanmır, çünki sahiblik unikaldır."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Məlumat ardıcıllığı üçün `std::vector`, tək sahiblik üçün standart unikal sahiblik yaradıcısı seçin. Resursu idarə edən obyekti yerli dəyişən edin ki, onun ömrü təmizlənməni idarə etsin."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ TƏCRÜBƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto value = std::make_unique<int>(7);\n    std::cout << *value << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "İndeksi istifadə etməzdən əvvəl `index < values.size()` yoxlayın və ya `at()` istifadə edin. `operator[]` ilə sərhəddən kənar müraciət müəyyən edilməmiş davranışdır; RAII yanlış indeksləri özü yoxlamır."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nRAII resurs təmizlənməsini obyekt ömrünə bağlayır. Standart konteynerlər və ağıllı göstəricilər sahiblik qaydasını aydınlaşdırır.\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
+      "showCopyButton": true
+    }
+  ]
+}

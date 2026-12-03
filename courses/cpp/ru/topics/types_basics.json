@@ -1,0 +1,120 @@
+{
+  "id": "cpp_types_basics_ru",
+  "title": "Типы C++, auto и const",
+  "difficulty": "easy",
+  "testId": "cpp_test_types_basics_ru",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/types",
+    "https://en.cppreference.com/cpp/language/auto",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите числовые типы, соответствие форматов, `auto` и правила переполнения на безопасных примерах.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "В C++ тип определяет допустимые операции над выражением. `auto` выводит тип из инициализатора и не меняет тип переменной во время выполнения. `const` запрещает менять объект через данное имя. Беззнаковая арифметика циклически переходит по модулю диапазона.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Сначала предскажите результат.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    const int count = 3;\n    const auto ratio = 1.5;\n    std::cout << count << ' ' << ratio << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "3 1.5",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "`auto` выводит `double`, а `const` запрещает изменение.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_types_basics_diagram",
+      "caption": "Тип → диапазон → допустимые операции",
+      "alt": "Тип → диапазон → допустимые операции"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Для `auto ratio = 1.5;` выводится тип `double`. Не используйте `auto`, если оно скрывает важное преобразование или ухудшает читаемость."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "`std::numeric_limits<T>::max()` возвращает максимальное значение типа. Переполнение знакового целого имеет неопределённое поведение; не описывайте его как просто зависимое от оптимизатора."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <limits>\n\nint main() {\n    const auto maximum = std::numeric_limits<unsigned char>::max();\n    const auto next = static_cast<unsigned char>(static_cast<unsigned>(maximum) + 1U);\n    std::cout << static_cast<unsigned>(next) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "0",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Проверяйте внешние значения перед преобразованием к более узкому типу. Попытка изменить объект `const` приводит к ошибке компиляции, а не является проверкой во время выполнения."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nИспользуйте `auto` для вывода типа, `const` для запрета изменения и `std::numeric_limits` для пределов. Избегайте переполнения знаковых целых.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic types.cpp -o types && ./types",
+      "showCopyButton": true
+    }
+  ]
+}

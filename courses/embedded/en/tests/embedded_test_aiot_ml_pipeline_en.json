@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "aiot_ml_pipeline",
+      "topicId": "embedded_aiot_ml_pipeline_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “An AIoT project: from measurements to a model” correctly?",
+      "prompt": "Which sequence describes the model workflow in the lesson?",
       "options": [
-        "We usually do not train a model on the microcontroller itself.",
-        "TFLite Micro does not create a model",
-        "TensorFlow Lite for Microcontrollers (TFLM) is a small C/C++ runtime for running a prepared TensorFlow Lite model on a microcontroller, often without internet.",
-        "IoT devices connect to a network and send data."
+        "Collect and label examples, train and evaluate on a computer, convert a supported model, then run inference on the board.",
+        "Retrain the model on the microcontroller for every sensor reading.",
+        "Add all test data to training before measuring model performance.",
+        "Upload all raw readings to the cloud because on-device inference is not possible."
       ],
-      "answer": "We usually do not train a model on the microcontroller itself.",
-      "explanation": "We usually do not train a model on the microcontroller itself."
+      "answer": "Collect and label examples, train and evaluate on a computer, convert a supported model, then run inference on the board.",
+      "explanation": "The lesson separates model preparation from deployment: training and conversion happen on a computer, while the board runs inference."
     },
     {
       "id": "q2",
-      "topicId": "aiot_ml_pipeline",
+      "topicId": "embedded_aiot_ml_pipeline_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “An AIoT project: from measurements to a model” is accurate?",
+      "prompt": "Why should neighboring windows from one recording not be split casually between training and test sets?",
       "options": [
-        "it is the runtime and supporting C/C++ library used to execute a prepared model.",
-        "AIoT (Artificial Intelligence of Things) adds machine-learning decisions: a device can interpret sensor readings instead of only forwarding them.",
-        "Collect and label examples on a computer, train and evaluate a small model there, then convert it to a supported format and run inference on the board.",
-        "It does not train the model"
+        "Randomly splitting nearby windows always makes the test more difficult.",
+        "Using identical examples in both sets makes evaluation more reliable.",
+        "Similar neighboring windows can leak information across the split and make test results look too good; separate recordings or days.",
+        "A model cannot be evaluated unless test examples are included in training."
       ],
-      "answer": "Collect and label examples on a computer, train and evaluate a small model there, then convert it to a supported format and run inference on the board.",
-      "explanation": "Collect and label examples on a computer, train and evaluate a small model there, then convert it to a supported format and run inference on the board."
+      "answer": "Similar neighboring windows can leak information across the split and make test results look too good; separate recordings or days.",
+      "explanation": "Adjacent windows may contain nearly the same signal. Keeping related windows in separate sets can overstate generalization, so split by recording session or day."
     },
     {
       "id": "q3",
-      "topicId": "aiot_ml_pipeline",
+      "topicId": "embedded_aiot_ml_pipeline_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “An AIoT project: from measurements to a model”?",
+      "prompt": "Which evaluation plan best follows the lesson for an embedded model?",
       "options": [
-        "A simple path: 1) read the sensor correctly",
-        "training and conversion usually happen on a computer.",
-        "Train and convert on a computer, then run inference on the device.",
-        "For example, a microphone can recognize a simple clap locally, or a vibration sensor can flag a pattern that may indicate a machine problem."
+        "Measure training accuracy only and ignore resource use.",
+        "Compare with a simple threshold baseline and track false alarms, missed events, memory, latency, and energy.",
+        "Compare only the model file sizes.",
+        "Evaluate by repeatedly measuring the same training examples."
       ],
-      "answer": "A simple path: 1) read the sensor correctly",
-      "explanation": "A simple path: 1) read the sensor correctly"
+      "answer": "Compare with a simple threshold baseline and track false alarms, missed events, memory, latency, and energy.",
+      "explanation": "The lesson says accuracy alone is insufficient; error types and on-device costs determine whether the model is useful."
     },
     {
       "id": "q4",
-      "topicId": "aiot_ml_pipeline",
+      "topicId": "embedded_aiot_ml_pipeline_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “An AIoT project: from measurements to a model” lesson is correct?",
+      "prompt": "Why should the converted model be tested again with the real sensor?",
       "options": [
-        "Local decisions are faster, can work without internet, and may avoid sending raw audio or personal data to the cloud.",
-        "2) collect fixed-length windows",
-        "The right package depends on the board and framework: Espressif publishes an ESP-IDF component and examples",
-        "`model_data.h` is a generated project file containing the converted model bytes."
+        "A real-sensor test replaces the need for a separate test set.",
+        "If the board is unchanged, sensor placement and scaling cannot affect results.",
+        "The test is needed so the model can retrain itself on the device.",
+        "Sensor placement, sampling rate, or scaling may differ and change model performance."
       ],
-      "answer": "2) collect fixed-length windows",
-      "explanation": "2) collect fixed-length windows"
+      "answer": "Sensor placement, sampling rate, or scaling may differ and change model performance.",
+      "explanation": "The lesson warns that changes in sensor placement, sampling rate, or scaling can affect performance, so verify the deployed input path with the actual sensor."
     }
   ]
 }

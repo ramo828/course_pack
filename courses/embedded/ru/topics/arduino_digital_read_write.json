@@ -1,35 +1,97 @@
 {
-  "id": "arduino_digital_read_write",
+  "id": "embedded_arduino_digital_read_write_ru",
   "title": "pinMode, digitalRead и digitalWrite: цифровые выводы",
   "difficulty": "medium",
   "estimatedMinutes": 12,
   "sources": [
-    "https://docs.arduino.cc/language-reference/en/functions/digital-io/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Сначала задайте направление через `pinMode`. `digitalRead` считывает `HIGH` или `LOW`, `digitalWrite` устанавливает уровень выхода. `INPUT_PULLUP` включает внутренний слабый резистор, поэтому кнопка между D2 и GND при нажатии даёт `LOW`.\n\n",
-      "size": 16
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ЦЕЛЬ УРОКА"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Примените pinMode, digitalRead и digitalWrite вместе: считайте состояние кнопки и управляйте выходом LED_BUILTIN.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ОСНОВНЫЕ ПОНЯТИЯ"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "pinMode настраивает вывод как INPUT, OUTPUT или INPUT_PULLUP. digitalRead считывает с цифрового входа HIGH или LOW, а digitalWrite задаёт выходу HIGH или LOW. INPUT_PULLUP задаёт разомкнутому входу кнопки уровень HIGH; кнопка между D2 и GND при нажатии считывается как LOW.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "СХЕМА ПРИМЕРА"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Подключите кнопку между D2 и GND. Пример управляет встроенным светодиодом платы через LED_BUILTIN. Для внешнего светодиода добавьте подходящий последовательный токоограничивающий резистор и проверьте пределы вывода по документации платы.\n\n"
     },
     {
       "type": "diagram",
       "id": "electronics_button_circuit",
-      "caption": "pinMode, digitalRead и digitalWrite: цифровые выводы"
+      "caption": "Покажите кнопку между D2 и GND: HIGH при отпускании и LOW при нажатии. Отдельно отметьте выход LED_BUILTIN."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "КОД ARDUINO"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "constexpr uint8_t BUTTON_PIN = 2;\nconstexpr uint8_t LED_PIN = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(BUTTON_PIN) == LOW;\n  digitalWrite(LED_PIN, pressed ? HIGH : LOW);\n}",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
       "showCopyButton": true
     },
     {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ПРОВЕРКА"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "При отпущенной кнопке вход считывается как HIGH и светодиод выключен; при нажатии вход соединяется с GND, программа считает LOW нажатым состоянием и включает светодиод.\n\n"
+    },
+    {
       "type": "warning",
-      "title": "Важное замечание",
-      "text": "UNO обычно использует логику 5 В, ESP32 — 3,3 В. Соблюдайте предел тока GPIO и подключайте LED через резистор."
+      "title": "ЧАСТЫЕ ОШИБКИ",
+      "text": "Вывод, которым управляет digitalWrite, нужно настроить как OUTPUT. При INPUT_PULLUP нажатие соответствует LOW; проверка HIGH вместо LOW меняет логику на обратную. Уровни и пределы GPIO зависят от платы — сверьтесь с её документацией."
+    },
+    {
+      "type": "tip",
+      "title": "ИТОГ",
+      "text": "pinMode задаёт роль вывода, digitalRead считывает вход, а digitalWrite устанавливает уровень выхода. INPUT_PULLUP даёт HIGH при отпущенной кнопке и LOW, когда кнопка соединяет вывод с GND."
     }
   ],
   "testId": "embedded_test_arduino_digital_read_write_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач."
+  "visual_description": "Покажите кнопку между D2 и GND, логику HIGH при отпускании/LOW при нажатии и отдельный выход LED_BUILTIN; карту выводов привяжите к конкретной плате."
 }

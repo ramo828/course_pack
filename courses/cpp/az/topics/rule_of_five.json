@@ -1,0 +1,83 @@
+{
+  "id": "cpp_rule_of_five_az",
+  "title": "C++: Rule of Zero və Rule of Five",
+  "difficulty": "medium",
+  "testId": "cpp_test_rule_of_five_az",
+  "sources": [
+    "https://eel.is/c++draft/class.copy.ctor",
+    "https://eel.is/c++draft/class.copy.assign",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-zero"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Resurs sahibinin beş xüsusi üzv funksiyasını tanıyın və mümkün olduqda Rule of Zero yanaşmasını seçin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Rule of Five resursa birbaşa sahib olan sinifdə destruktoru, kopiya konstruktorunu, kopiya mənimsətməsini, köçürmə konstruktorunu və köçürmə mənimsətməsini birlikdə nəzərdən keçirməyi tələb edir. Bu nümunədə `FILE*` tək sahibə məxsusdur: kopiya qadağandır, köçürmə isə göstəricini yeni sahibə verir və mənbəni boşaldır. Adi siniflərdə `std::vector` və `std::unique_ptr` kimi RAII üzvlərinə üstünlük verin; belə olduqda resurs idarəsini üzv tiplər həll edir və xüsusi funksiyalar yazmağa ehtiyac qalmır (Rule of Zero).\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ VƏ LAB\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <cstdio>\n#include <cstdlib>\n#include <utility>\n\nclass FileOwner {\n    std::FILE* file_;\npublic:\n    explicit FileOwner(std::FILE* file) noexcept : file_(file) {}\n    ~FileOwner() { if (file_) std::fclose(file_); }\n    FileOwner(const FileOwner&) = delete;\n    FileOwner& operator=(const FileOwner&) = delete;\n    FileOwner(FileOwner&& other) noexcept\n        : file_(std::exchange(other.file_, nullptr)) {}\n    FileOwner& operator=(FileOwner&& other) noexcept {\n        if (this != &other) {\n            if (file_) std::fclose(file_);\n            file_ = std::exchange(other.file_, nullptr);\n        }\n        return *this;\n    }\n    std::FILE* get() const noexcept { return file_; }\n};\n\nint main() {\n    FileOwner first(std::tmpfile());\n    if (!first.get()) return EXIT_FAILURE;\n    FileOwner second(std::move(first));\n    FileOwner destination(std::tmpfile());\n    if (!destination.get()) return EXIT_FAILURE;\n    destination = std::move(second);\n    if (first.get() == nullptr && second.get() == nullptr &&\n        destination.get() != nullptr) {\n        std::puts(\"ownership transferred\");\n        return EXIT_SUCCESS;\n    }\n    return EXIT_FAILURE;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Köçürmə konstruktoru `first` sahibini boşaldır. Sonra köçürmə mənimsətməsi `destination` obyektinin əvvəlki faylını bağlayır, `second` sahibini boşaldır və resursu ötürür. Hər `std::tmpfile` çağırışı uğursuz ola bildiyi üçün nümunə nəticələri yoxlayır.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_rule_of_five_flow_az",
+      "caption": "Bir resurs sahibinin beş əməliyyatı: destruksiya, kopiya konstruktoru, kopiya mənimsətməsi, köçürmə konstruktoru və köçürmə mənimsətməsi",
+      "alt": "Bir resurs sahibinin beş əməliyyatı: destruksiya, kopiya konstruktoru, kopiya mənimsətməsi, köçürmə konstruktoru və köçürmə mənimsətməsi"
+    },
+    {
+      "type": "text",
+      "text": "ÇOX YAYILAN SƏHVLƏR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Xam resursu idarə edib standart kopiyanı açıq saxlayaraq ikiqat bağlanma riski yaratmaq.\n• Köçürmədən sonra mənbə sahibini boşaltmamaq.\n• Köçürmə mənimsətməsində hədəfin əvvəlki resursunu bağlamamaq.\n• `std::vector` və ya `std::unique_ptr` yetərli olduğu halda xüsusi üzv funksiyalar yazmaq.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Resursu birbaşa idarə etməlisinizsə, beş xüsusi üzv funksiyanı birlikdə layihələndirin. Mümkündürsə, Rule of Zero üçün resursu idarə edən RAII üzvündən istifadə edin.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Göstərici sahiblik köçürməsini təsvir edin: əvvəl first resursa sahibdir; köçürmədən sonra first boş, second sahibdir və destruksiya zamanı resursu bağlayır."
+}

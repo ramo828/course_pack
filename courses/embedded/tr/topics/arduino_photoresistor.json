@@ -1,51 +1,127 @@
 {
-  "id": "arduino_photoresistor",
-  "title": "Foto direnç (LDR) ile ışık sensörü",
-  "difficulty": "easy",
+  "id": "embedded_arduino_photoresistor_tr",
+  "title": "LDR: foto direnç ve analog sinyal okuma",
+  "difficulty": "medium",
   "testId": "embedded_test_arduino_photoresistor_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
+    "https://docs.arduino.cc/hardware/uno-rev3"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
+      "text": "DERSİN AMACI\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "Bir LDR’nin ışığa bağlı direncini, gerilim bölücünün işlevini ve analog girişten ham okumanın nasıl alındığını açıklayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_photoresistor",
-      "size": 16,
+      "text": "LDR NEYİ ÖLÇER?\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "Foto direncin direnci aydınlatmaya bağlı olarak değişir. Kartın analog girişi direnci doğrudan ölçmez; LDR ile sabit dirençten oluşan gerilim bölücünün orta noktasındaki gerilimi okur. Tepki ve duyarlılık kullanılan LDR modeline bağlıdır.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_adc_pwm_tr.png",
-      "alt": "Sensör girişinden PWM çıkışına",
-      "caption": "Sensör girişinden PWM çıkışına"
+      "type": "text",
+      "text": "GERİLİM BÖLÜCÜ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Genel düzen: kartın belgelerde doğrulanmış besleme çıkışı → LDR → ölçüm noktası → sabit direnç → GND. Ölçüm noktasını uyumlu analog girişe bağlayın. Vout = Vin × Rbottom / (Rtop + Rbottom); Rtop ölçüm noktasının üstündeki, Rbottom ise altındaki dirençtir. LDR’nin üstte veya altta olmasına göre ışık artarken okuma yönü değişebilir. Besleme gerilimini, direnç değerini ve analog giriş sınırını seçtiğiniz parçaların belgelerinden doğrulayın.\n\n",
+      "size": 16,
+      "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_voltage_divider",
-      "caption": "Foto direnç (LDR) ile ışık sensörü"
+      "caption": "LDR ve sabit dirençten oluşan genel gerilim bölücü; orta nokta analog girişe bağlanır. Bileşenlerin yeri okuma yönünü etkiler; belirli değerler verilmez."
+    },
+    {
+      "type": "text",
+      "text": "ÇALIŞILMIŞ ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Örnek Arduino UNO R3 içindir; A0 bu karttaki analog girişlerden biridir. Serial Monitor’da karanlık ve aydınlık ortamda birkaç ham okumayı karşılaştırın. Uygulamada eşik gerekiyorsa gerçek devre ve ortamda aldığınız ölçümlere göre belirleyin. Kodda 250 ms bekleme yalnızca seri çıktı hızını sınırlar; LDR tepki süresini belirtmez. analogRead sonucunu kalibrasyon ve tam LDR’nin tepki eğrisi olmadan lux olarak sunmayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "// UNO R3 örneği: A0. Başka kart için belgelenmiş analog pini seçin.\nconst uint8_t ldrPin = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int rawReading = analogRead(ldrPin);\n  Serial.println(rawReading);\n  delay(250); // Yalnız çıktı hızını sınırlar; LDR tepki süresi değildir.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• LDR’yi tek başına analog girişe bağlayıp sabit gerilim ölçüleceğini sanmak.\n• Bölücüde her LDR için aynı sabit direncin uygun olduğunu varsaymak.\n• LDR ile direncin yerini değiştirmenin okuma yönünü değiştirebileceğini unutmak.\n• Ham analog okumayı kalibrasyonsuz lux olarak sunmak.\n• Besleme ve analog giriş sınırlarını doğrulamadan güç vermek.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "LDR ve sabit dirençten oluşan bölücü, direnç değişimini analog girişte ölçülebilen gerilime dönüştürür. Okuma, kart ve bağlantı düzenine bağlı ham bir değerdir; eşik ve lux dönüşümü için ayrıca kalibrasyon gerekir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Donanımı kontrol edin",
+      "text": "Bu derste belirli bir LDR modeli veya direnç değeri seçilmiyor. Besleme, giriş sınırları ve parça özelliklerini ilgili belgelerden doğrulayın."
+    },
+    {
+      "type": "tip",
+      "title": "Akılda tutun",
+      "text": "Deney sırasında yalnızca tek bir değişkeni, örneğin ışık düzeyini değiştirip sonuçları kaydedin."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "LDR ve sabit dirençten oluşan genel gerilim bölücü; orta nokta analog girişe bağlanır. Bileşenlerin yeri okuma yönünü etkiler; belirli değerler verilmez."
 }

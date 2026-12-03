@@ -1,0 +1,81 @@
+{
+  "id": "c_error_handling_en",
+  "title": "Handling input errors and errno in C",
+  "difficulty": "medium",
+  "testId": "c_test_error_handling_en",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Convert decimal text with `strtol`, check conversion and range errors, and report success with a status code.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`strtol` returns the converted number and stores the position after the last consumed character through `end`. If no digits are converted, `end` equals the input pointer. On range error, `errno` is set to `ERANGE`. Clear `errno` before the call because it may contain a value left by an earlier operation. This example allows leading whitespace but rejects any characters left after the converted number.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nint parse_decimal(const char *text, long *out_value) {\n    if (text == NULL || out_value == NULL) return 0;\n    errno = 0;\n    char *end = NULL;\n    long value = strtol(text, &end, 10);\n    if (end == text || *end != '\\0' || errno == ERANGE) return 0;\n    *out_value = value;\n    return 1;\n}\n\nint main(void) {\n    long value;\n    if (parse_decimal(\"42\", &value)) {\n        printf(\"value=%ld\\n\", value);\n    }\n    if (!parse_decimal(\"42x\", &value)) {\n        puts(\"invalid input\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Output: `value=42` followed by `invalid input`. The output pointer is updated only after every check succeeds.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_error_handling_flow_en",
+      "caption": "Validate text → clear errno → call strtol → check end position and ERANGE → accept or reject",
+      "alt": "Validate text → clear errno → call strtol → check end position and ERANGE → accept or reject"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Checking `errno` without clearing it and attributing an earlier error to this call.\n• Failing to check whether any characters were converted.\n• Treating the boundary value returned on range error as an ordinary result.\n• Ignoring characters left after the end pointer.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Protect the `strtol` result with a status code: clear `errno` first, then check conversion, `ERANGE`, and trailing characters.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Show the text conversion steps: validate input, clear errno, call strtol, check the end position and range, then return success or error status."
+}

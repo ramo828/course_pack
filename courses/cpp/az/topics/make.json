@@ -1,0 +1,88 @@
+{
+  "id": "cpp_make_az",
+  "title": "C++: Make ilə artımlı qurma",
+  "difficulty": "medium",
+  "testId": "cpp_test_make_az",
+  "sources": [
+    "https://www.gnu.org/software/make/manual/html_node/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Makefile hədəfləri və asılılıqları ilə çoxfayllı layihə qur.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Qayda hədəf və ilkin şərtləri göstərir; TAB ilə başlayan resept hədəfi qurur. `$@` hədəfi, `$^` bütün ilkin şərtləri, `$<` birincini bildirir. Pattern qaydaları təkrarı azaldır. Header asılılığa daxil edilməzsə dəyişəndən sonra köhnə obyekt qala bilər. `.PHONY` `clean` kimi fayl olmayan hədəfi qoruyur; `make -j` asılı olmayan hədəfləri paralel qurur.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏTBİQİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.hpp <<'EOF'\n#pragma once\nint answer();\nEOF\ncat > answer.cpp <<'EOF'\n#include \"answer.hpp\"\nint answer() { return 42; }\nEOF\ncat > main.cpp <<'EOF'\n#include <iostream>\n#include \"answer.hpp\"\nint main() { std::cout << answer() << '\\n'; }\nEOF\ncat > Makefile <<'EOF'\nCXX ?= c++\nCXXFLAGS ?= -std=c++20 -Wall -Wextra -Wpedantic\n.PHONY: all clean\nall: demo\ndemo: main.o answer.o\n\t$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)\nmain.o: main.cpp answer.hpp\nanswer.o: answer.cpp answer.hpp\n%.o: %.cpp\n\t$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@\nclean:\n\trm -f demo *.o\nEOF\nmake -s -j2\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN ÇIXIŞ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_make_az_diagram",
+      "caption": "ilkin şərtlər → köhnə obyektlərin yenilənməsi → link",
+      "alt": "ilkin şərtlər → köhnə obyektlərin yenilənməsi → link"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Header dəyişəndə obyekt yenilənmirsə, onu ilkin şərt kimi qaydaya əlavə et."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "`make -n` əmrləri icra etmədən göstərir; paralel qurma üçün asılılıqları tam yaz."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "GNU Make-də resept sətri adətən TAB ilə başlamalıdır."
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\nÇoxfayllı proqramı Makefile ilə qur və nəticəni yoxla.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "make -j2 && ./demo",
+      "showCopyButton": true
+    }
+  ]
+}

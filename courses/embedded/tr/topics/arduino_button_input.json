@@ -1,58 +1,98 @@
 {
-  "id": "arduino_button_input",
-  "title": "Buton ile giriş",
+  "id": "embedded_arduino_button_input_tr",
+  "title": "Butonla dijital giriş: INPUT_PULLUP",
   "difficulty": "easy",
   "testId": "embedded_test_arduino_button_input_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 12,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "DERSİN AMACI"
     },
     {
       "type": "text",
-      "text": "Butonu kullanarak butona basıldığında LED'i yakmayı öğrenin.\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Butonu D2 dijital girişine bağlayın; INPUT_PULLUP ile bırakılmış ve basılmış durumları okuyup LED_BUILTIN göstergesini buna göre kontrol edin.\n\n"
     },
     {
       "type": "text",
-      "text": "NELERE İHTİYACINIZ VAR?\n",
-      "size": 19,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "• Arduino, breadboard, kablolar\n• Buton\n• LED + 220Ω direnç",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "KOD ÖRNEĞİ (İÇ PULL-UP)",
-      "size": 19,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "NASIL ÇALIŞIR?"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "INPUT_PULLUP, girişteki dahili pull-up direncini etkinleştirir. Buton açıkken (bırakılmışken) giriş HIGH okunur; buton D2 ile GND’yi birleştirdiğinde LOW okunur. Bu nedenle basılı durum LOW’dur ve alışılmış aktif-HIGH mantığının tersidir. Boşta ve dirençsiz bir giriş kararsız kalabilir; pull-up, buton bırakıldığında belirli bir HIGH seviyesi sağlar.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "BAĞLANTI"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Butonun bir kontağını D2’ye, diğerini GND’ye bağlayın. Buton ayaklarının kendi içindeki bağlantısını kontrol edin; aynı taraftaki ayakların ayrı kontaklar olduğunu varsaymayın. Örnekte LED_BUILTIN, kartın dahili LED çıkışını belirtir. Kartınızda dahili LED yoksa belgelerdeki uygun pini seçin ve harici LED’i uygun bir seri dirençle bağlayın.\n\n"
     },
     {
       "type": "diagram",
       "id": "electronics_button_circuit",
-      "caption": "Buton ile giriş"
+      "caption": "D2 ile GND arasına bağlanan butonu, bırakıldığında HIGH ve basıldığında LOW seviyesini gösterin; harici pull-down direnci çizilmemelidir."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "KOD ÖRNEĞİ"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "const int buttonPin = 2;\nconst int ledPin = 13;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(buttonPin) == LOW) {\n    digitalWrite(ledPin, HIGH);\n  } else {\n    digitalWrite(ledPin, LOW);\n  }\n}",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
       "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "DENEYİN"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Kodu yükleyin: butona basıldığında dahili LED yanmalı, bırakıldığında sönmelidir. Farklı davranıyorsa kart üzerindeki pin etiketlerini ve buton kontaklarını yeniden kontrol edin.\n\n"
+    },
+    {
+      "type": "warning",
+      "title": "SIK YAPILAN HATALAR",
+      "text": "INPUT_PULLUP kullanılan devrede LOW basılı, HIGH bırakılmış durumdur. Koşulu ters kurarsanız LED beklenenin tersine çalışır. Pull-up mekanik kontak sıçramasını önlemez; basışları sayan veya durumu değiştiren kodlarda debounce ayrıca uygulanmalıdır."
+    },
+    {
+      "type": "tip",
+      "title": "ÖZET",
+      "text": "Butonu D2 ile GND arasına bağlayın. INPUT_PULLUP, bırakılmış butonu HIGH; basılmış butonu LOW okur. Örnek, LOW değerini basılı durum olarak yorumlayıp LED’i kontrol eder."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "Butonun D2 ile GND arasındaki bağlantısını, LED_BUILTIN çıkışını ve bırakılmış HIGH/basılmış LOW düzeylerini gösterin; harici pull-down direnci eklemeyin."
 }

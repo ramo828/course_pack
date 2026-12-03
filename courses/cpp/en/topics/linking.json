@@ -1,0 +1,90 @@
+{
+  "id": "cpp_linking_en",
+  "title": "C++: From object files to an executable",
+  "difficulty": "medium",
+  "testId": "cpp_test_linking_en",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+    "https://sourceware.org/binutils/docs/binutils/",
+    "https://sourceware.org/binutils/docs/ld/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn how object files are linked and how to diagnose common errors.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The pipeline is preprocessor → compiler → assembler → linker. Each translation unit produces .o/.obj with symbols and relocation records. The linker resolves external symbols into an executable. `undefined reference` means a definition was not supplied; `multiple definition` means an external symbol has multiple definitions. GNU ld scans static archives left to right, so put the consuming object first. `.a` is a static archive; Windows `.lib` may be static or an import library. Runtime loaders load `.so`/`.dylib`/`.dll` shared libraries. An IDE and terminal can use different source files, libraries, order, and flags. C++ names may be mangled; use `extern \"C\"` for a C ABI. `nm`/`objdump -t`, Linux `readelf -Ws`/`ldd`, macOS `otool -L`, and Windows `dumpbin`/`link` are platform tools.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "HANDS-ON EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.hpp <<'EOF'\n#pragma once\nint answer();\nEOF\ncat > answer.cpp <<'EOF'\n#include \"answer.hpp\"\nint answer() { return 42; }\nEOF\ncat > main.cpp <<'EOF'\n#include <iostream>\n#include \"answer.hpp\"\nint main() { std::cout << answer() << '\\n'; }\nEOF\ng++ -std=c++20 -Wall -Wextra -Wpedantic -c answer.cpp -o answer.o\nar rcs libanswer.a answer.o\ng++ -std=c++20 -Wall -Wextra -Wpedantic -c main.cpp -o main.o\ng++ main.o -L. -lanswer -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_linking_en_diagram",
+      "caption": ".c/.cpp → .o/.obj → resolve symbols → executable",
+      "alt": ".c/.cpp → .o/.obj → resolve symbols → executable"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Defining a function body in a header included by multiple sources can cause multiple definitions."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Inspect symbols with `nm -u main.o` or `objdump -t main.o`; use Linux `ldd ./demo`, macOS `otool -L ./demo`, or Windows `dumpbin /symbols main.obj`."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Verify GNU linker behavior before applying archive-order assumptions elsewhere."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nCreate two objects, archive one, link the program, and run it.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -c source files; ar rcs libanswer.a answer.o; link main.o before -lanswer",
+      "showCopyButton": true
+    }
+  ]
+}

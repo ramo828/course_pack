@@ -1,0 +1,104 @@
+{
+  "id": "c_translation_units_headers_en",
+  "title": "C translation units, headers, and include guards",
+  "difficulty": "medium",
+  "testId": "c_test_translation_units_headers_en",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/cpp/Once-Only-Headers.html",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Explain how declarations are shared through headers, how include guards prevent repeated inclusion, and how multiple C files are compiled and linked.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The preprocessor expands a header into the .c source that includes it, so each .c file is compiled as a separate translation unit. Headers usually hold shared declarations and macros; an externally linked function is defined in one .c file. An include guard prevents a header body from being processed repeatedly within one translation unit; it does not remove duplicate external definitions from different .c files.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "In the example, `counter.h` declares the counter function. `counter.c` defines the function once, and `main.c` uses the declaration. Each source is compiled into an object file, then the linker combines them into an executable. Expected output: `1 2`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_translation_units_pipeline",
+      "caption": "The counter.h declaration is included by main.c and counter.c; each .c becomes an object file, and the linker combines those objects. The guard blocks repeated header contents within one translation unit.",
+      "alt": "The counter.h declaration is included by main.c and counter.c; each .c becomes an object file, and the linker combines those objects. The guard blocks repeated header contents within one translation unit."
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Assuming a header guard hides duplicate definitions at link time.\n• Defining an external function body in a header included by multiple .c files.\n• Treating a function declaration and its definition as interchangeable.\n• Linking only `main.c` and omitting `counter.c`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "MULTI-FILE LAB\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef C_COUNTER_H\n#define C_COUNTER_H\nint counter_next(void);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\nstatic int value;\nint counter_next(void) { return ++value; }\nEOF\n\ncat > main.c <<'EOF'\n#include <stdio.h>\n#include \"counter.h\"\n#include \"counter.h\"\nint main(void) {\n    int first = counter_next();\n    int second = counter_next();\n    printf(\"%d %d\\n\", first, second);\n    return 0;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nSUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A header shares declarations; an include guard prevents repeated processing within one translation unit. Compile .c files separately and link their object files together.\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Put a prototype in a header and one external function definition in one .c file. Choose a unique macro name for each include guard."
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "The counter.h declaration is included by main.c and counter.c; each .c becomes an object file, and the linker combines those objects. The guard blocks repeated header contents within one translation unit."
+}

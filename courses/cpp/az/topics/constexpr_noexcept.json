@@ -1,0 +1,69 @@
+{
+  "id": "cpp_constexpr_noexcept_az",
+  "title": "C++-da constexpr və noexcept",
+  "difficulty": "medium",
+  "testId": "cpp_test_constexpr_noexcept_az",
+  "sources": [
+    "https://eel.is/c++draft/expr.const",
+    "https://eel.is/c++draft/dcl.constexpr",
+    "https://eel.is/c++draft/except.spec"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`constexpr` ilə sabit ifadələr yazmağı və `noexcept` vasitəsilə funksiyanın istisna davranışını necə bəyan etməyi anlamaq.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`constexpr` funksiya sabit ifadənin bir hissəsi kimi qiymətləndirilə bilər, əgər çağırış və arqumentlər sabit ifadə tələblərinə uyğundursa. Bu açar söz hər çağırışın kompilyasiya vaxtında hesablanacağına zəmanət vermir: eyni funksiya icra zamanı dəyişən arqumentlərlə də çağırıla bilər. `static_assert` kimi kontekstlərdə isə ifadə kompilyasiya vaxtında sabit olmalıdır.\n\n`noexcept` funksiyanın istisna ötürməyəcəyini bəyan edir. Belə funksiyadan istisna kənara çıxarsa, `std::terminate` çağırılır. Buna görə `noexcept` yalnız funksiya bu müqaviləyə həqiqətən əməl edə biləndə yazılmalıdır. `noexcept(ifadə)` operatoru ifadənin istisna ata bilib-bilmədiyini kompilyasiya vaxtında yoxlayır; operand icra edilmir.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMIŞ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nconstexpr int square(int value) {\n    return value * value;\n}\n\nvoid cleanup() noexcept {}\n\nstatic_assert(square(4) == 16, \"square must be a constant expression\");\n\nint main() {\n    int runtime_value = 5;\n    std::cout << square(runtime_value) << ' '\n              << std::boolalpha << noexcept(cleanup()) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Nəticə `25 true` olur. `static_assert` sabit çağırışı yoxlayır, dəyişən arqumentlə çağırış isə icra zamanı hesablanır. `noexcept(cleanup())` operandı çağırmadan `cleanup()` çağırışının istisna ötürmədiyini bildirir.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "TEZ-TEZ BURAXILAN SƏHVLƏR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• `constexpr` funksiyasının hər çağırışının kompilyasiya vaxtında yerinə yetirildiyini düşünmək.\n• `static_assert` daxilində sabit ifadə tələbini unutmaq.\n• `noexcept`-i istisnaları tutan mexanizm kimi qəbul etmək.\n• İcra zamanı istisna ata bilən funksiyanı yoxlamadan `noexcept` elan etmək.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`constexpr` sabit ifadələrə uyğun qiymətləndirməyə imkan verir; `noexcept` isə istisna davranışı üçün müqavilə müəyyən edir. Hər ikisini yalnız kodun real davranışı ilə uyğun olduqda istifadə edin."
+    }
+  ]
+}

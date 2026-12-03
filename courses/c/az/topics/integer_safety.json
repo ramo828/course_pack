@@ -1,0 +1,111 @@
+{
+  "id": "c_integer_safety_az",
+  "title": "C tam ədəd sərhədləri və daşma",
+  "difficulty": "medium",
+  "testId": "c_test_integer_safety_az",
+  "sources": [
+    "https://en.cppreference.com/c/language/operator_arithmetic",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İşarəli tam ədəd daşmasını təhlükəsiz yoxlayın və davranış kateqoriyalarını fərqləndirin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İşarəli tam ədəd diapazondan çıxarsa nəticə undefined behavior-dur; hesablamadan əvvəl sərhəd yoxlayın. Unsigned arifmetika modulyar qaydada sarılır. Plain char işarəliliyi implementation-defined-dir; bəzi əməliyyatların sırası unspecified ola bilər. Locale-aware funksiyaların nəticəsi aktiv locale-dan asılı ola bilər.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nint checked_add(int a, int b, int *result) {\n    if ((b > 0 && a > INT_MAX - b) ||\n        (b < 0 && a < INT_MIN - b)) {\n        return 0;\n    }\n    *result = a + b;\n    return 1;\n}\n\nint main(void) {\n    int result;\n    if (checked_add(19, 23, &result)) {\n        printf(\"sum=%d\\n\", result);\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "sum=42",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nint checked_add(int a, int b, int *result) {\n    if ((b > 0 && a > INT_MAX - b) ||\n        (b < 0 && a < INT_MIN - b)) {\n        return 0;\n    }\n    *result = a + b;\n    return 1;\n}\n\nint main(void) {\n    int result;\n    if (!checked_add(INT_MAX, 1, &result)) {\n        puts(\"overflow rejected\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "overflow rejected",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_integer_safety_diagram_az",
+      "caption": "a,b → INT_MIN/INT_MAX yoxla → hesabla və ya rədd et",
+      "alt": "a,b → INT_MIN/INT_MAX yoxla → hesabla və ya rədd et"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Etibarlı proqram axınında signed overflow hesab etməyin. UB baş verəndən sonra nəticəyə dair zəmanət yoxdur."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Toplamadan əvvəl sərhədi yoxlayın; INT_MIN və INT_MAX limits.h-də elan edilir."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Təhlükəsizlik kritik kodda sanitizer-lərlə yanaşı giriş və ölçü yoxlamaları tətbiq edin."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nSigned toplamanın sərhədini yoxlayın; signed overflow UB-dir, unsigned sarınma isə müəyyən davranışdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ETMƏ ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic integer.c -o integer && ./integer",
+      "showCopyButton": true
+    }
+  ]
+}

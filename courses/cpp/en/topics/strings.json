@@ -1,0 +1,112 @@
+{
+  "id": "cpp_strings_en",
+  "title": "C++ string and string_view",
+  "difficulty": "medium",
+  "testId": "cpp_test_strings_en",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/string/basic_string",
+    "https://en.cppreference.com/w/cpp/string/basic_string_view",
+    "https://eel.is/c++draft/string.view"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Choose std::string for owned text and std::string_view for a non-owning view.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "std::string owns characters. std::string_view is a lightweight view of existing storage; it does not own text or require NUL. The source must outlive the view. size() counts code units, not necessarily visible UTF-8 characters.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string text = \"C++\";\n    text += \"17\";\n    std::cout << text << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "C++17",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <string>\n#include <string_view>\n\nint main() {\n    const std::string owner = \"view\";\n    const std::string_view view{owner};\n    std::cout << view << \" bytes=\" << view.size() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "view bytes=4",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_strings_diagram_az",
+      "caption": "std::string (owner) → string_view (non-owning view)",
+      "alt": "std::string (owner) → string_view (non-owning view)"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Keeping a view from a temporary std::string can leave a dangling view."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Use std::string for ownership and keep the source alive for every view."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "string_view is not guaranteed NUL-terminated; do not assume a NUL after data() for C APIs."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nstd::string owns text; string_view does not and must not outlive its source.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic strings.cpp -o strings && ./strings",
+      "showCopyButton": true
+    }
+  ]
+}

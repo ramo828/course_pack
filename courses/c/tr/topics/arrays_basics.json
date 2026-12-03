@@ -1,0 +1,120 @@
+{
+  "id": "c_arrays_basics_tr",
+  "title": "Diziler ve güvenli indeksleme",
+  "difficulty": "easy",
+  "testId": "c_test_arrays_basics_tr",
+  "sources": [
+    "https://en.cppreference.com/w/c/language/array",
+    "https://en.cppreference.com/w/c/types/size_t",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu derste C dizisinin boyutunu hesaplayacak, elemanlara güvenli indekslerle erişecek ve diziyi boyutuyla birlikte işleve aktaracaksınız.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C dizilerinde indeksler sıfırdan başlar. Üç elemanlı dizi için geçerli indeksler 0, 1 ve 2’dir. Dizi, işlev parametresinde işaretçiye dönüşür; eleman sayısını ayrı bir parametre olarak iletin. `sizeof` yöntemi yalnızca dizi bu kapsamda hâlâ dizi olduğunda boyutu verir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK KOD\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "TAHMİN ET: Program ne yazdırır?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    const size_t count = sizeof values / sizeof values[0];\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Bu örnekte her indeks geçerlidir; döngü `count` değerine ulaşmadan durur.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_arrays_basics_diagram",
+      "caption": "Döngü indekslerini 0..count−1 aralığında tutar.",
+      "alt": "Döngü indekslerini 0..count−1 aralığında tutar."
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "İşlev parametresi dizi biçiminde yazılsa da işlev eleman sayısını kendiliğinden bilmez. `values[3]` gibi sınır dışı erişim tanımsız davranıştır; indeksi `< count` ile sınırlandırın."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Dizi eleman sayısını toplam boyutu bir elemanın boyutuna bölerek bulun: `sizeof values / sizeof values[0]`. Bu ifadeyi işaretçiye dönüşmüş işlev parametresinde kullanmayın."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ UYGULAMA\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int sum_values(const int values[], size_t count) {\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    return sum;\n}\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    printf(\"%d\\n\", sum_values(values, 3));\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Sınır dışı okuma ve yazma C’de tanımsız davranıştır. Dışarıdan gelen boyutları kullanmadan önce doğrulayın ve boyut hesabındaki çarpım taşmasını değerlendirin."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nDizi sınırlarını koruyun, eleman sayısını ayrıca taşıyın ve döngüde `i < count` koşulunu kullanın.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic arrays.c -o arrays && ./arrays",
+      "showCopyButton": true
+    }
+  ]
+}

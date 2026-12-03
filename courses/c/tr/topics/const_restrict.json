@@ -1,0 +1,93 @@
+{
+  "id": "c_const_restrict_tr",
+  "title": "C’de const ve restrict: erişim sözleşmeleri",
+  "difficulty": "medium",
+  "testId": "c_test_const_restrict_tr",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://en.cppreference.com/w/c/language/const",
+    "https://en.cppreference.com/w/c/language/restrict"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const` niteleyicisinin yazma erişimini nasıl sınırladığını ve `restrict` işaretçisinin çağıran tarafa hangi alias sözleşmesini getirdiğini açıklayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const float *p`, nesnenin bu işaretçi üzerinden değiştirilmesini engeller; nesneye başka değiştirilebilir işaretçilerin bulunmasını engellemez. C99 ile gelen `restrict`, belirli bir blok yürütülürken değiştirilen nesneye erişimlerin kısıtlı işaretçi ilişkisinden geçeceğine dair programcı sözleşmesidir. Bu sözleşmenin ihlali bazı alias durumlarında tanımsız davranış oluşturabilir. Tek başına hız artışı garantisi vermez.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Vektör toplama işlevi iki giriş dizisini okur ve sonucu çıkış dizisine yazar. Çağrıda `left`, `right` ve `output` ayrı dizilerdir; bu nedenle yazılan çıkış öğelerine giriş dizileri üzerinden erişilmez. Sonuç `11.0 22.0 33.0` olur.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_const_restrict_dataflow",
+      "caption": "İki ayrı const giriş dizisi fonksiyona verilir; fonksiyon bunları okur ve ayrı bir restrict çıkış dizisine yazar. İşaretçilerin rollerini ve giriş-çıkışın çakışmaması varsayımını gösterin.",
+      "alt": "İki ayrı const giriş dizisi fonksiyona verilir; fonksiyon bunları okur ve ayrı bir restrict çıkış dizisine yazar. İşaretçilerin rollerini ve giriş-çıkışın çakışmaması varsayımını gösterin."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void add_vectors(size_t count,\n                       const float * restrict left,\n                       const float * restrict right,\n                       float * restrict output) {\n    for (size_t i = 0; i < count; ++i) {\n        output[i] = left[i] + right[i];\n    }\n}\n\nint main(void) {\n    const float left[] = {1.0f, 2.0f, 3.0f};\n    const float right[] = {10.0f, 20.0f, 30.0f};\n    float output[3];\n    add_vectors(3, left, right, output);\n    printf(\"%.1f %.1f %.1f\\n\", output[0], output[1], output[2]);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nSIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• `const` nitelemesinin nesnenin tüm aliaslar üzerinden değiştirilmesini engellediğini sanmak.\n• `restrict` nitelemesini çalışma zamanı denetimi veya hız garantisi saymak.\n• Giriş ve çıkış dizilerini çakıştırıp örnekteki sözleşmeye uyulduğunu varsaymak.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const`, belirli bir erişim yolu üzerinden yazmayı sınırlar. `restrict`, değiştirilen nesnelere erişim için alias sözleşmesi tanımlar; çağıran bu koşula uymalıdır.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "İki ayrı const giriş dizisi fonksiyona verilir; fonksiyon bunları okur ve ayrı bir restrict çıkış dizisine yazar. İşaretçilerin rollerini ve giriş-çıkışın çakışmaması varsayımını gösterin."
+}

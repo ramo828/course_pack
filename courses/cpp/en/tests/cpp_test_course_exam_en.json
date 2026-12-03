@@ -1,0 +1,146 @@
+{
+  "id": "cpp_test_course_exam_en",
+  "title": "C++ course final exam",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "What usually happens when the lifetime of an RAII resource-owning object ends?",
+      "options": [
+        "The resource is released only when the program exits.",
+        "The resource is automatically transferred to another object.",
+        "The object's destructor releases the resource.",
+        "The compiler creates a new owner for the resource."
+      ],
+      "answer": "The object's destructor releases the resource.",
+      "explanation": "RAII ties a resource's lifetime to its owning object. When that object is destroyed, its destructor releases the resource, including during normal scope exit and stack unwinding."
+    },
+    {
+      "id": "q2",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "How can ownership held by one `std::unique_ptr` be transferred to another?",
+      "options": [
+        "Move it with `std::move` into the new `std::unique_ptr`.",
+        "Give the same raw pointer to both `std::unique_ptr` objects.",
+        "Make the pointer `const` and copy it.",
+        "Call the old owner's destructor manually."
+      ],
+      "answer": "Move it with `std::move` into the new `std::unique_ptr`.",
+      "explanation": "`std::unique_ptr` cannot be copied; moving transfers ownership and leaves the source empty. Giving two unique owners the same raw pointer risks releasing the resource twice."
+    },
+    {
+      "id": "q3",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "What does `v.at(i)` do when `i >= v.size()`?",
+      "options": [
+        "It grows the container automatically.",
+        "It throws `std::out_of_range`.",
+        "It changes the index to zero.",
+        "It always returns a successful result."
+      ],
+      "answer": "It throws `std::out_of_range`.",
+      "explanation": "`at()` checks the bound and throws when the index is equal to or greater than the size. A test can verify that the program handles this boundary case."
+    },
+    {
+      "id": "q4",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "What does `std::move(x)` do by itself?",
+      "options": [
+        "It immediately moves all resources out of `x`.",
+        "It always empties `x` and preserves its old value.",
+        "It immediately calls `x`'s destructor.",
+        "It converts the expression to a category usable as an rvalue; a separate operation may perform a move."
+      ],
+      "answer": "It converts the expression to a category usable as an rvalue; a separate operation may perform a move.",
+      "explanation": "`std::move` does not transfer a resource itself; it casts the expression to a value category that can select a move operation. A move occurs when a suitable move constructor or assignment operator is selected."
+    },
+    {
+      "id": "q5",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "What does the Rule of Zero recommend for a class whose RAII members already manage its resources?",
+      "options": [
+        "Write a raw pointer and manual `delete` for every resource.",
+        "Avoid custom special member functions and let the member types manage resources.",
+        "Define a copy constructor with an empty body.",
+        "Call the destructor after all member objects."
+      ],
+      "answer": "Avoid custom special member functions and let the member types manage resources.",
+      "explanation": "Member types such as `std::vector` can manage their own resources. Avoiding a custom destructor, copy operations, and move operations reduces the chance of incorrect ownership code."
+    },
+    {
+      "id": "q6",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "Why is a `const` reference commonly used when catching derived exceptions through a base type?",
+      "options": [
+        "It extracts every exception type from the base class without conversion.",
+        "It automatically deletes the exception during handling.",
+        "It avoids copying and object slicing.",
+        "It prevents exceptions from being thrown at compile time."
+      ],
+      "answer": "It avoids copying and object slicing.",
+      "explanation": "Catching by a reference such as `const std::exception&` preserves the dynamic type and avoids losing the derived part by copying into a base-type object."
+    },
+    {
+      "id": "q7",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement about `std::string_view` is correct?",
+      "options": [
+        "It does not own the characters; the referenced storage must remain alive while the view is used.",
+        "It always owns a separate character buffer.",
+        "It must be converted to `std::string` before it can be stored.",
+        "It automatically follows new storage if the source string changes size."
+      ],
+      "answer": "It does not own the characters; the referenced storage must remain alive while the view is used.",
+      "explanation": "`string_view` is a non-owning view. If the underlying string is destroyed, using the view is invalid, so the owner must outlive the view's use."
+    },
+    {
+      "id": "q8",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "What risk arises if a lambda captures a local variable by reference, is stored, and is called after the function returns?",
+      "options": [
+        "The lambda becomes the new owner of the variable.",
+        "The variable gains static storage duration.",
+        "The compiler automatically removes all such calls.",
+        "The lambda may refer to a variable that no longer exists."
+      ],
+      "answer": "The lambda may refer to a variable that no longer exists.",
+      "explanation": "Capturing by reference does not extend the variable's lifetime. If the lambda outlives the local variable, the reference can dangle; value capture or clearer ownership can avoid this risk."
+    },
+    {
+      "id": "q9",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "How is a typical project with multiple `.cpp` files built?",
+      "options": [
+        "Include every `.cpp` file in a header.",
+        "Compile the source files separately, then link the object files.",
+        "Compile only the header and run it.",
+        "Define the same function body again in every source file."
+      ],
+      "answer": "Compile the source files separately, then link the object files.",
+      "explanation": "Each source file is a translation unit. Compilation produces object files, and the linker resolves external symbols to produce the executable."
+    },
+    {
+      "id": "q10",
+      "topicId": "cpp_course_exam_en",
+      "type": "multiple_choice",
+      "prompt": "What should a minimal test program do if any check fails?",
+      "options": [
+        "Hide the failure and return zero.",
+        "Rerun the check and count it as a pass.",
+        "Print a diagnostic and return a nonzero exit status.",
+        "Print the result but ignore the exit status."
+      ],
+      "answer": "Print a diagnostic and return a nonzero exit status.",
+      "explanation": "The diagnostic identifies the failed check, and the nonzero status tells test and build tools that the run failed."
+    }
+  ]
+}

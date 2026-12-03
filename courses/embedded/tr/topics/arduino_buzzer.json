@@ -1,45 +1,95 @@
 {
-  "id": "arduino_buzzer",
-  "title": "Buzzer: aktif/pasif ve melodi oluşturma",
+  "id": "embedded_arduino_buzzer_tr",
+  "title": "Buzzer: Arduino ile ton üretmek",
   "difficulty": "easy",
   "testId": "embedded_test_arduino_buzzer_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/advanced-io/tone/",
+    "https://docs.arduino.cc/language-reference/en/functions/advanced-io/noTone/"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
-      "size": 22,
+      "text": "AMAÇ",
+      "size": 20,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "Arduino'nun `tone()` ve `noTone()` işlevlerini kullanarak buzzer sesi üretmeyi ve durdurmayı öğrenin. Örnekte piezo buzzer çıkış olarak kullanılır; kullanılacak kartın pini ve modül gereksinimleri donanıma göre kontrol edilmelidir.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_buzzer",
-      "size": 16,
+      "text": "ÇALIŞMA ŞEKLİ",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "`tone(pin, frequency)`, %50 görev döngülü kare dalga üretir. `frequency` hertz cinsindendir. İsteğe bağlı `duration` milisaniye cinsindendir; belirtilmezse dalga `noTone(pin)` çağrılana kadar sürer. İşlev engelleyici değildir, bu nedenle sketch çalışmaya devam eder. Arduino belgelerine göre aynı anda yalnızca bir ton üretilebilir: başka bir pinde ton etkinken yeni pin için yapılan çağrı etkisiz kalır; aynı pindeki çağrı ise frekansı değiştirir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÇÖZÜMLÜ ÖRNEK",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte buzzerPin = 8;\n\nvoid setup() {\n  pinMode(buzzerPin, OUTPUT);\n  tone(buzzerPin, 880);\n  delay(250);\n  noTone(buzzerPin);\n  delay(100);\n  tone(buzzerPin, 988);\n  delay(250);\n  noTone(buzzerPin);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Örnek iki farklı tonu sırayla çalar ve her birini `noTone()` ile durdurur. Pin numarası örnektir; bağlantıdan önce kartın ve buzzer'ın belgelerini kontrol edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Süre saniye değil milisaniye cinsindendir. `tone()` sketch'i durdurmaz; `delay()` durdurur. İki pinde aynı anda ton çalmasını beklemeyin. Arduino belgeleri, Mega dışındaki kartlarda `tone()` işlevinin 3 ve 11 numaralı pinlerdeki PWM çıkışını etkilediği konusunda uyarır.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Donanım güvenliği",
+      "text": "Bağlantıdan önce kartın pin özelliklerini ve kullanılan buzzer/modülün gereksinimlerini kontrol edin. Gereksinimi kart sınırını aşan bir yükü doğrudan I/O pininden sürmeyin; uygun bir sürücü kullanın."
+    },
+    {
+      "type": "tip",
+      "title": "Tepkisel sketch'ler için",
+      "text": "Ses çalarken başka işlerin de sürmesi gerekiyorsa uzun `delay()` çağrıları yerine zamana dayalı bir durum makinesi kullanın."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n`tone()` kare dalga üretir; isteğe bağlı süre milisaniye cinsindendir. Sürekli tonu durdurmak için `noTone(pin)` çağırın ve donanımı bağlamadan önce kart/modül gereksinimlerini doğrulayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_circuit_symbols",
-      "caption": "Buzzer: aktif/pasif ve melodi oluşturma"
+      "caption": "Buzzer çıkış sinyali ve zamanlama"
     }
   ],
+  "testId": "embedded_test_arduino_buzzer_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "Kartın çıkış pininden belgelenmiş buzzer girişine ve GND'ye bağlantıyı gösterin; modül etiketlerini ve karta özgü pin sınırlarını belirtin. Frekans, süre ve noTone() ile durmayı işaretleyen bir zamanlama grafiği ekleyin."
 }

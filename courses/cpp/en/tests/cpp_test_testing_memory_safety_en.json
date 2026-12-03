@@ -1,0 +1,62 @@
+{
+  "id": "cpp_test_testing_memory_safety_en",
+  "title": "C++ testing and bounds safety",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "cpp_testing_memory_safety_en",
+      "type": "multiple_choice",
+      "prompt": "What happens when `i >= vector.size()` is passed to `std::vector::at(i)`?",
+      "options": [
+        "The vector grows automatically.",
+        "It throws `std::out_of_range`.",
+        "The index wraps to zero.",
+        "The program always returns success."
+      ],
+      "answer": "It throws `std::out_of_range`.",
+      "explanation": "`at()` checks the bound and throws when the index is equal to or greater than the vector size; the calling code must handle that exception."
+    },
+    {
+      "id": "q2",
+      "topicId": "cpp_testing_memory_safety_en",
+      "type": "multiple_choice",
+      "prompt": "What is the largest valid index in a vector whose size is 3?",
+      "options": [
+        "`3`",
+        "`vector.size()`",
+        "`2`",
+        "`-1`"
+      ],
+      "answer": "`2`",
+      "explanation": "C++ vector indices start at zero, so three elements use indices 0, 1, and 2. `size()` reports the element count, not the last element's index."
+    },
+    {
+      "id": "q3",
+      "topicId": "cpp_testing_memory_safety_en",
+      "type": "multiple_choice",
+      "prompt": "Why test a boundary case such as `readings.at(readings.size())` separately?",
+      "options": [
+        "To check that an index equal to the size is rejected as expected and handled by the program.",
+        "To make the vector grow to the next size automatically.",
+        "To prove every exception happens at compile time.",
+        "To increment the last element's index."
+      ],
+      "answer": "To check that an index equal to the size is rejected as expected and handled by the program.",
+      "explanation": "The size itself is not a valid index. The test checks that `at()` throws for this boundary input and that the example catches the exception."
+    },
+    {
+      "id": "q4",
+      "topicId": "cpp_testing_memory_safety_en",
+      "type": "multiple_choice",
+      "prompt": "What should a minimal test program do if any check fails?",
+      "options": [
+        "Return zero and hide the failure.",
+        "Guess the expected result and pass the check.",
+        "Print a diagnostic but return a successful exit status.",
+        "Report a diagnostic and return a nonzero exit status."
+      ],
+      "answer": "Report a diagnostic and return a nonzero exit status.",
+      "explanation": "A nonzero status tells the build or test tool that the run failed, while the message identifies which check did not pass."
+    }
+  ]
+}

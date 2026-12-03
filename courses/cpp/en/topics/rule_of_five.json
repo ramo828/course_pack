@@ -1,0 +1,83 @@
+{
+  "id": "cpp_rule_of_five_en",
+  "title": "C++ Rule of Zero and Rule of Five",
+  "difficulty": "medium",
+  "testId": "cpp_test_rule_of_five_en",
+  "sources": [
+    "https://eel.is/c++draft/class.copy.ctor",
+    "https://eel.is/c++draft/class.copy.assign",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-zero"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Identify the five special member functions of a resource owner and prefer the Rule of Zero when practical.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The Rule of Five considers the destructor, copy constructor, copy assignment, move constructor, and move assignment together when a class directly owns a resource. In this example, a `FILE*` has one owner: copying is disabled, while moving transfers the pointer and empties the source. For ordinary classes, prefer RAII members such as `std::vector` and `std::unique_ptr`; those member types manage their resources, so custom special members are usually unnecessary (Rule of Zero).\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE AND LAB\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <cstdio>\n#include <cstdlib>\n#include <utility>\n\nclass FileOwner {\n    std::FILE* file_;\npublic:\n    explicit FileOwner(std::FILE* file) noexcept : file_(file) {}\n    ~FileOwner() { if (file_) std::fclose(file_); }\n    FileOwner(const FileOwner&) = delete;\n    FileOwner& operator=(const FileOwner&) = delete;\n    FileOwner(FileOwner&& other) noexcept\n        : file_(std::exchange(other.file_, nullptr)) {}\n    FileOwner& operator=(FileOwner&& other) noexcept {\n        if (this != &other) {\n            if (file_) std::fclose(file_);\n            file_ = std::exchange(other.file_, nullptr);\n        }\n        return *this;\n    }\n    std::FILE* get() const noexcept { return file_; }\n};\n\nint main() {\n    FileOwner first(std::tmpfile());\n    if (!first.get()) return EXIT_FAILURE;\n    FileOwner second(std::move(first));\n    FileOwner destination(std::tmpfile());\n    if (!destination.get()) return EXIT_FAILURE;\n    destination = std::move(second);\n    if (first.get() == nullptr && second.get() == nullptr &&\n        destination.get() != nullptr) {\n        std::puts(\"ownership transferred\");\n        return EXIT_SUCCESS;\n    }\n    return EXIT_FAILURE;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "The move constructor empties `first`. Move assignment then closes `destination`'s previous file, empties `second`, and transfers the resource. Each `std::tmpfile` call can fail, so the example checks each result.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_rule_of_five_flow_en",
+      "caption": "Five operations for one resource owner: destructor, copy constructor, copy assignment, move constructor, and move assignment",
+      "alt": "Five operations for one resource owner: destructor, copy constructor, copy assignment, move constructor, and move assignment"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Managing a raw resource while leaving default copying enabled, risking a double close.\n• Failing to empty the source owner after a move.\n• Failing to close the destination's old resource during move assignment.\n• Writing custom special members when `std::vector` or `std::unique_ptr` is sufficient.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "If a class must own a resource directly, design all five special members together. Prefer a resource-managing RAII member and the Rule of Zero whenever possible.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Show pointer ownership transfer: first owns the resource before a move; afterward first is empty, second owns it, and destruction closes it."
+}

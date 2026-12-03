@@ -1,45 +1,140 @@
 {
-  "id": "arduino_lcd_16x2",
-  "title": "16x2 LCD display (I2C and parallel)",
+  "id": "embedded_arduino_lcd_16x2_en",
+  "title": "16×2 LCD: parallel and I2C interfaces",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_lcd_16x2_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/learn/electronics/lcd-displays",
+    "https://github.com/arduino-libraries/LiquidCrystal/blob/master/examples/HelloWorld/HelloWorld.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
+      "text": "LESSON OBJECTIVE\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
+      "text": "Explain the dimensions of a 16×2 display, distinguish a parallel connection from an I2C backpack, and display simple text with the LiquidCrystal library.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_lcd_16x2",
-      "size": 16,
+      "text": "DISPLAY DIMENSIONS\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "A 16×2 LCD has 16 character columns and two rows. A parallel connection uses several board pins for data and control. An I2C backpack provides I2C communication with the LCD controller and requires a compatible library.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "CHOOSE AND CHECK THE INTERFACE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "This example uses the parallel pin mapping from Arduino’s official LiquidCrystal HelloWorld sketch: RS=12, E=11, D4–D7=5,4,3,2. This mapping is not universal. Before applying power, check the exact display pinout, board voltage compatibility, and contrast-pin connection in the manufacturer documentation.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_lcd_i2c",
-      "caption": "16x2 LCD display (I2C and parallel)"
+      "caption": "Illustrative I2C backpack connection. Check module pins and board compatibility; this is separate from the parallel code example."
+    },
+    {
+      "type": "text",
+      "text": "LIBRARY AND WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The LiquidCrystal library example targets displays compatible with the HD44780 controller. This code is for a parallel setup only. For an I2C backpack, choose a library compatible with its controller and verify the address and pins in the module documentation. Do not assume all backpacks use the same library or address.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "PARALLEL LCD CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <LiquidCrystal.h>\n\n// Example mapping only; verify compatibility with your board and display.\nconst int rs = 12, en = 11, d4 = 5, d5 = 4, d6 = 3, d7 = 2;\nLiquidCrystal lcd(rs, en, d4, d5, d6, d7);\n\nvoid setup() {\n  lcd.begin(16, 2);\n  lcd.print(\"LCD ready\");\n  lcd.setCursor(0, 1);\n  lcd.print(\"Second row\");\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "HOW THE EXAMPLE WORKS\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The constructor maps RS, E, and D4–D7 to board pins. lcd.begin(16, 2) initializes a 16-column, 2-row display. lcd.print() writes from the current cursor position; lcd.setCursor(0, 1) selects the first column of the second row because the coordinates are zero-based.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Wiring the LCD differently from the pin map in the constructor.\n• Using an I2C library with a parallel-only display, or the reverse.\n• Passing the wrong dimensions to begin() for a 16×2 display.\n• Assuming every I2C backpack has the same address or voltage requirements.\n• Applying power before checking contrast wiring and board compatibility.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Identify the interface, keep the wiring and constructor pin map consistent, and set the display dimensions with begin(). For I2C modules, verify the exact backpack documentation and compatible library separately.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Hardware check",
+      "text": "The pin mapping applies only to the parallel setup shown in the official example. Verify the pins and electrical requirements for your exact module and board."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "New text may not erase leftover characters from a longer previous message; overwrite the full field or clear the remaining positions."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Illustrative I2C backpack connection. Check module pins and board compatibility; this is separate from the parallel code example."
 }

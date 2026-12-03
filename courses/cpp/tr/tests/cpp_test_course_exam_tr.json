@@ -1,0 +1,146 @@
+{
+  "id": "cpp_test_course_exam_tr",
+  "title": "C++ kursu bitirme sınavı",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "RAII ilkesine uygun kaynak sahibi bir nesnenin yaşam süresi sona erdiğinde genellikle ne olur?",
+      "options": [
+        "Kaynak yalnızca program kapanırken serbest bırakılır.",
+        "Kaynak otomatik olarak başka bir nesneye taşınır.",
+        "Nesnenin yıkıcısı kaynağı serbest bırakır.",
+        "Derleyici kaynak için yeni bir sahip oluşturur."
+      ],
+      "answer": "Nesnenin yıkıcısı kaynağı serbest bırakır.",
+      "explanation": "RAII, kaynağın yaşam süresini sahibi olan nesnenin yaşam süresine bağlar. Nesne yok edilirken yıkıcı kaynağı bırakır; bu, normal çıkışta ve stack unwinding sırasında da geçerlidir."
+    },
+    {
+      "id": "q2",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "Bir `std::unique_ptr` içindeki sahiplik diğerine nasıl aktarılır?",
+      "options": [
+        "Sahipliği `std::move` ile yeni bir `std::unique_ptr`'e aktararak.",
+        "Aynı ham işaretçiyi iki `std::unique_ptr`'e vererek.",
+        "İşaretçiyi `const` yapıp kopyalayarak.",
+        "Eski sahibin yıkıcısını elle çağırarak."
+      ],
+      "answer": "Sahipliği `std::move` ile yeni bir `std::unique_ptr`'e aktararak.",
+      "explanation": "`std::unique_ptr` kopyalanamaz; taşıma sahipliği yeni nesneye aktarır ve kaynak nesneyi boş bırakır. Aynı ham işaretçiye iki tekil sahip vermek çift serbest bırakma riski oluşturur."
+    },
+    {
+      "id": "q3",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "`i >= v.size()` olduğunda `v.at(i)` çağrısı ne yapar?",
+      "options": [
+        "Kapsayıcıyı otomatik olarak büyütür.",
+        "`std::out_of_range` istisnası fırlatır.",
+        "İndeksi sıfıra dönüştürür.",
+        "Her zaman başarılı bir sonuç döndürür."
+      ],
+      "answer": "`std::out_of_range` istisnası fırlatır.",
+      "explanation": "`at()` sınırı denetler ve indis boyuta eşit ya da daha büyükse istisna fırlatır. Bu sınır durumunun program tarafından nasıl ele alındığı ayrıca sınanabilir."
+    },
+    {
+      "id": "q4",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "`std::move(x)` tek başına ne yapar?",
+      "options": [
+        "`x` içindeki tüm kaynakları hemen taşır.",
+        "`x`'i mutlaka boşaltır ve eski değerini korur.",
+        "`x`'in yıkıcısını hemen çağırır.",
+        "İfadeyi rvalue olarak kullanılabilecek bir değer kategorisine dönüştürür; taşıma ayrı bir işlemde gerçekleşebilir."
+      ],
+      "answer": "İfadeyi rvalue olarak kullanılabilecek bir değer kategorisine dönüştürür; taşıma ayrı bir işlemde gerçekleşebilir.",
+      "explanation": "`std::move` kaynağı kendi başına taşımaz; ifadeyi taşıma işlemine uygun değer kategorisine dönüştürür. Gerçek taşıma, uygun taşıma kurucusu veya atama işleci seçildiğinde gerçekleşir."
+    },
+    {
+      "id": "q5",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "Kaynağı zaten RAII üye nesneleri yöneten bir sınıfta Rule of Zero neyi önerir?",
+      "options": [
+        "Her kaynak için ham işaretçi ve elle `delete` yazmayı.",
+        "Özel üye işlevleri yazmamayı ve yönetimi üye türlere bırakmayı.",
+        "Boş gövdeli bir kopyalama kurucusu tanımlamayı.",
+        "Yıkıcıyı bütün üye nesnelerden sonra çağırmayı."
+      ],
+      "answer": "Özel üye işlevleri yazmamayı ve yönetimi üye türlere bırakmayı.",
+      "explanation": "`std::vector` gibi üye türler kaynaklarını kendileri yönetebilir. Bu durumda özel yıkıcı, kopyalama ve taşıma işlevleri yazmamak, hatalı sahiplik kodu olasılığını azaltır."
+    },
+    {
+      "id": "q6",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "Türetilmiş istisnaları temel türden yakalarken neden genellikle `const` referans kullanılır?",
+      "options": [
+        "Temel sınıftaki tüm istisna türlerini dönüşümsüz çıkarır.",
+        "Yakalama sırasında istisnayı otomatik siler.",
+        "Kopyalama ve nesne dilimlenmesi (slicing) riskini önler.",
+        "İstisna fırlatmayı derleme zamanında yasaklar."
+      ],
+      "answer": "Kopyalama ve nesne dilimlenmesi (slicing) riskini önler.",
+      "explanation": "`const std::exception&` gibi bir referansla yakalamak dinamik türü korur ve temel türden bir nesneye kopyalama sırasında türetilmiş bölümün kaybolmasını önler."
+    },
+    {
+      "id": "q7",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "`std::string_view` hakkında hangi ifade doğrudur?",
+      "options": [
+        "Karakterlerin sahibi değildir; gösterdiği bellek view kullanıldığı sürece geçerli olmalıdır.",
+        "Her zaman ayrı bir karakter arabelleğinin sahibidir.",
+        "Saklanabilmesi için mutlaka `std::string`'e dönüştürülmelidir.",
+        "Temel dizenin boyutu değişince otomatik olarak yeni belleği gösterir."
+      ],
+      "answer": "Karakterlerin sahibi değildir; gösterdiği bellek view kullanıldığı sürece geçerli olmalıdır.",
+      "explanation": "`string_view` sahip olmayan bir görünümdür. Temel dize yok edilirse view kullanılamaz; bu nedenle sahip nesne view'dan daha uzun yaşamalıdır."
+    },
+    {
+      "id": "q8",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "Bir işlevdeki yerel değişkeni referansla yakalayan lambda saklanıp işlev döndükten sonra çağrılırsa hangi risk oluşur?",
+      "options": [
+        "Lambda değişkenin yeni sahibi olur.",
+        "Değişken statik yaşam süresi kazanır.",
+        "Derleyici bu tür tüm çağrıları otomatik olarak siler.",
+        "Lambda artık yaşamayan bir değişkene referans verebilir."
+      ],
+      "answer": "Lambda artık yaşamayan bir değişkene referans verebilir.",
+      "explanation": "Referansla yakalama değişkenin yaşam süresini uzatmaz. Lambda yerel değişkenden uzun yaşarsa dangling referans oluşabilir; değere göre yakalama veya daha açık sahiplik bu riski azaltabilir."
+    },
+    {
+      "id": "q9",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "Birden çok `.cpp` dosyası içeren sıradan bir proje nasıl derlenip oluşturulur?",
+      "options": [
+        "Bütün `.cpp` dosyaları bir başlık dosyasına eklenir.",
+        "Kaynak dosyaları ayrı ayrı derlenir, sonra nesne dosyaları bağlanır.",
+        "Yalnızca başlık dosyası derlenip çalıştırılır.",
+        "Aynı işlev gövdesi her kaynak dosyasında yeniden tanımlanır."
+      ],
+      "answer": "Kaynak dosyaları ayrı ayrı derlenir, sonra nesne dosyaları bağlanır.",
+      "explanation": "Her kaynak dosyası ayrı bir çeviri birimidir. Derleme nesne dosyaları üretir; bağlayıcı dış sembolleri çözüp çalıştırılabilir dosyayı oluşturur."
+    },
+    {
+      "id": "q10",
+      "topicId": "cpp_course_exam_tr",
+      "type": "multiple_choice",
+      "prompt": "En küçük test programında herhangi bir denetim başarısız olursa ne yapılmalıdır?",
+      "options": [
+        "Hata gizlenip sıfır döndürülmelidir.",
+        "Denetim yeniden çalıştırılıp başarılı sayılmalıdır.",
+        "Tanı mesajı yazdırılmalı ve sıfırdan farklı çıkış kodu döndürülmelidir.",
+        "Yalnızca sonuç ekrana yazılıp çıkış kodu dikkate alınmamalıdır."
+      ],
+      "answer": "Tanı mesajı yazdırılmalı ve sıfırdan farklı çıkış kodu döndürülmelidir.",
+      "explanation": "Tanı mesajı hangi denetimin başarısız olduğunu gösterir; sıfırdan farklı çıkış kodu ise test ve derleme araçlarına çalıştırmanın başarısız olduğunu bildirir."
+    }
+  ]
+}

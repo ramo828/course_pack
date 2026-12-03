@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "wifi_remote_messaging",
+      "topicId": "embedded_wifi_remote_messaging_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Remote Wi-Fi messaging: MQTT, TLS, and cloud connections” correctly?",
+      "prompt": "Which statement best describes a device behind a home router connecting to a remote MQTT broker?",
       "options": [
-        "An ESP32 can join a router in STA mode to fetch information from a service or send sensor readings to it.",
-        "An ESP32 can use Wi-Fi to join a network or create its own network.",
-        "For first-time setup, a device can create a Wi-Fi network and a local control page that a phone can open without internet.",
-        "A device on a local network is not automatically reachable from the internet."
+        "Joining in STA mode automatically makes the device reachable from unsolicited internet connections.",
+        "If the router provides internet, the device can initiate an outbound broker connection, but this does not make the device directly reachable from the internet.",
+        "TLS automatically creates an inbound port mapping on the router.",
+        "MQTT removes the need for the router to provide a path to the broker."
       ],
-      "answer": "A device on a local network is not automatically reachable from the internet.",
-      "explanation": "A device on a local network is not automatically reachable from the internet."
+      "answer": "If the router provides internet, the device can initiate an outbound broker connection, but this does not make the device directly reachable from the internet.",
+      "explanation": "STA mode joins the local network; it does not change inbound routing. A device can establish an outbound session to a broker while NAT and firewall rules still block unsolicited connections from the internet."
     },
     {
       "id": "q2",
-      "topicId": "wifi_remote_messaging",
+      "topicId": "embedded_wifi_remote_messaging_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Remote Wi-Fi messaging: MQTT, TLS, and cloud connections” is accurate?",
+      "prompt": "How does MQTT normally deliver a publication?",
       "options": [
-        "The ESP32 starts a SoftAP, `WebServer` answers local HTTP requests, and `DNSServer` maps names on that network to the board's IP so a setup page is easy to reach.",
-        "HTTP GET retrieves a response",
-        "These roles enable configuration, data collection, and local or internet-connected services.",
-        "This lesson shows how a sensor can publish to a cloud broker and protect that connection."
+        "The publisher must establish a separate direct connection to each subscriber before sending a message.",
+        "The broker permanently stores a full history of every topic's messages by default.",
+        "Subscribers use the publisher's IP address instead of topic subscriptions.",
+        "The publisher sends a message to a topic, and the broker delivers it to clients subscribed to that topic."
       ],
-      "answer": "This lesson shows how a sensor can publish to a cloud broker and protect that connection.",
-      "explanation": "This lesson shows how a sensor can publish to a cloud broker and protect that connection."
+      "answer": "The publisher sends a message to a topic, and the broker delivers it to clients subscribed to that topic.",
+      "explanation": "In the publish/subscribe model, publishers address messages to topics instead of contacting each subscriber directly. The broker routes each publication to matching subscriptions."
     },
     {
       "id": "q3",
-      "topicId": "wifi_remote_messaging",
+      "topicId": "embedded_wifi_remote_messaging_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Remote Wi-Fi messaging: MQTT, TLS, and cloud connections”?",
+      "prompt": "What is sound practice for protecting an MQTT-over-TLS connection?",
       "options": [
-        "This is a starting point for a captive portal",
-        "STA (station) joins a router or phone hotspot and can reach the internet.",
-        "POST sends data.",
-        "In STA mode the device joins a router"
+        "Configure a trusted CA certificate and keep broker credentials out of source control.",
+        "Disable certificate verification because encryption alone authenticates the broker.",
+        "Put a real token in source code because TLS encrypts it in transit.",
+        "Skip certificate validation whenever the broker uses TLS."
       ],
-      "answer": "In STA mode the device joins a router",
-      "explanation": "In STA mode the device joins a router"
+      "answer": "Configure a trusted CA certificate and keep broker credentials out of source control.",
+      "explanation": "TLS protects data in transit, while certificate validation helps verify the broker's identity. Credentials still need careful handling and must not be committed to the repository."
     },
     {
       "id": "q4",
-      "topicId": "wifi_remote_messaging",
+      "topicId": "embedded_wifi_remote_messaging_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Remote Wi-Fi messaging: MQTT, TLS, and cloud connections” lesson is correct?",
+      "prompt": "When should the example publish an MQTT message?",
       "options": [
-        "automatic portal pop-ups vary by phone and operating system.",
-        "HTTPS encrypts the exchange with TLS and authenticates the server certificate.",
-        "if that router has internet, the device can connect to a remote MQTT broker over TLS.",
-        "AP (SoftAP) creates a network so a phone can open a configuration page."
+        "Before connecting to the broker, because the client stores messages indefinitely.",
+        "Once in `setup()`, before Wi-Fi is connected.",
+        "After the broker connection succeeds, while the client continues servicing MQTT.",
+        "In a tight reconnect loop without checking whether the broker is connected."
       ],
-      "answer": "if that router has internet, the device can connect to a remote MQTT broker over TLS.",
-      "explanation": "if that router has internet, the device can connect to a remote MQTT broker over TLS."
+      "answer": "After the broker connection succeeds, while the client continues servicing MQTT.",
+      "explanation": "The sketch checks `mqtt.connected()` before publishing and calls `mqtt.loop()` while connected. It also checks the result of `mqtt.connect()` instead of assuming that a connection succeeded."
     }
   ]
 }

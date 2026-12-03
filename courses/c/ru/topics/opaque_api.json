@@ -1,0 +1,99 @@
+{
+  "id": "c_opaque_api_ru",
+  "title": "Непрозрачные указатели и модульный API в C",
+  "difficulty": "medium",
+  "testId": "c_test_opaque_api_ru",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Покажите создание непрозрачного API со скрытым определением структуры и объясните владение памятью и обработку ошибок кодами состояния.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Объявление `typedef struct Counter Counter;` задаёт в заголовке неполный тип структуры. Клиентский код может хранить `Counter *` и передавать его функциям API, но не может обращаться к полям или использовать `sizeof(Counter)`. Полное определение находится только в `counter.c`. При ошибке выделения функция создания возвращает `NULL`; операции возвращают код 1 при успехе и 0 при ошибке.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`main.c` создаёт счётчик, проверяет результат создания, вызывает операцию и читает значение только после успешного кода состояния. Создавший объект вызывающий код владеет им и освобождает его через API после использования. Пример выводит `1`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_opaque_api_flow",
+      "caption": "Клиентский код передаёт указатель Counter только через API; counter.c управляет скрытым представлением, выделением памяти, кодами состояния и уничтожением. Покажите владение объектом со стороны вызывающего кода.",
+      "alt": "Клиентский код передаёт указатель Counter только через API; counter.c управляет скрытым представлением, выделением памяти, кодами состояния и уничтожением. Покажите владение объектом со стороны вызывающего кода."
+    },
+    {
+      "type": "text",
+      "text": "ЛАБОРАТОРНАЯ РАБОТА\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef COUNTER_H\n#define COUNTER_H\ntypedef struct Counter Counter;\nCounter *counter_create(void);\nvoid counter_destroy(Counter *counter);\nint counter_increment(Counter *counter);\nint counter_read(const Counter *counter, int *out_value);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\n#include <limits.h>\n#include <stdlib.h>\n\nstruct Counter { int value; };\n\nCounter *counter_create(void) {\n    Counter *counter = malloc(sizeof *counter);\n    if (counter == NULL) return NULL;\n    counter->value = 0;\n    return counter;\n}\n\nvoid counter_destroy(Counter *counter) { free(counter); }\n\nint counter_increment(Counter *counter) {\n    if (counter == NULL || counter->value == INT_MAX) return 0;\n    ++counter->value;\n    return 1;\n}\n\nint counter_read(const Counter *counter, int *out_value) {\n    if (counter == NULL || out_value == NULL) return 0;\n    *out_value = counter->value;\n    return 1;\n}\nEOF\n\ncat > main.c <<'EOF'\n#include \"counter.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    Counter *counter = counter_create();\n    if (counter == NULL) return EXIT_FAILURE;\n    int value;\n    if (!counter_increment(counter) || !counter_read(counter, &value)) {\n        counter_destroy(counter);\n        return EXIT_FAILURE;\n    }\n    printf(\"%d\\n\", value);\n    counter_destroy(counter);\n    return EXIT_SUCCESS;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nТИПИЧНЫЕ ОШИБКИ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Помещать полное определение структуры в заголовок и раскрывать внутренние поля.\n• Использовать указатель после того, как функция создания вернула `NULL`.\n• Игнорировать код ошибки и читать выходное значение.\n• Забывать освобождать объект, созданный через API.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Заголовок объявляет неполный тип и функции API; файл .c скрывает представление. Вызывающий код проверяет статус и управляет временем жизни объекта согласно контракту API.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Клиентский код передаёт указатель Counter только через API; counter.c управляет скрытым представлением, выделением памяти, кодами состояния и уничтожением. Покажите владение объектом со стороны вызывающего кода."
+}

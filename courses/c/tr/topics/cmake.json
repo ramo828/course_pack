@@ -1,0 +1,89 @@
+{
+  "id": "c_cmake_tr",
+  "title": "C: CMake ile target tabanlı derleme",
+  "difficulty": "medium",
+  "testId": "c_test_cmake_tr",
+  "sources": [
+    "https://cmake.org/cmake/help/latest/guide/tutorial/",
+    "https://cmake.org/cmake/help/latest/manual/cmake-buildsystem.7.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CMakeLists.txt ile target, kitaplık, include yolu ve link bağımlılıklarını yapılandırın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CMake platforma uygun derleme sistemi üretir. `project`, `add_library`, `add_executable`, `target_include_directories` ve `target_link_libraries` temel komutlardır. `PRIVATE`/`PUBLIC`/`INTERFACE` kullanım gereksinimlerini aktarır. `cmake -S . -B build` kaynak dışı derlemedir. Make/Ninja gibi tek yapılandırmalı üreteçlerde Debug/Release `CMAKE_BUILD_TYPE` ile; Visual Studio gibi çok yapılandırmalı üreteçlerde `cmake --build build --config Debug` ile seçilir. `CMAKE_EXPORT_COMPILE_COMMANDS=ON` desteklenen üreteçlerde compile_commands.json üretir; dış paketler `find_package` ve içe aktarılmış target’larla eklenir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\nmkdir -p include src\ncat > include/answer.h <<'EOF'\n#ifndef ANSWER_H\n#define ANSWER_H\nint answer(void);\n#endif\nEOF\ncat > src/answer.c <<'EOF'\n#include \"answer.h\"\nint answer(void) { return 42; }\nEOF\ncat > src/main.c <<'EOF'\n#include <stdio.h>\n#include \"answer.h\"\nint main(void) { printf(\"%d\\n\", answer()); return 0; }\nEOF\ncat > CMakeLists.txt <<'EOF'\ncmake_minimum_required(VERSION 3.16)\nproject(ToolchainDemo LANGUAGES C)\nadd_library(answer STATIC src/answer.c)\ntarget_include_directories(answer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)\nadd_executable(demo src/main.c)\ntarget_link_libraries(demo PRIVATE answer)\nEOF\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null\ncmake --build build --parallel >/dev/null\n./build/demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_cmake_tr_diagram",
+      "caption": "CMakeLists.txt → üreteç → target bağımlılıkları → program",
+      "alt": "CMakeLists.txt → üreteç → target bağımlılıkları → program"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Global `-I` ve `-l` yerine bağımlılığı ilgili target’a bağlayın."
+    },
+    {
+      "type": "tip",
+      "title": "Akılda tut",
+      "text": "Build dizinini kaynak ağacının dışında tutun."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "compile_commands.json her üreteçte desteklenmez; seçili üreteci kontrol edin."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nYerel statik kitaplık ve çalıştırılabilir dosyayı CMake target’larıyla kurun.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --parallel",
+      "showCopyButton": true
+    }
+  ]
+}

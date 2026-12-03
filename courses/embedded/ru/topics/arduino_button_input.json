@@ -1,58 +1,98 @@
 {
-  "id": "arduino_button_input",
-  "title": "Кнопка как устройство ввода",
+  "id": "embedded_arduino_button_input_ru",
+  "title": "Кнопка и вход INPUT_PULLUP",
   "difficulty": "easy",
   "testId": "embedded_test_arduino_button_input_ru",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 12,
   "spans": [
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "ЦЕЛЬ УРОКА"
     },
     {
       "type": "text",
-      "text": "Научиться включать светодиод при нажатии кнопки.\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Подключите кнопку к цифровому входу D2, считывайте её отпущенное и нажатое состояния с INPUT_PULLUP и управляйте LED_BUILTIN по результату.\n\n"
     },
     {
       "type": "text",
-      "text": "ЧТО ПОТРЕБУЕТСЯ",
-      "size": 19,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "• Arduino, макетная плата, провода\n• Кнопка\n• Светодиод + резистор 220 Ом",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР КОДА (ВНУТРЕННЯЯ ПОДТЯЖКА)",
-      "size": 19,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "КАК ЭТО РАБОТАЕТ"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "INPUT_PULLUP включает внутренний подтягивающий резистор входа. При разомкнутой (отпущенной) кнопке вход считывается как HIGH; при нажатии кнопка соединяет D2 с GND, поэтому вход считывается как LOW. Значение для нажатого состояния получается обратным активному HIGH. Вход без заданного уровня может быть плавающим; подтяжка задаёт для отпущенной кнопки уровень HIGH.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ПОДКЛЮЧЕНИЕ"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Подключите один контакт кнопки к D2, другой — к GND. Проверьте расположение контактов кнопки, не предполагая, какие её ножки соединены внутри. LED_BUILTIN обозначает вывод встроенного светодиода, заданный для платы; если такого светодиода нет, выберите вывод по документации и подключите внешний светодиод через подходящий последовательный резистор.\n\n"
     },
     {
       "type": "diagram",
       "id": "electronics_button_circuit",
-      "caption": "Кнопка как устройство ввода"
+      "caption": "Покажите кнопку между D2 и GND, уровень HIGH в отпущенном состоянии и LOW при нажатии; внешний подтягивающий резистор вниз не добавляйте."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ПРИМЕР КОДА"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "const int buttonPin = 2;\nconst int ledPin = 13;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(buttonPin) == LOW) {\n    digitalWrite(ledPin, HIGH);\n  } else {\n    digitalWrite(ledPin, LOW);\n  }\n}",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
       "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ПРОВЕРКА"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Загрузите скетч: при нажатой кнопке встроенный светодиод должен гореть, а после отпускания — гаснуть. Если поведение другое, проверьте маркировку выводов платы и контакты кнопки.\n\n"
+    },
+    {
+      "type": "warning",
+      "title": "ЧАСТЫЕ ОШИБКИ",
+      "text": "При INPUT_PULLUP значение LOW означает нажатие, а HIGH — отпускание. Если перепутать условие, светодиод будет работать наоборот. Подтяжка не устраняет дребезг контактов; для подсчёта нажатий и переключения состояния нужна отдельная программная фильтрация."
+    },
+    {
+      "type": "tip",
+      "title": "ИТОГ",
+      "text": "Подключите кнопку между D2 и GND. INPUT_PULLUP считывает HIGH при отпускании и LOW при нажатии. Пример трактует LOW как нажатие и управляет светодиодом."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач."
+  "visual_description": "Покажите кнопку между D2 и GND, выход LED_BUILTIN и логику HIGH при отпускании/LOW при нажатии; внешний pull-down резистор не добавляйте."
 }

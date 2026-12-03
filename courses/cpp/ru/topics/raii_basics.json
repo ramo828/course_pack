@@ -1,0 +1,121 @@
+{
+  "id": "cpp_raii_basics_ru",
+  "title": "RAII: управление ресурсами по времени жизни",
+  "difficulty": "medium",
+  "testId": "cpp_test_raii_basics_ru",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/container/vector",
+    "https://en.cppreference.com/w/cpp/language/raii",
+    "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите RAII — связь ресурса со временем жизни объекта C++, а также применение `std::vector` и умный указатель с единоличным владением.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "RAII связывает ресурс с объектом: ресурс приобретается при создании объекта и освобождается, когда заканчивается его время жизни. `std::vector` управляет памятью последовательности, а умный указатель с единоличным владением может владеть одним динамическим объектом. Для владения выбирайте стандартные типы вместо ручной пары `new`/`delete`.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР КОДА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ПРЕДСКАЖИТЕ: Что напечатает программа?\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Ресурс автоматически освобождается в конце времени жизни вектора.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_raii_basics_diagram",
+      "caption": "Область объекта → деструктор → освобождение ресурса",
+      "alt": "Область объекта → деструктор → освобождение ресурса"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "`std::vector::operator[]` не проверяет границы. Для внешнего или недоверенного индекса используйте `at()`; недопустимый индекс может вызвать `std::out_of_range`. этот умный указатель нельзя копировать, поскольку владение уникально."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Для последовательности выбирайте `std::vector`, для единоличного владения — стандартная функция создания умного указателя. Локальный объект-владелец управляет очисткой по времени жизни."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto value = std::make_unique<int>(7);\n    std::cout << *value << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Перед доступом проверяйте `index < values.size()` или используйте `at()`. Выход за границы через `operator[]` имеет неопределённое поведение; RAII сам не проверяет индексы."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nRAII связывает освобождение ресурсов со временем жизни объекта. Стандартные контейнеры и умные указатели делают владение явным.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,51 +1,111 @@
 {
-  "id": "arduino_rgb_led",
-  "title": "RGB LED: common cathode/anode and color mixing",
-  "difficulty": "easy",
+  "id": "embedded_arduino_rgb_led_en",
+  "title": "RGB LED: color channels and safe mixing",
+  "difficulty": "medium",
   "testId": "embedded_test_arduino_rgb_led_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 25,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
+      "text": "LESSON OBJECTIVE\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
+      "text": "Explain how to control an RGB LED’s red, green, and blue channels with PWM, distinguish common-anode from common-cathode behavior, and apply model-appropriate current limiting.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_rgb_led",
-      "size": 16,
+      "text": "HOW IT WORKS\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "An RGB LED combines red, green, and blue emitting channels in one package. Their PWM levels can be adjusted independently to mix colors. The shared terminal may be an anode or cathode; pin order, electrical ratings, and resistor requirements depend on the exact LED.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_led_circuit_en.png",
-      "alt": "Wire an LED safely",
-      "caption": "Wire an LED safely"
+      "type": "diagram",
+      "id": "arduino_rgb_led_channels",
+      "caption": "A conceptual diagram with a separate current-limiting element on each R, G, and B channel and distinct common-anode/common-cathode variants. Do not invent pin order or resistor values."
     },
     {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "RGB LED: common cathode/anode and color mixing"
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The code uses UNO R3 PWM pins 9, 10, and 11 as an example. It starts configured for a common-cathode LED; set `commonAnode` to `true` for a common-anode part so each channel’s PWM value is inverted. Use a separate current-limiting resistor for each color channel, and check the LED documentation for its pinout and limits.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte redPin = 9;\nconst byte greenPin = 10;\nconst byte bluePin = 11;\nconst bool commonAnode = false;\n\nbyte channelDuty(byte brightness) {\n  return commonAnode ? static_cast<byte>(255u - brightness) : brightness;\n}\n\nvoid setColor(byte red, byte green, byte blue) {\n  analogWrite(redPin, channelDuty(red));\n  analogWrite(greenPin, channelDuty(green));\n  analogWrite(bluePin, channelDuty(blue));\n}\n\nvoid setup() {\n  pinMode(redPin, OUTPUT);\n  pinMode(greenPin, OUTPUT);\n  pinMode(bluePin, OUTPUT);\n}\n\nvoid loop() {\n  setColor(255, 0, 0);\n  delay(1000);\n  setColor(0, 255, 0);\n  delay(1000);\n  setColor(0, 0, 255);\n  delay(1000);\n  setColor(128, 0, 128);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nCOMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Treating common-anode and common-cathode parts as wired the same way.\n• Guessing the pin order without the part documentation.\n• Using one resistor to limit all three color channels.\n• Assuming pins 9, 10, and 11 support PWM on every board.\n• Ignoring the LED and board output limits.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Control the color channels with separate PWM signals. Verify the common terminal and pinout for the exact LED, and provide separate current limiting for each channel.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Safety and model compatibility",
+      "text": "This example targets UNO R3 and starts in common-cathode mode. Confirm the LED pinout, common-terminal type, and electrical ratings in the manufacturer documentation."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Common-anode operation reverses the brightness values; the `commonAnode` option handles that for the UNO R3 0–255 range. Adapt the conversion for boards with a different PWM range."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "A conceptual diagram with a separate current-limiting element on each R, G, and B channel and distinct common-anode/common-cathode variants. Do not invent pin order or resistor values."
 }

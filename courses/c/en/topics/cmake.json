@@ -1,0 +1,89 @@
+{
+  "id": "c_cmake_en",
+  "title": "C: Target-based builds with CMake",
+  "difficulty": "medium",
+  "testId": "c_test_cmake_en",
+  "sources": [
+    "https://cmake.org/cmake/help/latest/guide/tutorial/",
+    "https://cmake.org/cmake/help/latest/manual/cmake-buildsystem.7.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Use CMakeLists.txt to define targets, libraries, include paths, and link dependencies.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CMake generates a platform-appropriate build system. Core commands are `project`, `add_library`, `add_executable`, `target_include_directories`, and `target_link_libraries`. `PRIVATE`/`PUBLIC`/`INTERFACE` control propagation of usage requirements. `cmake -S . -B build` configures out of source. For single-config Make/Ninja generators choose Debug/Release with `CMAKE_BUILD_TYPE`; for multi-config generators such as Visual Studio use `cmake --build build --config Debug`. `CMAKE_EXPORT_COMPILE_COMMANDS=ON` writes compile_commands.json with supported generators; external packages use `find_package` and imported targets.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "HANDS-ON EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\nmkdir -p include src\ncat > include/answer.h <<'EOF'\n#ifndef ANSWER_H\n#define ANSWER_H\nint answer(void);\n#endif\nEOF\ncat > src/answer.c <<'EOF'\n#include \"answer.h\"\nint answer(void) { return 42; }\nEOF\ncat > src/main.c <<'EOF'\n#include <stdio.h>\n#include \"answer.h\"\nint main(void) { printf(\"%d\\n\", answer()); return 0; }\nEOF\ncat > CMakeLists.txt <<'EOF'\ncmake_minimum_required(VERSION 3.16)\nproject(ToolchainDemo LANGUAGES C)\nadd_library(answer STATIC src/answer.c)\ntarget_include_directories(answer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)\nadd_executable(demo src/main.c)\ntarget_link_libraries(demo PRIVATE answer)\nEOF\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null\ncmake --build build --parallel >/dev/null\n./build/demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_cmake_en_diagram",
+      "caption": "CMakeLists.txt → generator → target dependencies → program",
+      "alt": "CMakeLists.txt → generator → target dependencies → program"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Prefer target-specific dependencies over global `-I` and `-l` flags."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Keep the build directory outside the source tree."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "compile_commands.json is not supported by every generator; check the selected one."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nBuild a local static library and executable with CMake targets.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --parallel",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "cpp_functions_basics_tr",
+  "title": "İşlev aşırı yüklemesi ve referans parametreleri",
+  "difficulty": "easy",
+  "testId": "cpp_test_functions_basics_tr",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/language/functions",
+    "https://en.cppreference.com/w/cpp/language/overload_resolution",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu derste C++ işlev aşırı yüklemesini, varsayılan argümanları ve referans parametrelerini öğreneceksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bir işlev, parametre ve dönüş türleriyle çağrı sözleşmesini belirler. Aşırı yükleme aynı adı farklı parametre listeleriyle kullanır; seçim argüman türlerine göre yapılır. Varsayılan argüman, çağrıda atlanan parametreyi tamamlar. Referans parametresi işlevin çağıranın nesnesini değiştirmesini sağlar.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Çıktıyı tahmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) { return width * height; }\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9 3",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Argüman türü uygun işlev sürümünü seçer; referans parametresi çağıranın değerini değiştirebilir.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_functions_basics_diagram",
+      "caption": "Argüman türü → işlev sürümü seçimi → sonuç",
+      "alt": "Argüman türü → işlev sürümü seçimi → sonuç"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "`area(3)` tam sayı sürümünü, `area(3.0)` double sürümünü seçer. Varsayılan argüman, uygun işlev sürümü seçildikten sonra uygulanır."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Aşırı yüklenmiş işlevleri ayırt edilebilir tutun ve referans parametresinin yan etkisini gözetin."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nvoid increment(int& value) { ++value; }\n\nint main() {\n    int value = 7;\n    increment(value);\n    std::cout << value << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "8",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Değiştirilmeyen büyük nesneleri `const` referansla alın; değişiklik gerekiyorsa referansı açıkça belirtin. İşlev içindeki yerel bir nesneye referans döndürmeyin."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nAşırı yüklemeyi aynı işlemin ilişkili biçimleri için kullanın. Referans parametresi çağıranın durumunu değiştirebilir; bu yan etki API’de açık olmalıdır.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic functions.cpp -o functions && ./functions",
+      "showCopyButton": true
+    }
+  ]
+}

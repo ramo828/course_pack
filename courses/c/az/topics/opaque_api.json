@@ -1,0 +1,99 @@
+{
+  "id": "c_opaque_api_az",
+  "title": "C-də qeyri-şəffaf göstəricilər və modul API",
+  "difficulty": "medium",
+  "testId": "c_test_opaque_api_az",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Tam quruluşu header-dən gizlədərək qeyri-şəffaf API yaratmağı, yaddaş sahibliyini və status kodları ilə xətaları idarə etməyi göstərin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`typedef struct Counter Counter;` başlıqda tamamlanmamış struktur tipini elan edir. İstifadəçi kodu `Counter *` göstəricisini saxlaya və API funksiyalarına ötürə bilər, lakin strukturun sahələrini görməz və `sizeof(Counter)` hesablaya bilməz. Quruluş yalnız `counter.c` daxilində tamamlanır. Yaratma funksiyası ayrılmış yaddaş olmadıqda `NULL` qaytarır; əməliyyatlar uğur üçün 1, uğursuzluq üçün 0 olan status qaytarır.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`main.c` sayğacı yaradır, yaratmanın uğurlu olub-olmadığını yoxlayır, əməliyyatı çağırır və yalnız uğur statusundan sonra nəticəni oxuyur. Çağıran kod yaratdığı obyektə görə məsuliyyət daşıyır və iş bitəndə API vasitəsilə yaddaşı azad edir. Nümunə `1` çap edir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_opaque_api_flow",
+      "caption": "İstifadəçi kodu Counter göstəricisini yalnız API-dən keçirir; counter.c gizli quruluşu, ayrılmanı, status kodlarını və məhv etməni idarə edir. Yaddaş sahibliyinin çağıranda olduğunu göstərin.",
+      "alt": "İstifadəçi kodu Counter göstəricisini yalnız API-dən keçirir; counter.c gizli quruluşu, ayrılmanı, status kodlarını və məhv etməni idarə edir. Yaddaş sahibliyinin çağıranda olduğunu göstərin."
+    },
+    {
+      "type": "text",
+      "text": "TƏTBİQİ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef COUNTER_H\n#define COUNTER_H\ntypedef struct Counter Counter;\nCounter *counter_create(void);\nvoid counter_destroy(Counter *counter);\nint counter_increment(Counter *counter);\nint counter_read(const Counter *counter, int *out_value);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\n#include <limits.h>\n#include <stdlib.h>\n\nstruct Counter { int value; };\n\nCounter *counter_create(void) {\n    Counter *counter = malloc(sizeof *counter);\n    if (counter == NULL) return NULL;\n    counter->value = 0;\n    return counter;\n}\n\nvoid counter_destroy(Counter *counter) { free(counter); }\n\nint counter_increment(Counter *counter) {\n    if (counter == NULL || counter->value == INT_MAX) return 0;\n    ++counter->value;\n    return 1;\n}\n\nint counter_read(const Counter *counter, int *out_value) {\n    if (counter == NULL || out_value == NULL) return 0;\n    *out_value = counter->value;\n    return 1;\n}\nEOF\n\ncat > main.c <<'EOF'\n#include \"counter.h\"\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    Counter *counter = counter_create();\n    if (counter == NULL) return EXIT_FAILURE;\n    int value;\n    if (!counter_increment(counter) || !counter_read(counter, &value)) {\n        counter_destroy(counter);\n        return EXIT_FAILURE;\n    }\n    printf(\"%d\\n\", value);\n    counter_destroy(counter);\n    return EXIT_SUCCESS;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nÇOX YAYILAN SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Strukturun tam tərifini header-ə qoyub daxili sahələri API-dən açmaq.\n• Yaratma funksiyası `NULL` qaytardıqda göstəricidən istifadə etmək.\n• Uğursuzluq statusunu nəzərə almadan çıxış dəyərini oxumaq.\n• API-nin yaratdığı obyektin yaddaşını azad etməyi unutmaq.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Header tamamlanmamış tip və funksiyaları elan edir; .c faylı quruluşu gizli saxlayır. Çağıran tərəf statusu yoxlayır və obyektin ömrünü API müqaviləsinə uyğun idarə edir.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "İstifadəçi kodu Counter göstəricisini yalnız API-dən keçirir; counter.c gizli quruluşu, ayrılmanı, status kodlarını və məhv etməni idarə edir. Yaddaş sahibliyinin çağıranda olduğunu göstərin."
+}

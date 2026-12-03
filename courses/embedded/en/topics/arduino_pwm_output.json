@@ -1,30 +1,111 @@
 {
-  "id": "arduino_pwm_output",
-  "title": "analogWrite and PWM: brightness and speed from a digital pin",
+  "id": "embedded_arduino_pwm_output_en",
+  "title": "PWM: brightness control from a digital output",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 22,
   "sources": [
-    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "PWM rapidly switches a digital output to control average power, which can dim an LED or control a suitable DC motor. On classic UNO, `analogWrite` usually produces PWM with a 0–255 duty range, not a true analog voltage. ESP32 configures PWM through its LEDC peripheral/API.\n\n",
-      "size": 16
+      "text": "LESSON OBJECTIVE\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Explain how PWM changes average output power in the UNO R3 example, and distinguish analogWrite behavior from a digital pin producing a steady analog voltage.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "HOW IT WORKS\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM rapidly switches a digital pin between HIGH and LOW. Changing the duty cycle changes average power delivered to a load; the pin still produces a digital waveform, not a DAC voltage. On UNO R3, `analogWrite` uses values from 0 to 255 and pins designated for PWM. On other boards, check that board’s documented pins, range, and frequency behavior.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_pwm_waveforms",
+      "caption": "Three PWM waveforms at the same frequency with 25%, 50%, and 75% duty cycles. Do not depict PWM as an analog output."
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The example gradually changes the duty value on UNO R3 PWM pin D9. If you connect an LED, select a current-limiting resistor for the actual part; do not power a motor from a GPIO pin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "constexpr uint8_t LED_PIN = 9;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(LED_PIN, 128);\n}",
+      "code": "const byte pwmPin = 9;\n\nvoid setup() {\n  pinMode(pwmPin, OUTPUT);\n}\n\nvoid loop() {\n  for (int duty = 0; duty <= 255; ++duty) {\n    analogWrite(pwmPin, duty);\n    delay(10);\n  }\n  for (int duty = 255; duty >= 0; --duty) {\n    analogWrite(pwmPin, duty);\n    delay(10);\n  }\n}",
       "showCopyButton": true
     },
     {
+      "type": "text",
+      "text": "\n\nCOMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Assuming every digital pin supports PWM.\n• Treating PWM as a true analog voltage output.\n• Assuming UNO R3 pin numbers and range apply to another board.\n• Omitting current limiting for an LED.\n• Connecting a motor directly to a GPIO output.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM changes the proportion of time a digital output is on. The UNO R3 example uses `analogWrite` values from 0 to 255; check other platforms independently.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
       "type": "warning",
-      "title": "Important note",
-      "text": "Use a pin that supports PWM and check each board's frequency and resolution rules. Do not power a motor from GPIO; use a driver and suitable external supply."
+      "title": "Safety and board compatibility",
+      "text": "Use this example only with a documented PWM output and a suitable LED circuit. Do not power a motor from GPIO; use an appropriate driver and power arrangement."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "PWM pins, frequency, and value range can depend on the board and platform. Check the board pinout before adapting the code."
     }
   ],
   "testId": "embedded_test_arduino_pwm_output_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Three PWM waveforms at the same frequency with 25%, 50%, and 75% duty cycles. Do not depict PWM as an analog output."
 }

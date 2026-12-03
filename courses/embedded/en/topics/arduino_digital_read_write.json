@@ -1,35 +1,97 @@
 {
-  "id": "arduino_digital_read_write",
+  "id": "embedded_arduino_digital_read_write_en",
   "title": "pinMode, digitalRead, and digitalWrite",
   "difficulty": "medium",
   "estimatedMinutes": 12,
   "sources": [
-    "https://docs.arduino.cc/language-reference/en/functions/digital-io/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Set a pin's direction with `pinMode`. `digitalRead` returns `HIGH` or `LOW`; `digitalWrite` sets an output level. `INPUT_PULLUP` enables a weak internal resistor, so a button between D2 and GND reads `LOW` when pressed.\n\n",
-      "size": 16
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "LESSON GOAL"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Use pinMode, digitalRead, and digitalWrite together: read a button state and control the LED_BUILTIN output.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "KEY CONCEPTS"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "pinMode configures a pin as INPUT, OUTPUT, or INPUT_PULLUP. digitalRead returns HIGH or LOW from a digital input; digitalWrite sets an output to HIGH or LOW. INPUT_PULLUP gives an open button input a defined HIGH level; a button between D2 and GND reads LOW when pressed.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "EXAMPLE CIRCUIT"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Connect the button between D2 and GND. The example controls the board’s built-in LED through LED_BUILTIN. If you use an external LED, add a suitable series current-limiting resistor and check the pin limits in the board documentation.\n\n"
     },
     {
       "type": "diagram",
       "id": "electronics_button_circuit",
-      "caption": "pinMode, digitalRead, and digitalWrite"
+      "caption": "Show the button between D2 and GND: HIGH when released and LOW when pressed. Mark the LED_BUILTIN output separately."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ARDUINO CODE"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "constexpr uint8_t BUTTON_PIN = 2;\nconstexpr uint8_t LED_PIN = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  bool pressed = digitalRead(BUTTON_PIN) == LOW;\n  digitalWrite(LED_PIN, pressed ? HIGH : LOW);\n}",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
       "showCopyButton": true
     },
     {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "CHECK"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "With the button released, the input reads HIGH and the LED is off; pressing it connects the input to GND, so the program treats LOW as pressed and turns the LED on.\n\n"
+    },
+    {
       "type": "warning",
-      "title": "Important note",
-      "text": "UNO commonly uses 5 V logic; ESP32 uses 3.3 V. Respect GPIO current limits and never connect an LED without a resistor."
+      "title": "COMMON MISTAKES",
+      "text": "A pin controlled with digitalWrite must be configured as OUTPUT. With INPUT_PULLUP, pressed is LOW; checking for HIGH instead reverses the intended logic. GPIO levels and limits vary by board, so check the board documentation."
+    },
+    {
+      "type": "tip",
+      "title": "SUMMARY",
+      "text": "pinMode sets a pin’s role, digitalRead reads an input level, and digitalWrite sets an output level. INPUT_PULLUP reads HIGH while released and LOW when a button connects the pin to GND."
     }
   ],
   "testId": "embedded_test_arduino_digital_read_write_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Show a button circuit between D2 and GND, released-HIGH/pressed-LOW logic, and the separate LED_BUILTIN output; keep pin mapping board-specific."
 }

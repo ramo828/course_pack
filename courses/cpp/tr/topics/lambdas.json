@@ -1,0 +1,112 @@
+{
+  "id": "cpp_lambdas_tr",
+  "title": "C++ lambda ifadeleri ve capture",
+  "difficulty": "medium",
+  "testId": "cpp_test_lambdas_tr",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/lambda",
+    "https://en.cppreference.com/cpp/algorithm/for_each",
+    "https://eel.is/c++draft/expr.prim.lambda"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Lambda ifadesi yazın, değişkenleri değerle veya başvuruyla capture edin ve yaşam süresini gözetin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Lambda, adlandırılmamış bir çağrılabilir nesne oluşturur. Capture listesi, gövdenin çevredeki değişkenleri nasıl aldığına karar verir. Değerle capture kopya saklar; başvuruyla capture özgün nesneye bağlanır. Lambda saklanıp daha sonra çağrılacaksa başvuruyla alınan nesne lambda kullanılana kadar yaşamalıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    const int factor = 3;\n    const auto scale = [factor](int value) { return factor * value; };\n    std::cout << \"scaled=\" << scale(4) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "scaled=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> values{1, 2, 3, 4};\n    int total = 0;\n    std::for_each(values.begin(), values.end(), [&total](int value) {\n        total += value;\n    });\n    std::cout << \"total=\" << total << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "total=10",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_lambdas_diagram_tr",
+      "caption": "capture listesi → lambda gövdesi → çağrılabilir nesne",
+      "alt": "capture listesi → lambda gövdesi → çağrılabilir nesne"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Uzun ömürlü bir lambda’da kısa ömürlü yerel değişkeni başvuruyla capture etmek dangling başvuru oluşturabilir."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Hiçbir değişken yakalanmıyorsa `[]` kullanın; listede yalnızca gereken değişkenleri belirtin."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "`[&]` tüm yerel değişkenleri başvuruyla yakalayabilir; lambda işlevin dışında saklanırsa yaşam süresi hatasına neden olabilir."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nDeğerle capture kopya oluşturur; başvuruyla capture özgün nesnenin yaşam süresini gerektirir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic lambdas.cpp -o lambdas && ./lambdas",
+      "showCopyButton": true
+    }
+  ]
+}

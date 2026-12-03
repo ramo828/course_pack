@@ -1,62 +1,62 @@
 {
   "id": "embedded_test_arduino_buzzer_en",
-  "title": "Buzzer: active/passive and creating melodies",
+  "title": "Buzzer: generating tones with Arduino",
   "questions": [
     {
       "id": "q1",
-      "topicId": "arduino_buzzer",
+      "topicId": "embedded_arduino_buzzer_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Buzzer: active/passive and creating melodies” correctly?",
+      "prompt": "What does `tone(pin, frequency, duration)` do?",
       "options": [
-        "LESSON GOAL Learn how to turn an LED on and off.",
-        "LESSON GOAL Learn to build circuits correctly on a breadboard.",
-        "LESSON OBJECTIVE In this lesson you will identify the most common components in an Arduino starter kit and understand their functions.",
-        "LESSON OBJECTIVE In this lesson you will learn arduino_buzzer ."
+        "It blocks the sketch for `duration` seconds, then plays a sound.",
+        "It sets a digital pin HIGH for `frequency` milliseconds.",
+        "It generates a square wave at `frequency` hertz; `duration`, if supplied, is in milliseconds.",
+        "It reads the buzzer's frequency and returns it as an integer."
       ],
-      "answer": "LESSON OBJECTIVE In this lesson you will learn arduino_buzzer .",
-      "explanation": "LESSON OBJECTIVE In this lesson you will learn arduino_buzzer ."
+      "answer": "It generates a square wave at `frequency` hertz; `duration`, if supplied, is in milliseconds.",
+      "explanation": "Arduino documents `tone()` as generating a 50% duty-cycle square wave. The frequency is measured in hertz and the optional duration in milliseconds; the function does not wait for playback to finish."
     },
     {
       "id": "q2",
-      "topicId": "arduino_buzzer",
+      "topicId": "embedded_arduino_buzzer_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Buzzer: active/passive and creating melodies” is accurate?",
+      "prompt": "How do you stop a tone that was started without a duration?",
       "options": [
-        "Before applying power, check the module's VCC, GND, and signal labels.",
-        "Simple but very important.",
-        "Middle area - every 5 pins connected vertically (separated by channel)",
-        "Breadboard - for building temporary circuits"
+        "Call `noTone(pin)` for the pin producing the tone.",
+        "Call `delay(0)` to let the sound finish.",
+        "Set the pin to `INPUT` without identifying the board's pin behavior.",
+        "Call `tone(pin, 0)`; zero frequency always stops the output."
       ],
-      "answer": "Before applying power, check the module's VCC, GND, and signal labels.",
-      "explanation": "Before applying power, check the module's VCC, GND, and signal labels."
+      "answer": "Call `noTone(pin)` for the pin producing the tone.",
+      "explanation": "The optional duration lets `tone()` end the output after a set time. Without it, the generated wave continues until `noTone()` is called for that pin."
     },
     {
       "id": "q3",
-      "topicId": "arduino_buzzer",
+      "topicId": "embedded_arduino_buzzer_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Buzzer: active/passive and creating melodies”?",
+      "prompt": "A tone is active on pin 8. What happens if the sketch immediately calls `tone(9, 660)`?",
       "options": [
-        "Arduino UNO (or similar)",
-        "Resistor (220Ω, 10kΩ) - current limiting and pull-up",
-        "Side rails (+/-) - connected horizontally along the length (power rails) RULES 1.",
-        "Verify the board input-voltage limit and module current requirements in their documentation."
+        "Both tones are mixed and play simultaneously.",
+        "The first tone moves from pin 8 to pin 9.",
+        "The first tone stops and the second starts automatically.",
+        "The second call has no effect; stop the tone on pin 8 before starting one on pin 9."
       ],
-      "answer": "Verify the board input-voltage limit and module current requirements in their documentation.",
-      "explanation": "Verify the board input-voltage limit and module current requirements in their documentation."
+      "answer": "The second call has no effect; stop the tone on pin 8 before starting one on pin 9.",
+      "explanation": "Arduino's reference allows only one generated tone at a time. When a tone is active on another pin, a call on the new pin has no effect; call `noTone(8)` before using pin 9."
     },
     {
       "id": "q4",
-      "topicId": "arduino_buzzer",
+      "topicId": "embedded_arduino_buzzer_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Buzzer: active/passive and creating melodies” lesson is correct?",
+      "prompt": "What happens immediately after `tone(buzzerPin, 880, 250)` is called?",
       "options": [
-        "Jumper wires SIMPLE EXPLANATION An LED only allows current to flow one way.",
-        "Use a suitable driver and separate supply if an external load exceeds the pin-current limit.",
-        "Push button - manual input",
-        "Use side rails for power (VCC/GND)"
+        "The sketch pauses for 250 milliseconds before executing the next statement.",
+        "The sketch continues; the tone output runs for the requested duration without blocking the call.",
+        "The sketch exits `loop()` and restarts automatically after the tone.",
+        "The buzzer is read once and the measured frequency is stored in `buzzerPin`."
       ],
-      "answer": "Use a suitable driver and separate supply if an external load exceeds the pin-current limit.",
-      "explanation": "Use a suitable driver and separate supply if an external load exceeds the pin-current limit."
+      "answer": "The sketch continues; the tone output runs for the requested duration without blocking the call.",
+      "explanation": "`tone()` is non-blocking: the sketch continues executing while the waveform is generated. A `delay()` would pause the sketch, but the optional duration does not."
     }
   ]
 }

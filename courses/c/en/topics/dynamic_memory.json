@@ -1,0 +1,120 @@
+{
+  "id": "c_dynamic_memory_en",
+  "title": "Dynamic memory in C",
+  "difficulty": "medium",
+  "testId": "c_test_dynamic_memory_en",
+  "sources": [
+    "https://en.cppreference.com/w/c/memory",
+    "https://en.cppreference.com/w/c/memory/malloc",
+    "https://en.cppreference.com/w/c/memory/realloc"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn dynamic allocation, ownership, and safe resource release.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`malloc` and `realloc` allocate dynamic storage; newly allocated storage is uninitialized. Check whether allocation succeeded, initialize elements before reading them, and keep ownership in one pointer. Release each successful allocation exactly once with `free`.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the output.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(3 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 2;\n    items[1] = 4;\n    items[2] = 6;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Both allocations are checked; the original owner is preserved if realloc fails.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_dynamic_memory_diagram",
+      "caption": "Allocate → check → use → release once",
+      "alt": "Allocate → check → use → release once"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "If `realloc` fails, the original block remains valid. Store the result in a temporary pointer first; assigning directly to the owning pointer can lose the original block and leak it."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "When a count comes from external input, check the multiplication in `count * sizeof *items` for overflow and enforce size limits. Do not use a pointer after `free` or free the same block twice."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(2 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 3;\n    items[1] = 4;\n    int *resized = realloc(items, 3 * sizeof *items);\n    if (resized == NULL) {\n        free(items);\n        return EXIT_FAILURE;\n    }\n    items = resized;\n    items[2] = 5;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Do not use a pointer after release, and check external sizes for overflow."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nCheck allocation results, initialize storage, preserve the original pointer on `realloc` failure, and release each allocation once.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic memory.c -o memory && ./memory",
+      "showCopyButton": true
+    }
+  ]
+}

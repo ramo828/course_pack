@@ -1,0 +1,104 @@
+{
+  "id": "c_translation_units_headers_az",
+  "title": "C-də tərcümə vahidləri, başlıq faylları və include qoruyucuları",
+  "difficulty": "medium",
+  "testId": "c_test_translation_units_headers_az",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/cpp/Once-Only-Headers.html",
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Başlıq faylında elanları saxlamağı, include qoruyucularının təkrar daxil edilməni necə dayandırdığını və bir neçə C faylının ayrıca qurulub link edilməsini izah edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Preprosessor başlıq faylının mətnini onu daxil edən .c mənbəyinə genişləndirir; nəticədə hər .c faylı ayrıca tərcümə vahidi kimi kompilyasiya olunur. Başlıqda adətən paylaşılan elanlar və makrolar olur, funksiyanın xarici tərif isə bir .c faylında yerləşir. Include qoruyucusu eyni başlığın bir tərcümə vahidində təkrar işlənməsinin qarşısını alır; o, fərqli .c fayllarındakı təkrar xarici tərifləri aradan qaldırmır.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Nümunədə `counter.h` yalnız sayğac funksiyasını elan edir. `counter.c` funksiyanı bir dəfə müəyyənləşdirir, `main.c` isə həmin elandan istifadə edir. Hər iki mənbə obyekt faylına kompilyasiya olunur, sonra link mərhələsi onları icra faylında birləşdirir. Gözlənilən çıxış: `1 2`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_translation_units_pipeline",
+      "caption": "counter.h elanı main.c və counter.c fayllarına daxil edilir; hər .c ayrıca obyekt faylına çevrilir və linker obyektləri birləşdirir. Təkrar daxil edilən header qoruyucusu bir tərcümə vahidində məzmunu yalnız bir dəfə saxlayır.",
+      "alt": "counter.h elanı main.c və counter.c fayllarına daxil edilir; hər .c ayrıca obyekt faylına çevrilir və linker obyektləri birləşdirir. Təkrar daxil edilən header qoruyucusu bir tərcümə vahidində məzmunu yalnız bir dəfə saxlayır."
+    },
+    {
+      "type": "text",
+      "text": "ÇOX YAYILAN SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Header qoruyucusunun linker səviyyəsində təkrar tərifləri gizlətdiyini düşünmək.\n• Xarici funksiyanın gövdəsini onu daxil edən hər .c faylında yenidən yaratmaq.\n• Funksiya prototipini və funksiyanın tərifini eyni anlayış saymaq.\n• Yalnız `main.c` faylını link edib `counter.c`-ni buraxmaq.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "TƏTBİQİ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "cat > counter.h <<'EOF'\n#ifndef C_COUNTER_H\n#define C_COUNTER_H\nint counter_next(void);\n#endif\nEOF\n\ncat > counter.c <<'EOF'\n#include \"counter.h\"\nstatic int value;\nint counter_next(void) { return ++value; }\nEOF\n\ncat > main.c <<'EOF'\n#include <stdio.h>\n#include \"counter.h\"\n#include \"counter.h\"\nint main(void) {\n    int first = counter_next();\n    int second = counter_next();\n    printf(\"%d %d\\n\", first, second);\n    return 0;\n}\nEOF\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c counter.c -o counter.o\ngcc -std=c17 -Wall -Wextra -Wpedantic -Werror -c main.c -o main.o\ngcc counter.o main.o -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nYEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Başlıq faylı paylaşılan elan verir; include qoruyucusu onu bir tərcümə vahidində təkrar emaldan qoruyur. Ayrı .c faylları ayrıca kompilyasiya edilir və obyekt faylları link mərhələsində birləşdirilir.\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Prototipi header-də, xarici funksiyanın tək tərifini isə bir .c faylında saxlayın. Include qoruyucusunun unikal makro adından istifadə edin."
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "counter.h elanı main.c və counter.c fayllarına daxil edilir; hər .c ayrıca obyekt faylına çevrilir və linker obyektləri birləşdirir. Təkrar daxil edilən header qoruyucusu bir tərcümə vahidində məzmunu yalnız bir dəfə saxlayır."
+}

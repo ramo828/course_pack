@@ -1,0 +1,120 @@
+{
+  "id": "c_arrays_basics_en",
+  "title": "Arrays and safe indexing",
+  "difficulty": "easy",
+  "testId": "c_test_arrays_basics_en",
+  "sources": [
+    "https://en.cppreference.com/w/c/language/array",
+    "https://en.cppreference.com/w/c/types/size_t",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn to count a C array, access its elements with valid indices, and pass its length explicitly to a function.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "CORE EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C array indices start at zero. A three-element array has valid indices 0, 1, and 2. In a function parameter, an array is adjusted to a pointer, so pass the element count separately. The `sizeof` technique measures the array only where it is still an array.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE CODE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PREDICT: What does the program print?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    const size_t count = sizeof values / sizeof values[0];\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Every index is valid here because the loop stops before `count`.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_arrays_basics_diagram",
+      "caption": "Valid indices: 0 through count − 1.",
+      "alt": "Valid indices: 0 through count − 1."
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Even if a function parameter is written with array syntax, the function does not receive the element count automatically. Access such as `values[3]` is out-of-bounds and has undefined behavior; keep indices below `count`."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Compute an array count by dividing its total size by one element’s size: `sizeof values / sizeof values[0]`. Do not use this expression on a function parameter that has become a pointer."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int sum_values(const int values[], size_t count) {\n    int sum = 0;\n    for (size_t i = 0; i < count; ++i) {\n        sum += values[i];\n    }\n    return sum;\n}\n\nint main(void) {\n    const int values[] = {2, 4, 6};\n    printf(\"%d\\n\", sum_values(values, 3));\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Security note",
+      "text": "Out-of-bounds reads and writes have undefined behavior in C. Validate external lengths before using them and account for multiplication overflow in size calculations."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nKeep array accesses within bounds, carry the element count explicitly, and use `i < count` in loops.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic arrays.c -o arrays && ./arrays",
+      "showCopyButton": true
+    }
+  ]
+}

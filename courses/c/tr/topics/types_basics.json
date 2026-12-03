@@ -1,0 +1,120 @@
+{
+  "id": "c_types_basics_tr",
+  "title": "C temel sayısal türleri",
+  "difficulty": "easy",
+  "testId": "c_test_types_basics_tr",
+  "sources": [
+    "https://en.cppreference.com/c/language/arithmetic_types",
+    "https://en.cppreference.com/c/types/limits",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu derste sayısal türleri, biçim uyumunu, `auto` ve taşma kurallarını güvenli örneklerle öğreneceksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C’de sayısal türler değer aralığını ve ifadelerin nasıl hesaplandığını belirler. `int` tam sayılar, `double` kesirli değerler içindir. `unsigned` türler modüler biçimde sarar; işaretli taşmaya güvenilmez. `char` türünün işaretli olup olmadığı uygulamaya bağlıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Önce çıktıyı tahmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 3;\n    double ratio = 1.5;\n    printf(\"%d %.1f\\n\", count, ratio);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "3 1.5",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Tam sayı ve `double`, uygun biçimlerle yazdırılır.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_types_basics_diagram",
+      "caption": "Tür → aralık → geçerli işlemler",
+      "alt": "Tür → aralık → geçerli işlemler"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "`printf` biçimi, argümanın türüyle eşleşmelidir: `int` için `%d`, `double` için `%f` ve hassasiyet biçimi. Tür dönüşümü değer kaybına veya değişikliğe yol açabilir."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "`unsigned char`, en büyük değerinden sonra modüler aritmetik ile sıfıra döner. En büyük değeri `UCHAR_MAX` ile bulun; 255 varsaymayın."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nint main(void) {\n    unsigned char value = UCHAR_MAX;\n    value = (unsigned char)(value + 1U);\n    printf(\"%u\\n\", (unsigned)value);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "0",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "İşaretli tam sayı aralığının dışına taşma tanımsız davranıştır. Dış girdileri doğrulayın, dönüşüm aralığını göz önünde bulundurun ve biçim dizelerini türe uygun seçin."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nTam ve kesirli değerler için uygun türü seçin, işaretli taşmadan kaçının ve sınırları başlık dosyası sabitleriyle doğrulayın.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic types.c -o types && ./types",
+      "showCopyButton": true
+    }
+  ]
+}

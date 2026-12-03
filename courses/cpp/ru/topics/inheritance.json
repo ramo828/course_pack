@@ -1,0 +1,112 @@
+{
+  "id": "cpp_inheritance_ru",
+  "title": "Наследование и виртуальный полиморфизм в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_inheritance_ru",
+  "sources": [
+    "https://eel.is/c++draft/class.virtual",
+    "https://en.cppreference.com/cpp/language/derived_class",
+    "https://en.cppreference.com/cpp/language/virtual"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите виртуальный вызов в базовом и производном классах, проверку override и назначение виртуального деструктора.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Открытое наследование позволяет использовать производный объект через интерфейс базового класса. Виртуальный вызов через ссылку или указатель на базовый класс выбирает переопределение динамического типа объекта. Спецификатор override помогает обнаружить ошибки сигнатуры при компиляции. Для удаления через указатель на базовый класс нужен виртуальный деструктор.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nclass Shape {\npublic:\n    virtual int area() const = 0;\n    virtual ~Shape() = default;\n};\n\nclass Rectangle final : public Shape {\npublic:\n    Rectangle(int width, int height) : width_(width), height_(height) {}\n    int area() const override { return width_ * height_; }\nprivate:\n    int width_;\n    int height_;\n};\n\nvoid print_area(const Shape& shape) {\n    std::cout << \"area=\" << shape.area() << '\\n';\n}\n\nint main() {\n    const Rectangle rectangle(3, 4);\n    print_area(rectangle);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "area=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nstruct Base {\n    virtual ~Base() { std::cout << \"base destroyed\\n\"; }\n};\n\nstruct Derived final : Base {\n    ~Derived() override { std::cout << \"derived destroyed\\n\"; }\n};\n\nint main() {\n    {\n        std::unique_ptr<Base> object = std::make_unique<Derived>();\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "derived destroyed\nbase destroyed",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_inheritance_diagram_ru",
+      "caption": "ссылка Shape → виртуальный area() → Rectangle::area()",
+      "alt": "ссылка Shape → виртуальный area() → Rectangle::area()"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Копирование производного объекта в базовый по значению может привести к срезке производной части. Для полиморфных вызовов используйте ссылку или указатель."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Создавайте абстрактный интерфейс с чисто виртуальной функцией (`= 0`). Используйте override и final, чтобы явно выразить намерение."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "Удаление производного объекта через базовый указатель без виртуального деструктора некорректно. Используйте владение RAII, например std::unique_ptr."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nДля виртуального вызова используйте ссылку на базовый класс, помечайте переопределения и делайте базовый деструктор виртуальным.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic inheritance.cpp -o inheritance && ./inheritance",
+      "showCopyButton": true
+    }
+  ]
+}

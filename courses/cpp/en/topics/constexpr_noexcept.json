@@ -1,0 +1,69 @@
+{
+  "id": "cpp_constexpr_noexcept_en",
+  "title": "C++ constexpr and noexcept",
+  "difficulty": "medium",
+  "testId": "cpp_test_constexpr_noexcept_en",
+  "sources": [
+    "https://eel.is/c++draft/expr.const",
+    "https://eel.is/c++draft/dcl.constexpr",
+    "https://eel.is/c++draft/except.spec"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Use `constexpr` for constant-expression evaluation and understand how `noexcept` states a function's exception behavior.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A `constexpr` function can be evaluated as part of a constant expression when the call and its arguments meet the constant-expression rules. The keyword does not guarantee that every call is evaluated at compile time: the same function can also be called at runtime with a non-constant argument. Contexts such as `static_assert` do require a compile-time constant expression.\n\n`noexcept` declares that a function will not let an exception escape. If an exception does escape such a function, `std::terminate` is called. Use `noexcept` only when the function can honor that contract. The `noexcept(expression)` operator checks at compile time whether an expression can throw; its operand is not evaluated.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nconstexpr int square(int value) {\n    return value * value;\n}\n\nvoid cleanup() noexcept {}\n\nstatic_assert(square(4) == 16, \"square must be a constant expression\");\n\nint main() {\n    int runtime_value = 5;\n    std::cout << square(runtime_value) << ' '\n              << std::boolalpha << noexcept(cleanup()) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "The output is `25 true`. `static_assert` checks a constant call, while a call with a non-constant argument is evaluated at runtime. `noexcept(cleanup())` reports that the call is non-throwing without calling `cleanup()`.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Assuming every call to a `constexpr` function runs at compile time.\n• Forgetting that `static_assert` requires a constant expression.\n• Treating `noexcept` as a mechanism that catches exceptions.\n• Declaring a function `noexcept` without checking whether a runtime exception could escape.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`constexpr` permits constant-expression evaluation; `noexcept` states a contract about exception behavior. Use each only when it matches what the code can actually do."
+    }
+  ]
+}

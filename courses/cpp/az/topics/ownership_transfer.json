@@ -1,0 +1,120 @@
+{
+  "id": "cpp_ownership_transfer_az",
+  "title": "C++-da unikal sahiblik və köçürmə",
+  "difficulty": "medium",
+  "testId": "cpp_test_ownership_transfer_az",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+    "https://en.cppreference.com/w/cpp/language/raii",
+    "https://en.cppreference.com/w/cpp/container/vector"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə yaddaşın dinamik ayrılmasını, sahiblik qaydasını və resursun təhlükəsiz buraxılmasını öyrənəcəksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "RAII resursun ömrünü obyektin ömrünə bağlayır. `std::unique_ptr` resursa tək sahiblik edir; köçürmə sahibliyi başqa obyektə verir. `std::vector` element yaddaşını, o cümlədən ağıllı göstəriciləri idarə edə bilər.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Çıxışı təxmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto source = std::make_unique<int>(7);\n    auto target = std::move(source);\n    std::cout << *target << ' ' << static_cast<bool>(source) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7 0",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Köçürmə sahibliyi hədəfə ötürür; köçürülmüş mənbə istifadə edilmir.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_ownership_transfer_diagram",
+      "caption": "Sahib → köçürmə → yeni sahib → təmizləmə",
+      "alt": "Sahib → köçürmə → yeni sahib → təmizləmə"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Köçürmədən sonra mənbə `unique_ptr` boş olur; yalnız yeni sahib resursu istifadə edir. `std::move` özü resursu köçürmür, köçürmə əməliyyatına icazə verir."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Xam `new` və `delete` əvəzinə `std::make_unique` və standart konteynerlərdən istifadə edin. Ayırma uğursuzluğu `std::bad_alloc` yarada bilər; RAII çıxış və istisna yollarında təmizləməni qoruyur."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    std::vector<std::unique_ptr<int>> values;\n    values.push_back(std::make_unique<int>(4));\n    values.push_back(std::make_unique<int>(6));\n    std::cout << *values[0] + *values[1] << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "10",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Xam yaddaş idarəsi əvəzinə unikal sahiblikdən istifadə edin; yalnız bir obyekt resursu idarə etməlidir."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nSahibliyi açıq göstərin, unikal sahib göstəricini köçürün və köçürülmüş mənbəni dereferensiya etməyin. Eyni resursu iki sahibə verməyin.\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic memory.cpp -o memory && ./memory",
+      "showCopyButton": true
+    }
+  ]
+}

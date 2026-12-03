@@ -1,0 +1,93 @@
+{
+  "id": "c_const_restrict_az",
+  "title": "C-də const və restrict: giriş müqavilələri",
+  "difficulty": "medium",
+  "testId": "c_test_const_restrict_az",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://en.cppreference.com/w/c/language/const",
+    "https://en.cppreference.com/w/c/language/restrict"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const` kvalifikatorunun yazma imkanına necə təsir etdiyini və `restrict` göstəricisinin çağıran tərəfə hansı alias müqaviləsini qoyduğunu izah edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const float *p` həmin göstərici vasitəsilə obyektin dəyişdirilməsini qadağan edir; bu, obyektə başqa dəyişdirilə bilən göstəricilərin mövcudluğunu aradan qaldırmır. C99-dan etibarən mövcud olan `restrict` isə müəyyən blok icrası zamanı dəyişdirilən obyektə girişlərin məhdudlaşdırılmış göstərici əlaqəsinə uyğun olacağı barədə proqramçı müqaviləsidir. Bu müqaviləni pozmaq müəyyən alias hallarında müəyyən edilməmiş davranış yarada bilər. O, avtomatik sürət artımına zəmanət vermir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Vektorların cəmlənməsi funksiyası iki giriş massivini oxuyur və nəticəni çıxış massivinə yazır. Çağırışda `left`, `right` və `output` ayrı massivlərdir; buna görə dəyişdirilən çıxış elementlərinə giriş massivləri vasitəsilə də giriş edilmir. Nəticə `11.0 22.0 33.0` olur.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_const_restrict_dataflow",
+      "caption": "İki ayrı const giriş massivi bir funksiyaya verilir; funksiya onları oxuyur və ayrı restrict çıxış massivinə yazır. Göstəricilərin rolunu və giriş-çıxışın üst-üstə düşməməli olduğu fərziyyəni qeyd edin.",
+      "alt": "İki ayrı const giriş massivi bir funksiyaya verilir; funksiya onları oxuyur və ayrı restrict çıxış massivinə yazır. Göstəricilərin rolunu və giriş-çıxışın üst-üstə düşməməli olduğu fərziyyəni qeyd edin."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void add_vectors(size_t count,\n                       const float * restrict left,\n                       const float * restrict right,\n                       float * restrict output) {\n    for (size_t i = 0; i < count; ++i) {\n        output[i] = left[i] + right[i];\n    }\n}\n\nint main(void) {\n    const float left[] = {1.0f, 2.0f, 3.0f};\n    const float right[] = {10.0f, 20.0f, 30.0f};\n    float output[3];\n    add_vectors(3, left, right, output);\n    printf(\"%.1f %.1f %.1f\\n\", output[0], output[1], output[2]);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nÇOX YAYILAN SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• `const`-un bütün aliaslar vasitəsilə obyektin dəyişməsini qeyri-mümkün etdiyini düşünmək.\n• `restrict`-i runtime yoxlaması və ya sürət zəmanəti saymaq.\n• Giriş və çıxış massivlərini üst-üstə salıb nümunədəki müqaviləni qoruduğunu güman etmək.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const` bir giriş yolu ilə yazmağı məhdudlaşdırır. `restrict` isə dəyişdirilən obyektlərə giriş üçün alias müqaviləsi yaradır; çağıran tərəf bu şərtə əməl etməlidir.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "İki ayrı const giriş massivi bir funksiyaya verilir; funksiya onları oxuyur və ayrı restrict çıxış massivinə yazır. Göstəricilərin rolunu və giriş-çıxışın üst-üstə düşməməli olduğu fərziyyəni qeyd edin."
+}

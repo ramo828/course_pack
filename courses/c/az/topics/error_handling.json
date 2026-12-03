@@ -1,0 +1,81 @@
+{
+  "id": "c_error_handling_az",
+  "title": "C-də giriş xətalarının və errno-nun idarəsi",
+  "difficulty": "medium",
+  "testId": "c_test_error_handling_az",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Onluq mətni `strtol` ilə çevirməyi, çevrilmə və diapazon xətalarını yoxlamağı, status kodu ilə nəticə qaytarmağı öyrənin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`strtol` çevrilmiş ədədi qaytarır və son oxunan simvoldan sonrakı ünvanı `end` göstəricisinə yazır. Heç bir rəqəm çevrilməyibsə, `end` başlanğıc göstəricisinə bərabər olur. Diapazon aşılırsa, `errno` `ERANGE` qiymətini alır. `errno` əvvəlki əməliyyatdan qalmış ola bildiyi üçün çağırışdan qabaq onu sıfırlayın. Bu nümunə başlanğıc boşluqlara icazə verir, lakin çevrilmiş hissədən sonra əlavə simvolları rədd edir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nint parse_decimal(const char *text, long *out_value) {\n    if (text == NULL || out_value == NULL) return 0;\n    errno = 0;\n    char *end = NULL;\n    long value = strtol(text, &end, 10);\n    if (end == text || *end != '\\0' || errno == ERANGE) return 0;\n    *out_value = value;\n    return 1;\n}\n\nint main(void) {\n    long value;\n    if (parse_decimal(\"42\", &value)) {\n        printf(\"value=%ld\\n\", value);\n    }\n    if (!parse_decimal(\"42x\", &value)) {\n        puts(\"invalid input\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Nəticə: `value=42` və `invalid input`. Çıxış göstəricisi yalnız bütün yoxlamalar keçdikdən sonra dəyişdirilir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_error_handling_flow_az",
+      "caption": "Mətni yoxla → errno-nu sıfırla → strtol çağır → son göstəricini və ERANGE-ni yoxla → dəyəri qəbul et və ya rədd et",
+      "alt": "Mətni yoxla → errno-nu sıfırla → strtol çağır → son göstəricini və ERANGE-ni yoxla → dəyəri qəbul et və ya rədd et"
+    },
+    {
+      "type": "text",
+      "text": "ÇOX YAYILAN SƏHVLƏR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• `errno`-nu sıfırlamadan yoxlayıb əvvəlki xətanı yeni çağırışa aid etmək.\n• Çevrilmənin baş tutmadığını yoxlamamaq.\n• Diapazon xətasında qaytarılan sərhəd dəyərini adi nəticə kimi qəbul etmək.\n• Son göstəricidən sonra qalan simvolları nəzərə almamaq.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`strtol` nəticəsini statusla qoruyun: `errno`-nu əvvəlcədən təmizləyin, çevrilməni, `ERANGE`-ni və son simvolları yoxlayın.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Mətn çevirməsinin addımlarını göstərin: giriş yoxlaması, errno-nun sıfırlanması, strtol, son göstərici və diapazon yoxlaması, sonra uğur və ya xəta statusu."
+}

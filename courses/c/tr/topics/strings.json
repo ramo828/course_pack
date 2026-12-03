@@ -1,0 +1,112 @@
+{
+  "id": "c_strings_tr",
+  "title": "C dizeleri ve sınırları",
+  "difficulty": "medium",
+  "testId": "c_test_strings_tr",
+  "sources": [
+    "https://en.cppreference.com/c/string/byte/strcmp",
+    "https://en.cppreference.com/c/string/byte/strlen",
+    "https://en.cppreference.com/c/io/snprintf"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "NUL ile sonlandırılan dizelerin uzunluğunu ve karşılaştırmasını anlamak, arabellek sınırını aşmadan metin kopyalamak.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C dizgesi NUL (\\0) ile biten char elemanları dizisidir. strlen sonlandırıcıdan önceki bayt sayısını verir; sizeof dizi nesnesinin toplam boyutunu verebilir. strcmp karşılaştırma sonucunun işaretini tanımlar; sıfır eşitlik demektir. Her işlev için bellekte NUL bulunduğundan emin olun.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char word[] = \"cat\";\n    printf(\"length=%zu\\n\", strlen(word));\n    if (strcmp(word, \"cat\") == 0) {\n        puts(\"same\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "length=3\nsame",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    const char source[] = \"C strings\";\n    char destination[16];\n    int length = snprintf(destination, sizeof destination, \"%s\", source);\n    if (length < 0 || (size_t)length >= sizeof destination) {\n        return 1;\n    }\n    puts(destination);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "C strings",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_strings_diagram_tr",
+      "caption": "char dizisi + son NUL → strlen / strcmp → sınırlı snprintf",
+      "alt": "char dizisi + son NUL → strlen / strcmp → sınırlı snprintf"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "NUL içermeyen bir char dizisini strlen, strcmp veya %s ile kullanmak dizi sınırlarının dışına okuma yapabilir. C’de dizeleri karşılaştırmak için == değil, strcmp kullanılır."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "snprintf negatif değer döndürürse hata vardır; sonuç arabellek boyutuna eşit veya büyükse çıktı kesilmiştir. Her iki durumda da eksik metni başarılı kabul etmeyin."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Sınır denetimi olmayan strcpy ve strcat kullanmayın. Kullanıcı metninin boyutunu doğrulayın ve biçim dizgesini sabit tutun; taşan yazma belleği bozabilir."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nNUL sonlandırıcısını, dizi boyutunu ve snprintf sonucunu denetleyin; dizeleri == ile karşılaştırmayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic strings.c -o strings && ./strings",
+      "showCopyButton": true
+    }
+  ]
+}

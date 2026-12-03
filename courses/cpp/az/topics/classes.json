@@ -1,0 +1,120 @@
+{
+  "id": "cpp_classes_az",
+  "title": "Siniflər, obyektlər və Rule of Zero",
+  "difficulty": "medium",
+  "testId": "cpp_test_classes_az",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/class",
+    "https://en.cppreference.com/cpp/language/raii",
+    "https://en.cppreference.com/cpp/container/vector"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə siniflər, konstruktorlar, üzv funksiyalar və Rule of Zero yanaşmasını öyrənəcəksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Sinif məlumatı və onunla işləyən funksiyaları bir tipdə birləşdirir. Konstruktor obyekti ilkin vəziyyətə gətirir; `const` üzv funksiya obyekti dəyişdirmədiyini bildirir. Rule of Zero: resursları artıq idarə edən üzvlər seçin və xüsusi kopiya/yerdəyişmə/yıxıcı funksiyalar yazmağa ehtiyac yaratmayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Proqram nə çap edir?\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nclass Counter {\npublic:\n    explicit Counter(int initial) : value_(initial) {}\n    void increment() { ++value_; }\n    int value() const { return value_; }\nprivate:\n    int value_;\n};\n\nint main() {\n    Counter counter(4);\n    counter.increment();\n    std::cout << counter.value() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "5",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Sinif `std::vector` üzvü ilə resursu idarə edir və xüsusi destructor yazmır.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_classes_diagram",
+      "caption": "Sinif: şəxsi vəziyyət + ictimai əməliyyatlar",
+      "alt": "Sinif: şəxsi vəziyyət + ictimai əməliyyatlar"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Xam göstərici ilə sahiblik idarə etmək ikiqat silinmə və sızma riskini yaradır. Resursları `std::vector` və ağıllı göstəricilər kimi RAII üzvlərinə həvalə edin."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Məlumatı `private` saxlayıb dəyişiklik üçün ictimai üzv funksiyalar yaradın. `explicit` konstruktorun təsadüfi dolayı çevrilməsini məhdudlaşdırır."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nclass Scoreboard {\npublic:\n    void add(int score) { scores_.push_back(score); }\n    int total() const {\n        int result = 0;\n        for (int score : scores_) { result += score; }\n        return result;\n    }\nprivate:\n    std::vector<int> scores_;\n};\n\nint main() {\n    Scoreboard board;\n    board.add(3);\n    board.add(6);\n    std::cout << board.total() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Rule of Zero yalnız üzvlərin sahiblik və resurs ömrünü düzgün idarə etdiyi zaman işləyir; xam resurs sahibliyini gizlətmir."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nSinif nümunəsi obyekt adlanır. Əvvəl sadə dəyər tiplərindən və RAII üzvlərindən istifadə edin; yalnız zərurət olduqda xüsusi kopiya/yerdəyişmə əməliyyatlarını yazın.\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic classes.cpp -o classes && ./classes",
+      "showCopyButton": true
+    }
+  ]
+}

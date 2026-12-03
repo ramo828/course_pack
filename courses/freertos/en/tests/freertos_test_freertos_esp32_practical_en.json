@@ -10,8 +10,8 @@
       "options": [
         "Each task consumes stack; priority affects scheduler choices.",
         "The scheduler runs tasks; `vTaskDelay` lets other work use the CPU.",
-        "The queue copies each reading by value; the sensor task sends twice a second and `loop()` prints received items. Replace `A0` with an ADC-capable pin on the exact board.",
-        "Start with a simple `loop()`; add tasks only for independent work with distinct timing needs."
+        "Start with a simple `loop()`; add tasks only for independent work with distinct timing needs.",
+        "The queue copies each reading by value; the sensor task sends twice a second and `loop()` prints received items. Replace `A0` with an ADC-capable pin on the exact board."
       ],
       "answer": "The queue copies each reading by value; the sensor task sends twice a second and `loop()` prints received items. Replace `A0` with an ADC-capable pin on the exact board.",
       "explanation": "The queue copies each reading by value; the sensor task sends twice a second and `loop()` prints received items. Replace `A0` with an ADC-capable pin on the exact board.\nWhy: Arduino-ESP32 Core includes the FreeRTOS kernel; no separate RTOS library is required. A sensor task puts readings into a queue, and `loop()` receives and prints them. This separates acquisition from output and avoids an unprotected shared variable. A classic UNO's standard sketch environment does not provide the same task API; check for a compatible RTOS port and its memory cost on other boards."
@@ -22,8 +22,8 @@
       "type": "multiple_choice",
       "prompt": "When applying “FreeRTOS on Arduino-ESP32: sensor task and queue” in a project, which action is recommended?",
       "options": [
-        "Practical sequence: create the queue, check task creation, read the sensor in the task, send with a timeout, receive in `loop()`, and define full-queue behavior. Use `xTaskCreatePinnedToCore` only for a measured reason; pinning does not automatically make work faster. ESP-IDF SMP scheduling and Arduino-ESP32 API behavior depend on version.",
         "An infinite task should block or wait periodically so it does not monopolize the CPU.",
+        "Practical sequence: create the queue, check task creation, read the sensor in the task, send with a timeout, receive in `loop()`, and define full-queue behavior. Use `xTaskCreatePinnedToCore` only for a measured reason; pinning does not automatically make work faster. ESP-IDF SMP scheduling and Arduino-ESP32 API behavior depend on version.",
         "The scheduler runs tasks; `vTaskDelay` lets other work use the CPU.",
         "Start with a simple `loop()`; add tasks only for independent work with distinct timing needs."
       ],

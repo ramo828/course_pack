@@ -1,0 +1,120 @@
+{
+  "id": "cpp_functions_basics_ru",
+  "title": "Функции, перегрузка и параметры-ссылки",
+  "difficulty": "easy",
+  "testId": "cpp_test_functions_basics_ru",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/language/functions",
+    "https://en.cppreference.com/w/cpp/language/overload_resolution",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите перегрузку функций C++, аргументы по умолчанию и параметры-ссылки.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Функция задаёт контракт вызова типами параметров и результата. Перегрузка использует одно имя с разными списками параметров; вариант выбирается по типам аргументов. Аргумент по умолчанию подставляется, если параметр пропущен. Параметр-ссылка позволяет изменить объект вызывающего кода.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите результат.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) { return width * height; }\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9 3",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Тип аргумента выбирает перегрузку; параметр-ссылка меняет значение вызывающего кода.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_functions_basics_diagram",
+      "caption": "Тип аргумента → выбор перегрузки → результат",
+      "alt": "Тип аргумента → выбор перегрузки → результат"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "`area(3)` выбирает перегрузку с целым аргументом, а `area(3.0)` — с `double`. Значение по умолчанию применяется после выбора подходящей перегрузки."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Делайте перегрузки различимыми и учитывайте побочные эффекты параметров-ссылок."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nvoid increment(int& value) { ++value; }\n\nint main() {\n    int value = 7;\n    increment(value);\n    std::cout << value << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "8",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Принимайте большие неизменяемые объекты по `const`-ссылке; изменение показывайте неконстантной ссылкой. Не возвращайте ссылку на локальный объект."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nИспользуйте перегрузки для связанных вариантов одной операции. Параметр-ссылка может изменить состояние вызывающего кода; это побочное действие должно быть очевидным.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic functions.cpp -o functions && ./functions",
+      "showCopyButton": true
+    }
+  ]
+}

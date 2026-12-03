@@ -1,0 +1,116 @@
+{
+  "id": "cpp_templates_en",
+  "title": "Function templates in C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_templates_en",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/templates",
+    "https://eel.is/c++draft/temp",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn how a function template uses a type parameter, how calls deduce that type, and how the compiler instantiates the function.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A template is a type-dependent code pattern for the compiler. At a call, the compiler deduces a suitable type argument and forms an instance for that type. A template requires only the operations its body uses; these examples need comparison or stream insertion.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Predict the result.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nT maximum(T left, T right) {\n    return left < right ? right : left;\n}\n\nint main() {\n    std::cout << maximum(4, 9) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_templates_diagram",
+      "caption": "The compiler forms a function instance for a concrete type from a template pattern.",
+      "alt": "The compiler forms a function instance for a concrete type from a template pattern."
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Passing different argument types to `maximum`, which uses one type parameter, commonly fails deduction. Convert values explicitly or define separate template parameters when mixed types are intended."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Template diagnostics can be long: find the earliest instantiation location and the operation that the type must support."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\ntemplate <typename First, typename Second>\nvoid print_pair(const First& first, const Second& second) {\n    std::cout << first << ':' << second << '\\n';\n}\n\nint main() {\n    print_pair(\"Ada\", 42);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Ada:42",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Do not let generic code turn unchecked user sizes into unbounded resource use; impose limits on user-controlled sizes. Test that invalid type arguments are rejected when you generalize type rules."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nTemplates parameterize reusable code by type; deduction uses compatible arguments, and the required operations must exist for that type.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic templates.cpp -o templates",
+      "showCopyButton": true
+    }
+  ]
+}

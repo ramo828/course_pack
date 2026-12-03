@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "esp32_rgb_builtin",
+      "topicId": "embedded_esp32_rgb_builtin_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “ESP32 built-in RGB LED: check the board first” correctly?",
+      "prompt": "Why check the exact ESP32 board before using built-in RGB LED code?",
       "options": [
-        "Deep sleep reduces power use in battery-powered ESP32 devices that wait for long periods.",
-        "A USB-C connector does not mean the chip supports USB HID.",
-        "Many ESP32 boards have no built-in RGB LED.",
-        "A Hall sensor detects magnetic fields."
+        "Every ESP32 board uses the same RGB LED pins.",
+        "The USB-C connector identifies whether RGB LED hardware is fitted.",
+        "LED hardware and `RGB_BUILTIN` availability depend on the board variant, so check its schematic.",
+        "Every ESP32 chip includes an RGB LED."
       ],
-      "answer": "Many ESP32 boards have no built-in RGB LED.",
-      "explanation": "Many ESP32 boards have no built-in RGB LED."
+      "answer": "LED hardware and `RGB_BUILTIN` availability depend on the board variant, so check its schematic.",
+      "explanation": "The chip family does not identify every component or pin on a development board. The exact board variant and schematic are the references for its LED hardware."
     },
     {
       "id": "q2",
-      "topicId": "esp32_rgb_builtin",
+      "topicId": "embedded_esp32_rgb_builtin_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “ESP32 built-in RGB LED: check the board first” is accurate?",
+      "prompt": "What does the Arduino-ESP32 `rgbLedWrite` function do?",
       "options": [
-        "Some boards use a USB-to-serial bridge only for flashing.",
-        "Most CPU and RAM state is lost",
-        "Where present, the LED may be addressable or a discrete RGB part with different pin/driver wiring.",
-        "Older original ESP32 chips had an internal Hall sensor and legacy APIs"
+        "It writes red, green, and blue channel values through the RGB LED API for a specified pin.",
+        "It reads three GPIO levels and returns an RGB color.",
+        "It scans the board and discovers the RGB LED pin automatically.",
+        "It configures a sensor pin as an input."
       ],
-      "answer": "Where present, the LED may be addressable or a discrete RGB part with different pin/driver wiring.",
-      "explanation": "Where present, the LED may be addressable or a discrete RGB part with different pin/driver wiring."
+      "answer": "It writes red, green, and blue channel values through the RGB LED API for a specified pin.",
+      "explanation": "The function accepts a pin and three channel values. The selected board variant and its hardware determine which pin is appropriate."
     },
     {
       "id": "q3",
-      "topicId": "esp32_rgb_builtin",
+      "topicId": "embedded_esp32_rgb_builtin_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “ESP32 built-in RGB LED: check the board first”?",
+      "prompt": "When should the example using `RGB_BUILTIN` and `rgbLedWrite` compile?",
       "options": [
-        "Certain ESP32-S2/S3 boards with native USB OTG can expose CDC and HID",
-        "selected RTC memory and wake sources can remain available.",
-        "families such as ESP32-S2/S3/C3 do not have the same integrated sensor.",
-        "`RGB_BUILTIN` and `rgbLedWrite` require a supporting Arduino-ESP32 version and board."
+        "Whenever the sketch includes `Arduino.h`, on every ESP32 board.",
+        "When the selected Arduino-ESP32 core and board variant provide the required API and `RGB_BUILTIN` definition.",
+        "On every Arduino-ESP32 version, regardless of board variant.",
+        "Only on boards with native USB."
       ],
-      "answer": "`RGB_BUILTIN` and `rgbLedWrite` require a supporting Arduino-ESP32 version and board.",
-      "explanation": "`RGB_BUILTIN` and `rgbLedWrite` require a supporting Arduino-ESP32 version and board."
+      "answer": "When the selected Arduino-ESP32 core and board variant provide the required API and `RGB_BUILTIN` definition.",
+      "explanation": "The example is guarded by `#if defined(RGB_BUILTIN)` and calls `rgbLedWrite`. Both the core API and the selected board variant must support those names."
     },
     {
       "id": "q4",
-      "topicId": "esp32_rgb_builtin",
+      "topicId": "embedded_esp32_rgb_builtin_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “ESP32 built-in RGB LED: check the board first” lesson is correct?",
+      "prompt": "What is the right next step if this example fails because `RGB_BUILTIN` is undefined?",
       "options": [
-        "Important note A compile error often means the board selection or core version does not provide this API.",
-        "A timer, supported GPIO, or sensors on some chips can wake the device.",
-        "Do not assume every ESP32 board includes one.",
-        "verify the exact board and Arduino core configuration."
+        "Copy a GPIO number from a different ESP32 board.",
+        "Remove the conditional so the missing macro can resolve itself.",
+        "Increase the RGB channel values and compile again.",
+        "Check the selected board package and exact board schematic; do not guess an LED GPIO."
       ],
-      "answer": "Important note A compile error often means the board selection or core version does not provide this API.",
-      "explanation": "Important note A compile error often means the board selection or core version does not provide this API."
+      "answer": "Check the selected board package and exact board schematic; do not guess an LED GPIO.",
+      "explanation": "A missing macro can mean that the selected variant does not expose this built-in LED API. Confirm the board and its documented pin assignment before changing the sketch."
     }
   ]
 }

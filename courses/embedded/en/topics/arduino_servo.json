@@ -1,45 +1,108 @@
 {
-  "id": "arduino_servo",
-  "title": "Servo motor (SG90) control",
+  "id": "embedded_arduino_servo_en",
+  "title": "Servo control with the Arduino Servo library",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_servo_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/libraries/servo/",
+    "https://raw.githubusercontent.com/arduino-libraries/Servo/master/README.adoc"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 22,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
+      "text": "LESSON OBJECTIVE\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
+      "text": "Explain how the Servo library attaches a control pin and sends position commands, and why actual travel and power requirements depend on the exact servo model.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_servo",
-      "size": 16,
+      "text": "HOW IT WORKS\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "Arduino’s `Servo` library sends control signals to compatible RC hobby servos. `attach()` selects the signal pin, while `write()` sends a position command to the library. A command value does not guarantee a calibrated mechanical angle; travel limits, power needs, and connector pinout vary by servo model.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
-      "id": "electronics_servo_wiring",
-      "caption": "Servo motor (SG90) control"
+      "id": "arduino_servo_control_boundary",
+      "caption": "Block diagram: Arduino Servo library → servo control input; show servo power only as a separate, datasheet-dependent path. Do not invent wire colors or voltage values."
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The example uses UNO R3 D9 for the servo signal and sends commands 45, 90, and 135 in sequence. These are library commands, not guaranteed physical angles. Before connecting hardware, check the library’s board support and the servo manufacturer’s pinout and power documentation.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <Servo.h>\n\nServo arm;\nconstexpr byte signalPin = 9;\n\nvoid setup() {\n  arm.attach(signalPin);\n}\n\nvoid loop() {\n  arm.write(45);\n  delay(1000);\n  arm.write(90);\n  delay(1000);\n  arm.write(135);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nCOMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Powering a servo from a GPIO output.\n• Assuming every servo uses the same wire colors and power requirements.\n• Treating `write(90)` as a guarantee of exactly 90° mechanical travel.\n• Forcing the mechanism against a hard stop.\n• Ignoring supply dips or board resets while the servo moves.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`attach()` selects the control pin; `write()` sends a position command. Check the exact servo documentation for travel and power, and do not power the servo from GPIO.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Safety and model check",
+      "text": "This lesson does not verify a specific SG90 manufacturer or electrical rating. Check the exact servo documentation for power, pinout, and mechanical limits; do not force the mechanism."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "`write()` is a software command; actual motion is limited by the servo’s calibration and mechanics."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Block diagram: Arduino Servo library → servo control input; show servo power only as a separate, datasheet-dependent path. Do not invent wire colors or voltage values."
 }

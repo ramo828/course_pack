@@ -1,45 +1,140 @@
 {
-  "id": "arduino_dht11",
-  "title": "Sıcaklık ve nem sensörü (DHT11/DHT22)",
+  "id": "embedded_arduino_dht11_tr",
+  "title": "DHT11/DHT22: sıcaklık ve bağıl nem",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_dht11_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://github.com/adafruit/DHT-sensor-library",
+    "https://github.com/adafruit/DHT-sensor-library/blob/master/examples/DHTtester/DHTtester.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
+      "text": "DERSİN AMACI\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "DHT sensörlerinin ne ölçtüğünü açıklayın, seçilen sensör ve kart için bağlantıyı belgelerden doğrulayın, Adafruit DHT kütüphanesiyle örnek okuma alın ve başarısız okumayı tanıyın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_dht11",
-      "size": 16,
+      "text": "NE ÖLÇER?\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "DHT11 ve DHT22 dijital sıcaklık ve bağıl nem sensörleridir. Aynı ailede olsalar da modele göre özellikler ve gereksinimler değişebilir. DHT_TYPE ayarı fiziksel sensörün tam modeliyle eşleşmelidir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "BAĞLANTIDAN ÖNCE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Tam modeli ve elinizdeki parçanın modül mü yoksa çıplak sensör mü olduğunu belirleyin. Pin sırasını, besleme ve lojik seviyelerini, gerekebilecek harici bileşenleri ilgili parçanın ve kartın belgelerinden doğrulayın. Tüm modüllerin aynı pin dizilimine ve devreye sahip olduğunu varsaymayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_dht_wiring",
-      "caption": "Sıcaklık ve nem sensörü (DHT11/DHT22)"
+      "caption": "Örnek bağlantı şemasıdır. Sensörün tam modeline ait pin sırasını ve elektrik gereksinimlerini üretici belgesinden doğrulayın."
+    },
+    {
+      "type": "text",
+      "text": "KÜTÜPHANE VE ÇALIŞILMIŞ ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Adafruit DHT sensor library kullanıyorsanız Arduino Library Manager üzerinden kütüphanenin gerektirdiği Adafruit Unified Sensor bağımlılığını da kurun. Örnek, kütüphanenin resmi test sketch’indeki API’yi temel alır. DHT_PIN örnek bir değerdir: kartınızda uygun dijital pini seçin; DHT_TYPE sensörün modeliyle eşleşsin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include \"DHT.h\"\n\n#define DHT_PIN 2 // Kartınıza uygun dijital pini seçin.\n#define DHT_TYPE DHT11 // Sensör DHT22 ise DHT22 seçin.\nDHT dht(DHT_PIN, DHT_TYPE);\n\nvoid setup() {\n  Serial.begin(9600);\n  dht.begin();\n}\n\nvoid loop() {\n  delay(2000); // Örnek bekleme süresi; aralığı sensör belgesinden doğrulayın.\n  const float humidity = dht.readHumidity();\n  const float temperature = dht.readTemperature();\n\n  if (isnan(humidity) || isnan(temperature)) {\n    Serial.println(\"Sensör okuması başarısız\");\n    return;\n  }\n\n  Serial.print(temperature);\n  Serial.print(\" C, bağıl nem: \");\n  Serial.print(humidity);\n  Serial.println(\" %\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEĞİ ANLAMA\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "setup() seri haberleşmeyi ve sensör kütüphanesini başlatır. loop() sıcaklık ile bağıl nemi okur. Başarısız okumada kütüphane NaN döndürebileceğinden değerleri yazdırmadan önce kontrol ederiz. İki saniyelik bekleme yalnızca bu örneğe aittir; ölçüm aralığını tam sensörün belgesine göre seçin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• DHT11 bağlıyken DHT22 seçmek veya tersini yapmak.\n• Pinleri ve kartın elektrik gereksinimlerini doğrulamadan güç vermek.\n• Kütüphanenin bağımlılığını kurmamak.\n• NaN ya da başka bir başarısız okuma göstergesini gerçek ölçüm saymak.\n• Sensör belgesini kontrol etmeden okuma sıklığını artırmak.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Tam model → belgelerle doğrulanmış bağlantı → doğru kütüphane ayarı → okumanın geçerliliğini kontrol etme. Bu sıra veriyi doğru yorumlamaya yardımcı olur.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Donanımı kontrol edin",
+      "text": "Şemadaki bağlantı her modül için evrensel bir pin haritası değildir. Gerçek pinleri ve elektrik gereksinimlerini tam modele ait üretici belgesinden doğrulayın."
+    },
+    {
+      "type": "tip",
+      "title": "Akılda tutun",
+      "text": "Sensörü başka bir karta taşıdığınızda pin numarasını ve elektriksel uyumluluğu yeniden doğrulayın."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "Örnek bağlantı şemasıdır. Sensörün tam modeline ait pin sırasını ve elektrik gereksinimlerini üretici belgesinden doğrulayın."
 }

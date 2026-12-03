@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “1-Wire: the DS18B20 temperature sensor” correctly?",
+      "prompt": "Several compatible DS18B20 sensors share one 1-Wire bus. How can the library select and read a particular sensor?",
       "options": [
-        "I2S carries digital audio using bit clock (BCLK), word select (WS/LRCLK), and data lines.",
-        "1-Wire connects compatible devices on one bus with few wires.",
-        "CAN is a noise-tolerant differential, message-based bus used in vehicle ECUs, industrial control, and robotics.",
-        "UART is asynchronous point-to-point serial using TX/RX and common ground"
+        "Connect every sensor to a separate OneWire data pin.",
+        "Select the sensor by its address and read it from the shared bus.",
+        "Set a separate UART baud rate for every sensor.",
+        "Leave the shared data line without a pull-up resistor."
       ],
-      "answer": "1-Wire connects compatible devices on one bus with few wires.",
-      "explanation": "1-Wire connects compatible devices on one bus with few wires."
+      "answer": "Select the sensor by its address and read it from the shared bus.",
+      "explanation": "Compatible devices can share one 1-Wire bus, and the library supports reading a particular sensor by address."
     },
     {
       "id": "q2",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “1-Wire: the DS18B20 temperature sensor” is accurate?",
+      "prompt": "In the example, how should the program handle `getTempCByIndex(0)` returning `DEVICE_DISCONNECTED_C`?",
       "options": [
-        "baud rates must match.",
-        "DS18B20 measures temperature digitally and has a unique identifier.",
-        "ESP32 calls its CAN 2.0 controller peripheral TWAI",
-        "It connects digital microphones, DACs, and audio codecs"
+        "Unconditionally convert the result to 0°C.",
+        "Print the result as an ordinary temperature reading.",
+        "Treat the sensor as disconnected and handle the result separately from a temperature reading.",
+        "Send an I2C request over the same pin."
       ],
-      "answer": "DS18B20 measures temperature digitally and has a unique identifier.",
-      "explanation": "DS18B20 measures temperature digitally and has a unique identifier."
+      "answer": "Treat the sensor as disconnected and handle the result separately from a temperature reading.",
+      "explanation": "The example checks this special result so that a disconnected sensor is not reported as a measured temperature."
     },
     {
       "id": "q3",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “1-Wire: the DS18B20 temperature sensor”?",
+      "prompt": "Which wiring detail is needed for the 1-Wire data line to operate as described?",
       "options": [
-        "it is not UART or I2C.",
-        "The data line needs a suitable pull-up",
-        "I2C shares SDA/SCL and addresses among devices and needs pull-ups.",
-        "controller pins cannot connect directly to CAN wiring."
+        "A suitable pull-up resistor on the data line.",
+        "A pull-down resistor from the data line to ground.",
+        "An SCK clock line added to the bus.",
+        "A separate chip-select line for every sensor."
       ],
-      "answer": "The data line needs a suitable pull-up",
-      "explanation": "The data line needs a suitable pull-up"
+      "answer": "A suitable pull-up resistor on the data line.",
+      "explanation": "The lesson calls for a suitable data-line pull-up; its choice must match the board and bus requirements."
     },
     {
       "id": "q4",
-      "topicId": "protocols_onewire",
+      "topicId": "embedded_protocols_onewire_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “1-Wire: the DS18B20 temperature sensor” lesson is correct?",
+      "prompt": "Which operation order does the example use to obtain a temperature reading?",
       "options": [
-        "Sample rate, slot width, and mono/stereo format must match.",
-        "SPI uses SCK/MOSI/MISO plus a CS line per device for fast full-duplex transfer.",
-        "Important note A separate CAN transceiver is required.",
-        "wiring and power matter on long cables."
+        "Call `getTempCByIndex(0)` first, then call `requestTemperatures()`.",
+        "Call `sensors.begin()` before every reading and do not request a conversion.",
+        "Call `delay()` first, then recreate the OneWire object.",
+        "Call `sensors.requestTemperatures()` first, then `sensors.getTempCByIndex(0)`."
       ],
-      "answer": "wiring and power matter on long cables.",
-      "explanation": "wiring and power matter on long cables."
+      "answer": "Call `sensors.requestTemperatures()` first, then `sensors.getTempCByIndex(0)`.",
+      "explanation": "The loop requests a temperature conversion before reading the first sensor; it then checks separately for the disconnection sentinel."
     }
   ]
 }

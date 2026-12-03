@@ -1,77 +1,18 @@
 {
-  "id": "arduino_breadboard_wiring",
+  "id": "embedded_arduino_breadboard_wiring_en",
   "title": "Breadboard and wiring",
   "difficulty": "easy",
   "testId": "embedded_test_arduino_breadboard_wiring_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/built-in-examples/basics/Blink/"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON GOAL",
-      "size": 22,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Learn to build circuits correctly on a breadboard.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "HOW IT WORKS",
-      "size": 19,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "• ",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "Middle area",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " - every 5 pins connected vertically (separated by channel)\n• ",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "Side rails (+/-)",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " - connected horizontally along the length (power rails)",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "RULES",
-      "size": 19,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "1. Use side rails for power (VCC/GND)\n2. Put each component leg in appropriate holes\n3. Keep wires short and neat",
-      "size": 16,
-      "color": "#212121"
+      "text": "Objective: inspect a breadboard’s connection pattern and assemble a small circuit safely. A breadboard is for solderless prototyping; check the exact model’s connection map first.\n\nHow it works: many breadboards connect groups of contacts in the center area, but layouts vary. Side power rails may also be interrupted or split into sections. Colors and `+`/`−` marks do not guarantee internal continuity. If needed, check the unpowered board with a multimeter continuity test.\n\n",
+      "size": 16
     },
     {
       "type": "image",
@@ -80,11 +21,27 @@
       "caption": "Breadboard connections"
     },
     {
+      "type": "text",
+      "text": "Worked example — LED with an Arduino UNO R3: disconnect USB. Build a series path from D9 through a suitable current-limiting resistor, then the LED, then GND. Follow the LED datasheet for orientation and choose the resistor for the LED and board limits. Before powering up, check that the breadboard groups do not create a short.\n\n",
+      "size": 16
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(500);\n  digitalWrite(ledPin, LOW);\n  delay(500);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\nCommon mistakes: assuming side rails are continuous for their full length; connecting an LED directly to a GPIO without a resistor; placing two signals in the same contact group by mistake; moving wires while USB power is connected.\n\nSummary: verify the breadboard’s own connection map, put the LED and resistor in series, and check the wiring before applying power. Use Arduino’s official pinout for UNO R3 pin locations.",
+      "size": 16
+    },
+    {
       "type": "diagram",
       "id": "electronics_led_series",
-      "caption": "Breadboard and wiring"
+      "caption": "Breadboard and wiring — LED in series with a resistor"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Show the breadboard’s center contact groups and possible breaks in side power rails using distinct colors. Diagram the UNO R3 D9 → current-limiting resistor → LED → GND series path, mark GND and disconnected USB, and note in the alt text that rail layouts vary by model."
 }

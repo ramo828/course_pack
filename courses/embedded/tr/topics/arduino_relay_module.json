@@ -1,45 +1,129 @@
 {
-  "id": "arduino_relay_module",
-  "title": "Röle modülü ile yüksek gerilim yüklerini kontrol etme",
+  "id": "embedded_arduino_relay_module_tr",
+  "title": "Röle modülü: kontrol sinyali ve güvenlik",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_relay_module_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/built-in-examples/basics/Blink/"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 18,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
+      "text": "DERSİN AMACI\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "Arduino dijital çıkışının ne yaptığını, belirli bir röle modülünün giriş davranışının neden modele bağlı olduğunu ve denemenin nasıl güvenli tutulacağını açıklayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_relay_module",
-      "size": 16,
+      "text": "KONTROL MANTIĞI\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "Arduino dijital çıkışı HIGH ve LOW mantık düzeyleri üretir. Röle modülünün hangi düzeyde etkinleştiği kendi devresine bağlıdır; active-low ya da active-high davranışını evrensel kabul etmeyin. Giriş pinlerinin dizilimini, besleme koşullarını ve kontak sınırlarını tam modelin üretici belgesinden doğrulayın. GPIO pinini röle bobinine doğrudan bağlamayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
-      "id": "electronics_relay_terminals",
-      "caption": "Röle modülü ile yüksek gerilim yüklerini kontrol etme"
+      "id": "relay_control_boundary",
+      "caption": "Mikrodenetleyicinin dijital çıkışından modele özgü modül girişine, ardından röle anahtarlama bloğuna ve ayrı yük yoluna uzanan kavramsal blok diyagram. Şebeke kablosu, gerilim veya sınır değer göstermeyin."
+    },
+    {
+      "type": "text",
+      "text": "GÜVENLİK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu derste röle modülü veya harici yük bağlanmaz; örnek yalnızca kartın yerleşik LED'ini kontrol eder. Şebeke gerilimi için kablolama yönergesi verilmez. Şebeke çalışması uygun sertifikalı donanım ve yetkin bir uzman gerektirir; bu denemeyi breadboard veya açık kontaklarla yapmayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Örnekte HIGH ve LOW durumları kartın yerleşik LED'inde gösterilir. Bu yalnızca dijital çıkışın çalışmasını gösterir; herhangi bir röle modülünün etkin durumunu belirlemez. Gerçek modül kullanmadan önce giriş mantık düzeyini ve besleme koşullarını kendi belgesinden kontrol edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte demoPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(demoPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(demoPin, HIGH);\n  delay(1000);\n  digitalWrite(demoPin, LOW);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Her modülde LOW düzeyinin röleyi etkinleştirdiğini varsaymak.\n• Pin dizilimini ve gereken beslemeyi kontrol etmeden modülü bağlamak.\n• GPIO çıkışını röle bobinine doğrudan bağlamak.\n• Bu LED örneğini yük bağlamaya hazır bir röle devresi sanmak.\n• Şebeke gerilimini breadboard üzerinde denemek.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "HIGH ve LOW dijital mantık düzeyleridir; bir röle modülünün bunlara tepkisi modele bağlıdır. Bu örnek yalnızca yerleşik LED'i çalıştırır. Gerçek bir modül ve yük için önce üretici belgesini ve güvenlik koşullarını doğrulayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik sınırı",
+      "text": "Bu derste şebeke kablolaması, kontak bağlantısı veya yüksek gerilimli yük deneyi yoktur. Şebeke gerilimiyle çalışmayın; böyle bir iş yalnızca yetkin bir uzman ve bu iş için tasarlanmış donanımla yapılmalıdır."
+    },
+    {
+      "type": "tip",
+      "title": "Unutmayın",
+      "text": "HIGH/LOW yazılım düzeyleridir. Belirli bir modülde bunların hangi röle durumuna karşılık geldiğini yalnızca o modülün belgesi belirler."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "Mikrodenetleyicinin dijital çıkışından modele özgü modül girişine, ardından röle anahtarlama bloğuna ve ayrı yük yoluna uzanan kavramsal blok diyagram. Şebeke kablosu, gerilim veya sınır değer göstermeyin."
 }

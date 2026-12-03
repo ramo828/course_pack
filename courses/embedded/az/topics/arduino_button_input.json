@@ -1,50 +1,66 @@
 {
-  "id": "arduino_button_input",
+  "id": "embedded_arduino_button_input_az",
   "title": "Düymə: rəqəmsal giriş və INPUT_PULLUP",
   "difficulty": "easy",
   "estimatedMinutes": 12,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
-    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
       "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "DƏRSİN MƏQSƏDİ"
     },
     {
       "type": "text",
-      "text": "Düymə basıldıqda kontaktları birləşdirən sadə açardır. Açıq giriş pininin vəziyyəti havada qala bilər; INPUT_PULLUP daxili rezistorla onu sabit HIGH saxlayır. Bu rejimdə düymə basılanda oxunuş LOW olur.\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Düyməni D2 rəqəmsal girişinə qoşub INPUT_PULLUP ilə sərbəst və basılmış vəziyyətləri oxuyun; nəticəyə görə LED_BUILTIN-i idarə edin.\n\n"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
-      "size": 19,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "İŞ PRİNSİPİ"
     },
     {
       "type": "text",
-      "text": "Düyməni breadboard-un orta yarığının üzərindən yerləşdirin. Bir kontakt D2-yə, qarşı kontakt GND-yə qoşulur. INPUT_PULLUP istifadə etdikdə ayrıca 10 kΩ pull-down rezistor lazım deyil. LED nümunəsi üçün LED_BUILTIN istifadə edin.\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "INPUT_PULLUP girişdə daxili pull-up rezistorunu aktivləşdirir. Düymə açıq (buraxılmış) ikən giriş HIGH olur; düymə D2-ni GND-yə birləşdirəndə giriş LOW olur. Bu, aktiv-HIGH məntiqinə öyrəşənlər üçün tərs görünə bilər. Açıq və rezistorsuz giriş üzən qala bilər; pull-up sərbəst vəziyyət üçün müəyyən HIGH səviyyəsi yaradır.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "BAĞLANTI"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Düymənin bir kontaktını D2-yə, digərini GND-yə qoşun. Düymənin hansı ayaqlarının daxildə birləşdiyini yoxlayın; eyni tərəfdəki ayaqların ayrı kontakt olduğunu fərz etməyin. Nümunədə LED_BUILTIN lövhənin daxili LED çıxışını göstərir; LED olmayan lövhədə sənədlə uyğun çıxışı seçin və xarici LED-i uyğun ardıcıl rezistorla qoşun.\n\n"
     },
     {
       "type": "diagram",
       "id": "electronics_button_circuit",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
+      "caption": "D2 ilə GND arasına qoşulan düymə; buraxılmış halda HIGH, basıldıqda LOW. Xarici pull-down rezistor göstərilməsin."
     },
     {
       "type": "text",
-      "text": "ARDUINO KODU\n",
-      "size": 19,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "KOD NÜMUNƏSİ"
     },
     {
       "type": "code",
@@ -54,22 +70,29 @@
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "SINAQ"
+    },
+    {
+      "type": "text",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Kodu yükləyin: düyməni basdıqda daxili LED yanmalı, buraxdıqda sönməlidir. Nəticə fərqlidirsə, lövhənin pin işarələrini və düymə kontaktlarını yenidən yoxlayın.\n\n"
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik və yoxlama",
-      "text": "Dördayaqlı düymənin eyni tərəfdəki iki ayağı çox vaxt onsuz da bir-birinə bağlıdır. Tərs istiqamətdə yerləşdirin və basma sıçrayışını (debounce) real layihədə nəzərə alın."
+      "title": "YAYĞIN SƏHVLƏR",
+      "text": "INPUT_PULLUP sxemində LOW basılmış, HIGH buraxılmış vəziyyətdir. Məntiqi tərsinə qurmaq LED-in əks davranmasına səbəb olur. Pull-up kontakt sıçrayışını aradan qaldırmır; basma hadisələrini sayan və ya toggle edən kodda debounce ayrıca işlənməlidir."
     },
     {
       "type": "tip",
-      "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "title": "YEKUN",
+      "text": "Düyməni D2 ilə GND arasına qoşun. INPUT_PULLUP buraxılmış vəziyyəti HIGH, basılmış vəziyyəti LOW oxuyur; kod LOW-u basılmış vəziyyət kimi şərh edib LED-i idarə edir."
     }
   ],
   "testId": "embedded_test_arduino_button_input_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "Düymənin D2 ilə GND arasında qoşulmasını, LED_BUILTIN çıxışını və sərbəst HIGH/basılmış LOW səviyyələrini göstərin; xarici pull-down rezistor çəkməyin."
 }

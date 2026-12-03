@@ -1,0 +1,111 @@
+{
+  "id": "c_integer_safety_en",
+  "title": "C integer bounds and overflow",
+  "difficulty": "medium",
+  "testId": "c_test_integer_safety_en",
+  "sources": [
+    "https://en.cppreference.com/c/language/operator_arithmetic",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Check signed integer overflow safely and distinguish behavior categories.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Signed overflow is undefined behavior; check bounds before the operation. Unsigned arithmetic wraps modulo its range. Whether plain char is signed is implementation-defined; some operation ordering is unspecified. Locale-sensitive functions can depend on the active locale.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nint checked_add(int a, int b, int *result) {\n    if ((b > 0 && a > INT_MAX - b) ||\n        (b < 0 && a < INT_MIN - b)) {\n        return 0;\n    }\n    *result = a + b;\n    return 1;\n}\n\nint main(void) {\n    int result;\n    if (checked_add(19, 23, &result)) {\n        printf(\"sum=%d\\n\", result);\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "sum=42",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nint checked_add(int a, int b, int *result) {\n    if ((b > 0 && a > INT_MAX - b) ||\n        (b < 0 && a < INT_MIN - b)) {\n        return 0;\n    }\n    *result = a + b;\n    return 1;\n}\n\nint main(void) {\n    int result;\n    if (!checked_add(INT_MAX, 1, &result)) {\n        puts(\"overflow rejected\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "overflow rejected",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_integer_safety_diagram_en",
+      "caption": "a,b → check INT_MIN/INT_MAX → compute or reject",
+      "alt": "a,b → check INT_MIN/INT_MAX → compute or reject"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Never rely on signed overflow in a valid execution; after UB there is no result guarantee."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Check bounds before addition; INT_MIN and INT_MAX are declared in limits.h."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Use input and bounds checks in addition to sanitizers in security-critical code."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nCheck signed bounds: signed overflow is UB, while unsigned wrap is defined.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic integer.c -o integer && ./integer",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "id": "cpp_raii_basics_tr",
+  "title": "RAII: kaynakları yaşam süresiyle yönetme",
+  "difficulty": "medium",
+  "testId": "cpp_test_raii_basics_tr",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/container/vector",
+    "https://en.cppreference.com/w/cpp/language/raii",
+    "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 15,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu derste bir C++ nesnesinin yaşam süresini kaynağın yaşamına bağlayan RAII yaklaşımını, `std::vector` ve tekil sahiplik sağlayan akıllı işaretçi kullanımını öğreneceksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "RAII kaynağı bir nesneye bağlar: nesne oluşturulurken kaynak edinilir, nesnenin yaşamı bitince yıkıcı kaynağı bırakır. `std::vector` dizi belleğini, tekil sahiplik sağlayan akıllı işaretçi tek bir dinamik nesneyi yönetebilir. Sahiplik için ham `new`/`delete` çiftlerini elle yazmak yerine standart kütüphane türlerini seçin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK KOD\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "TAHMİN ET: Program ne yazdırır?\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Vektörün yaşamı bitince kaynak otomatik bırakılır.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_raii_basics_diagram",
+      "caption": "Nesnenin kapsamı → yıkıcı → kaynağın bırakılması",
+      "alt": "Nesnenin kapsamı → yıkıcı → kaynağın bırakılması"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "`std::vector::operator[]` sınır denetimi yapmaz. Dışarıdan gelen veya güvenilmeyen bir indeks için `at()` kullanın; geçersiz indeks `std::out_of_range` istisnasına yol açabilir. Sahipliği tekil olduğu için bu akıllı işaretçi kopyalanamaz."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Sıralı veriler için `std::vector`, tekil sahiplik için tekil sahipli işaretçi oluşturan standart işlev seçin. Kaynak yöneten nesneyi yerel değişken yapın; yaşam süresi temizliği belirlesin."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ UYGULAMA\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto value = std::make_unique<int>(7);\n    std::cout << *value << '\\n';\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN SONUÇ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "İndeksi kullanmadan önce `index < values.size()` denetleyin veya `at()` çağırın. `operator[]` ile sınır dışına çıkmak tanımsız davranıştır; RAII yanlış indeksi kendiliğinden denetlemez."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nRAII kaynak temizliğini nesne yaşam süresine bağlar. Standart kapsayıcılar ve akıllı işaretçiler sahiplik kurallarını görünür kılar.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
+      "showCopyButton": true
+    }
+  ]
+}

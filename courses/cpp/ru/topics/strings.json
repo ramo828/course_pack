@@ -1,0 +1,112 @@
+{
+  "id": "cpp_strings_ru",
+  "title": "string и string_view в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_strings_ru",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/string/basic_string",
+    "https://en.cppreference.com/w/cpp/string/basic_string_view",
+    "https://eel.is/c++draft/string.view"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Используйте std::string для владения текстом, а std::string_view — для невладеющего представления.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "std::string владеет символами. std::string_view — лёгкое представление существующей памяти; оно не владеет текстом и не требует NUL. Источник должен жить дольше view. size() считает кодовые единицы, а не обязательно видимые символы UTF-8.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string text = \"C++\";\n    text += \"17\";\n    std::cout << text << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "C++17",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <string>\n#include <string_view>\n\nint main() {\n    const std::string owner = \"view\";\n    const std::string_view view{owner};\n    std::cout << view << \" bytes=\" << view.size() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "view bytes=4",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_strings_diagram_az",
+      "caption": "std::string (владелец) → string_view (без владения)",
+      "alt": "std::string (владелец) → string_view (без владения)"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Представление временного std::string может стать висячим после уничтожения источника."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Используйте std::string для владения и сохраняйте источник на всё время жизни view."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "string_view не гарантирует NUL после data(); не передавайте его в C API без проверки."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nstd::string владеет текстом; string_view — нет и не должен пережить источник.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic strings.cpp -o strings && ./strings",
+      "showCopyButton": true
+    }
+  ]
+}

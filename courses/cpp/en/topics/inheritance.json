@@ -1,0 +1,112 @@
+{
+  "id": "cpp_inheritance_en",
+  "title": "Inheritance and virtual polymorphism in C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_inheritance_en",
+  "sources": [
+    "https://eel.is/c++draft/class.virtual",
+    "https://en.cppreference.com/cpp/language/derived_class",
+    "https://en.cppreference.com/cpp/language/virtual"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn virtual dispatch through base and derived classes, checked overrides, and why base classes need virtual destructors.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Public inheritance lets derived objects be used through a base interface. Calling a virtual function through a base reference or pointer selects the override for the dynamic object. The override specifier catches signature mistakes at compile time. A class intended for deletion through a base pointer needs a virtual destructor.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nclass Shape {\npublic:\n    virtual int area() const = 0;\n    virtual ~Shape() = default;\n};\n\nclass Rectangle final : public Shape {\npublic:\n    Rectangle(int width, int height) : width_(width), height_(height) {}\n    int area() const override { return width_ * height_; }\nprivate:\n    int width_;\n    int height_;\n};\n\nvoid print_area(const Shape& shape) {\n    std::cout << \"area=\" << shape.area() << '\\n';\n}\n\nint main() {\n    const Rectangle rectangle(3, 4);\n    print_area(rectangle);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "area=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nstruct Base {\n    virtual ~Base() { std::cout << \"base destroyed\\n\"; }\n};\n\nstruct Derived final : Base {\n    ~Derived() override { std::cout << \"derived destroyed\\n\"; }\n};\n\nint main() {\n    {\n        std::unique_ptr<Base> object = std::make_unique<Derived>();\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "derived destroyed\nbase destroyed",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_inheritance_diagram_en",
+      "caption": "Shape reference → virtual area() → Rectangle::area()",
+      "alt": "Shape reference → virtual area() → Rectangle::area()"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Copying a derived object into a base object by value can slice off the derived part. Use a reference or pointer for polymorphic calls."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Create an abstract interface with a pure virtual function (`= 0`). Use override and final to make intent explicit."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Deleting a derived object through a base pointer without a virtual destructor is not valid. Prefer RAII ownership such as std::unique_ptr."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nUse base references for virtual dispatch, mark overrides, and make the base destructor virtual.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic inheritance.cpp -o inheritance && ./inheritance",
+      "showCopyButton": true
+    }
+  ]
+}

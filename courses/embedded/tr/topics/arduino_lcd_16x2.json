@@ -1,45 +1,140 @@
 {
-  "id": "arduino_lcd_16x2",
-  "title": "16x2 LCD ekran (I2C ve paralel)",
+  "id": "embedded_arduino_lcd_16x2_tr",
+  "title": "16×2 LCD: paralel ve I2C arayüzleri",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_lcd_16x2_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/learn/electronics/lcd-displays",
+    "https://github.com/arduino-libraries/LiquidCrystal/blob/master/examples/HelloWorld/HelloWorld.ino"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
+      "text": "DERSİN AMACI\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "16×2 ekranın boyutunu açıklayın, paralel bağlantı ile I2C backpack arasındaki farkı anlayın ve LiquidCrystal kütüphanesiyle basit metin gösterin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_lcd_16x2",
-      "size": 16,
+      "text": "EKRAN BOYUTU\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "16×2 LCD’de 16 sütun ve 2 satır bulunur. Paralel bağlantı, veri ve kontrol hatları için birden çok kart pini kullanır. I2C backpack, LCD denetleyicisiyle kart arasında I2C iletişimi sağlar ve uyumlu bir kütüphane gerektirir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARAYÜZÜ SEÇİN VE KONTROL EDİN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu örnek, Arduino’nun resmi LiquidCrystal HelloWorld sketch’indeki paralel pin eşlemesini kullanır: RS=12, E=11, D4–D7=5,4,3,2. Bu eşleme evrensel değildir. Güç vermeden önce ekran pinlerini, kartla gerilim uyumunu ve kontrast pininin bağlantısını üretici belgesinden doğrulayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_lcd_i2c",
-      "caption": "16x2 LCD ekran (I2C ve paralel)"
+      "caption": "I2C backpack için örnek bağlantı. Modül pinlerini ve kart uyumluluğunu doğrulayın; paralel kod örneğinden ayrıdır."
+    },
+    {
+      "type": "text",
+      "text": "KÜTÜPHANE VE ÇALIŞILMIŞ ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "LiquidCrystal kütüphanesinin örneği HD44780 ile uyumlu ekranları hedefler. Kod yalnızca paralel arayüzlü kurulum içindir; I2C backpack kullanırken denetleyicisiyle uyumlu bir kütüphane seçin, adresi ve pinleri modül belgesinden kontrol edin. Tüm backpack’lerde aynı kütüphane ve adresi varsaymayın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "PARALEL LCD KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <LiquidCrystal.h>\n\n// Örnek eşlemedir; kartınız ve ekranınızla uyumluluğunu kontrol edin.\nconst int rs = 12, en = 11, d4 = 5, d5 = 4, d6 = 3, d7 = 2;\nLiquidCrystal lcd(rs, en, d4, d5, d6, d7);\n\nvoid setup() {\n  lcd.begin(16, 2);\n  lcd.print(\"LCD ready\");\n  lcd.setCursor(0, 1);\n  lcd.print(\"Second row\");\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEĞİ ANLAMA\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Kurucu, RS, E ve D4–D7 hatlarını kart pinleriyle eşleştirir. lcd.begin(16, 2), 16 sütun ve 2 satır için ekranı başlatır. lcd.print() metni imlecin bulunduğu yerden yazar; lcd.setCursor(0, 1), indeksler sıfırdan başladığı için ikinci satırın ilk sütununa gider.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• LCD pinlerini kodda verilen eşlemeyle uyumlu bağlamamak.\n• Paralel ekran için yanlışlıkla bir I2C kütüphanesi seçmek.\n• 16×2 ekran için begin() boyutlarını yanlış vermek.\n• I2C backpack adresi ve gerilim gereksiniminin tüm modüllerde aynı olduğunu sanmak.\n• Kontrastı ve kart uyumluluğunu doğrulamadan güç vermek.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Arayüzü belirleyin, kablo pinleriyle kurucudaki eşlemeyi aynı tutun ve begin() ile ekran boyutunu ayarlayın. I2C modüllerinde doğru backpack belgesini ve kütüphaneyi ayrıca kontrol edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Donanımı kontrol edin",
+      "text": "Bağlantı eşlemesi yalnızca resmi örnekteki paralel düzen içindir. Kullandığınız modül ve kartın pin ve elektrik gereksinimlerini doğrulayın."
+    },
+    {
+      "type": "tip",
+      "title": "Akılda tutun",
+      "text": "Yeni satır önceki uzun metnin kalan karakterlerini örtmeyebilir; sabit genişlikli alanı doldurun veya kalan karakterleri silin."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "I2C backpack için örnek bağlantı. Modül pinlerini ve kart uyumluluğunu doğrulayın; paralel kod örneğinden ayrıdır."
 }

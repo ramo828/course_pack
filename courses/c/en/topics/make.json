@@ -1,0 +1,88 @@
+{
+  "id": "c_make_en",
+  "title": "C: Incremental builds with Make",
+  "difficulty": "medium",
+  "testId": "c_test_make_en",
+  "sources": [
+    "https://www.gnu.org/software/make/manual/html_node/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Build a multi-file project from Makefile targets and prerequisites.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A rule names a target and prerequisites; a TAB-indented recipe builds it. `$@` is the target, `$^` all prerequisites, `$<` the first. Pattern rules reduce repetition. Omitting a header prerequisite can leave a stale object. `.PHONY` protects non-file targets such as `clean`; `make -j` builds independent targets concurrently.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "HANDS-ON EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.h <<'EOF'\n#ifndef ANSWER_H\n#define ANSWER_H\nint answer(void);\n#endif\nEOF\ncat > answer.c <<'EOF'\n#include \"answer.h\"\nint answer(void) { return 42; }\nEOF\ncat > main.c <<'EOF'\n#include <stdio.h>\n#include \"answer.h\"\nint main(void) { printf(\"%d\\n\", answer()); return 0; }\nEOF\ncat > Makefile <<'EOF'\nCC ?= cc\nCFLAGS ?= -std=c17 -Wall -Wextra -Wpedantic\n.PHONY: all clean\nall: demo\ndemo: main.o answer.o\n\t$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)\nmain.o: main.c answer.h\nanswer.o: answer.c answer.h\n%.o: %.c\n\t$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@\nclean:\n\trm -f demo *.o\nEOF\nmake -s -j2\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "EXPECTED OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_make_en_diagram",
+      "caption": "prerequisites → rebuild stale objects → link",
+      "alt": "prerequisites → rebuild stale objects → link"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "If a header change does not rebuild an object, add the header as a prerequisite."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "`make -n` prints commands without running them; declare dependencies before parallel builds."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "GNU Make recipe lines conventionally begin with TAB."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nBuild and run a multi-file program with Make.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "make -j2 && ./demo",
+      "showCopyButton": true
+    }
+  ]
+}

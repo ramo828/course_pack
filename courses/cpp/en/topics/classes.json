@@ -1,0 +1,120 @@
+{
+  "id": "cpp_classes_en",
+  "title": "Classes, objects, and the Rule of Zero",
+  "difficulty": "medium",
+  "testId": "cpp_test_classes_en",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/class",
+    "https://en.cppreference.com/cpp/language/raii",
+    "https://en.cppreference.com/cpp/container/vector"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn classes, constructors, member functions, and the Rule of Zero.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A class combines data with functions that operate on it. A constructor establishes an object’s initial state; a `const` member function promises not to modify the object. The Rule of Zero favors members that already manage resources, avoiding custom copy, move, or destructor code.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "What does the program print?\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nclass Counter {\npublic:\n    explicit Counter(int initial) : value_(initial) {}\n    void increment() { ++value_; }\n    int value() const { return value_; }\nprivate:\n    int value_;\n};\n\nint main() {\n    Counter counter(4);\n    counter.increment();\n    std::cout << counter.value() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "5",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "The class manages its resource through a `std::vector` member without a custom destructor.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_classes_diagram",
+      "caption": "Class: private state + public operations",
+      "alt": "Class: private state + public operations"
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Managing ownership with raw pointers can cause leaks or double deletion. Delegate resource ownership to RAII members such as `std::vector` and smart pointers."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Keep state `private` and expose operations through public member functions. `explicit` prevents an unintended implicit conversion through a constructor."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nclass Scoreboard {\npublic:\n    void add(int score) { scores_.push_back(score); }\n    int total() const {\n        int result = 0;\n        for (int score : scores_) { result += score; }\n        return result;\n    }\nprivate:\n    std::vector<int> scores_;\n};\n\nint main() {\n    Scoreboard board;\n    board.add(3);\n    board.add(6);\n    std::cout << board.total() << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Security note",
+      "text": "The Rule of Zero works when member types correctly manage ownership and lifetime; it does not make raw resource ownership safe."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nA class instance is an object. Prefer value types and RAII members; write custom copy or move operations only when the design requires them.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic classes.cpp -o classes && ./classes",
+      "showCopyButton": true
+    }
+  ]
+}

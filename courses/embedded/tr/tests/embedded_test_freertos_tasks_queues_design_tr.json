@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_tr",
       "type": "multiple_choice",
-      "prompt": "“FreeRTOS: görev, kuyruk ve döngü ne zaman kullanılmalı?” dersinin temel fikrini doğru anlatan seçenek hangisidir?",
+      "prompt": "FreeRTOS'ta her görev için hangi özellikler bulunur?",
       "options": [
-        "RTOS işleri zaman gereksinimine göre scheduler'ın yönettiği görevlere böler",
-        "Gerilim yükleri hareket ettirir, akım elektrik akışının miktarıdır, direnç ise akışı sınırlar.",
-        "Direnç akımı sınırlar, gerilimi böler ve giriş pinini sabit seviyede tutar.",
-        "Şemada kablolar çizgiyle, bağlantı noktaları noktayla gösterilir."
+        "Görevin kendi yığını ve scheduler'ın kullandığı bir önceliği vardır.",
+        "Tüm görevler aynı yığını paylaşır ve aynı anda çalışır.",
+        "Görev yalnızca `loop()` içinde oluşturulabilir.",
+        "Her görev mutlaka ayrı bir işlemci çekirdeğinde çalışır."
       ],
-      "answer": "RTOS işleri zaman gereksinimine göre scheduler'ın yönettiği görevlere böler",
-      "explanation": "RTOS işleri zaman gereksinimine göre scheduler'ın yönettiği görevlere böler"
+      "answer": "Görevin kendi yığını ve scheduler'ın kullandığı bir önceliği vardır.",
+      "explanation": "FreeRTOS görevi oluşturulurken yığını ve önceliği belirlenir. Öncelik, scheduler'ın hazır görevler arasındaki seçiminde kullanılır; çekirdeğe sabitleme ayrı bir ayardır."
     },
     {
       "id": "q2",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_tr",
       "type": "multiple_choice",
-      "prompt": "“FreeRTOS: görev, kuyruk ve döngü ne zaman kullanılmalı?” hakkında hangi ek bilgi doğrudur?",
+      "prompt": "Arduino taslağında basit ve sıralı işler için hangi yaklaşım uygundur?",
       "options": [
-        "her görevin kendi yığın'i ve önceliği vardır.",
-        "Dört bantta ilk ikisi rakam, üçüncüsü çarpan, sonuncusu toleranstır.",
-        "Direnç, kondansatör, diyot ve toprağın sembollerini tanımak devrenin çalışma biçimini anlamayı kolaylaştırır.",
-        "Gerilim volt, akım amper, direnç ohm ile ölçülür."
+        "Basit sıralı akışı `loop()` içinde tutun; her işlev için görev oluşturmayın.",
+        "Her ifadeyi ayrı bir FreeRTOS görevinde başlatın.",
+        "`loop()` işlevini ISR sayıp içinde bloklayan çağrılar kullanın.",
+        "İş sıralı olsa bile tüm değişkenleri kuyrukla aktarın."
       ],
-      "answer": "her görevin kendi yığın'i ve önceliği vardır.",
-      "explanation": "her görevin kendi yığın'i ve önceliği vardır."
+      "answer": "Basit sıralı akışı `loop()` içinde tutun; her işlev için görev oluşturmayın.",
+      "explanation": "Birbiri ardına yapılan basit işler için ek scheduler ve yığın maliyeti oluşturmak gerekmez. Bağımsız zamanlama veya bekleme ihtiyacı varsa görev kullanmak yararlı olabilir."
     },
     {
       "id": "q3",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_tr",
       "type": "multiple_choice",
-      "prompt": "“FreeRTOS: görev, kuyruk ve döngü ne zaman kullanılmalı?” uygulanırken hangi pratik ayrıntı dikkate alınmalıdır?",
+      "prompt": "Bir görev sensör sonucunu başka bir göreve aktarmalıysa kuyruk ne işe yarar?",
       "options": [
-        "Basit sıralı akışta `loop()` kullanın.",
-        "Kesişen çizgilerde nokta yoksa bağlantı olduğunu varsaymayın.",
-        "Sarı–mor–kırmızı–altın: 47 × 100 = 4700 Ω, tolerans ±5%.",
-        "Kapalı bir devrede kaynak, kablo ve yük arasında tamamlanmış bir yol bulunur."
+        "Üretici ve tüketici görevler arasında veri öğelerinin aktarılmasını sağlar.",
+        "İki görevi aynı çekirdekte aynı anda çalışmaya zorlar.",
+        "Sensörün ölçüm aralığını kendiliğinden belirler.",
+        "Görevlerin yığınlarını tek bir bellek alanında birleştirir."
       ],
-      "answer": "Basit sıralı akışta `loop()` kullanın.",
-      "explanation": "Basit sıralı akışta `loop()` kullanın."
+      "answer": "Üretici ve tüketici görevler arasında veri öğelerinin aktarılmasını sağlar.",
+      "explanation": "Kuyruk, veri gönderen görevle alan görev arasında iletişim kurar. Alıcı yeni bir öğe gelene kadar bekleyebilir; kuyruk görev oluşturmaz veya sensörü yönetmez."
     },
     {
       "id": "q4",
-      "topicId": "freertos_tasks_queues_design",
+      "topicId": "embedded_freertos_tasks_queues_design_tr",
       "type": "multiple_choice",
-      "prompt": "“FreeRTOS: görev, kuyruk ve döngü ne zaman kullanılmalı?” dersinde verilen hangi ifade doğrudur?",
+      "prompt": "`xQueueCreate()` sonrasındaki `configASSERT(readings)` denetiminin amacı nedir?",
       "options": [
-        "LED direnci: R = (kaynak gerilimi − LED düşümü) / akım.",
-        "Ohm kanunu: V = I × R.",
-        "Ayrı zamanlama veya bekleyen iş gerektiğinde görev, görevler arasında veri için kuyruk seçin.",
-        "Direnç yönsüzdür"
+        "Denetim etkinse kuyruk oluşturulamadığında hatayı hemen görünür kılmak.",
+        "Kuyruk kapasitesini derleme zamanında dört öğeye çıkarmak.",
+        "Kuyruktan otomatik olarak yeni bir görev oluşturmak.",
+        "Kuyruktaki her öğeyi `int` türüne dönüştürmek."
       ],
-      "answer": "Ayrı zamanlama veya bekleyen iş gerektiğinde görev, görevler arasında veri için kuyruk seçin.",
-      "explanation": "Ayrı zamanlama veya bekleyen iş gerektiğinde görev, görevler arasında veri için kuyruk seçin."
+      "answer": "Denetim etkinse kuyruk oluşturulamadığında hatayı hemen görünür kılmak.",
+      "explanation": "`xQueueCreate()` başarısız olduğunda geçerli bir kuyruk tanıtıcısı döndürmeyebilir. Etkin `configASSERT` denetimi, böyle bir sonucun sonraki çağrılarda sessizce kullanılmasını önlemeye yardımcı olur; kuyruğu kendisi oluşturmaz."
     }
   ]
 }

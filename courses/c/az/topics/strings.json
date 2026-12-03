@@ -1,0 +1,112 @@
+{
+  "id": "c_strings_az",
+  "title": "C sətirləri və onların sərhədləri",
+  "difficulty": "medium",
+  "testId": "c_test_strings_az",
+  "sources": [
+    "https://en.cppreference.com/c/string/byte/strcmp",
+    "https://en.cppreference.com/c/string/byte/strlen",
+    "https://en.cppreference.com/c/io/snprintf"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "NUL ilə bitən sətirlərin uzunluğunu və müqayisəsini anlamaq, bufer ölçüsünü aşmadan mətn köçürmək.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C sətri NUL (\\0) ilə bitən char elementləri ardıcıllığıdır. strlen sonlandırıcıdan əvvəlki baytların sayını verir, sizeof isə massiv obyektinin ümumi ölçüsünü göstərə bilər. strcmp yalnız müqayisə nəticəsinin işarəsini müəyyən edir; sıfır bərabərliyi bildirir. Hər funksiya üçün NUL-ın yaddaşda mövcud olmasını təmin edin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    const char word[] = \"cat\";\n    printf(\"length=%zu\\n\", strlen(word));\n    if (strcmp(word, \"cat\") == 0) {\n        puts(\"same\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "length=3\nsame",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    const char source[] = \"C strings\";\n    char destination[16];\n    int length = snprintf(destination, sizeof destination, \"%s\", source);\n    if (length < 0 || (size_t)length >= sizeof destination) {\n        return 1;\n    }\n    puts(destination);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "C strings",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_strings_diagram_az",
+      "caption": "char massiv + son NUL → strlen / strcmp → ölçülü snprintf",
+      "alt": "char massiv + son NUL → strlen / strcmp → ölçülü snprintf"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "char massivini NUL olmadan strlen, strcmp və ya %s ilə istifadə etmək massiv hüdudlarından kənar oxunuşa gətirir. C-də sətir müqayisəsi üçün == deyil, strcmp istifadə olunur."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "snprintf nəticəsi mənfidirsə xəta var; nəticə bufer ölçüsünə bərabər və ya böyükdürsə çıxış kəsilib. Hər iki halda natamam sətri uğurlu kimi qəbul etməyin."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Sərhədsiz strcpy və strcat istifadə etməyin. İstifadəçi mətninin ölçüsünü yoxlayın və format sətirini sabit saxlayın; buferi aşan yazı yaddaşı poza bilər."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nNUL sonlandırıcısını, massiv ölçüsünü və snprintf nəticəsini yoxlayın; mətnləri == ilə müqayisə etməyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ETMƏ ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic strings.c -o strings && ./strings",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,30 +1,111 @@
 {
-  "id": "arduino_pwm_output",
-  "title": "analogWrite и PWM: яркость и скорость на цифровом выводе",
+  "id": "embedded_arduino_pwm_output_ru",
+  "title": "PWM: управление яркостью цифровым выходом",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 22,
   "sources": [
-    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "PWM быстро переключает цифровой выход и управляет средней мощностью, например яркостью LED или скоростью подходящего мотора постоянного тока. На классической UNO `analogWrite` обычно создаёт PWM со скважностью 0–255, а не настоящее аналоговое напряжение. На ESP32 PWM настраивается через периферию/API LEDC.\n\n",
-      "size": 16
+      "text": "ЦЕЛЬ УРОКА\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Объясните, как PWM меняет среднюю мощность в примере для UNO R3, и отличайте работу analogWrite от выдачи постоянного аналогового напряжения цифровым выводом.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ПРИНЦИП РАБОТЫ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM быстро переключает цифровой вывод между HIGH и LOW. Изменение коэффициента заполнения меняет среднюю мощность нагрузки; вывод по-прежнему формирует цифровой сигнал, а не напряжение ЦАП. На UNO R3 `analogWrite` использует значения от 0 до 255 и выводы, предназначенные для PWM. Для других плат проверьте документированные выводы, диапазон и частоту.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_pwm_waveforms",
+      "caption": "Три PWM-сигнала одной частоты с коэффициентом заполнения 25%, 50% и 75%. Не изображайте PWM как аналоговый выход."
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Пример постепенно меняет коэффициент заполнения на выводе D9 UNO R3, поддерживающем PWM. Для светодиода подберите ограничительный резистор с учётом конкретной детали; не питайте мотор от GPIO.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "КОД ARDUINO\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "constexpr uint8_t LED_PIN = 9;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(LED_PIN, 128);\n}",
+      "code": "const byte pwmPin = 9;\n\nvoid setup() {\n  pinMode(pwmPin, OUTPUT);\n}\n\nvoid loop() {\n  for (int duty = 0; duty <= 255; ++duty) {\n    analogWrite(pwmPin, duty);\n    delay(10);\n  }\n  for (int duty = 255; duty >= 0; --duty) {\n    analogWrite(pwmPin, duty);\n    delay(10);\n  }\n}",
       "showCopyButton": true
     },
     {
+      "type": "text",
+      "text": "\n\nТИПИЧНЫЕ ОШИБКИ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Считать, что PWM поддерживается каждым цифровым выводом.\n• Принимать PWM за настоящее аналоговое напряжение.\n• Переносить номера выводов и диапазон UNO R3 на другую плату.\n• Подключать светодиод без ограничения тока.\n• Подключать мотор непосредственно к GPIO.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM меняет долю времени, в течение которой цифровой выход включён. В примере для UNO R3 `analogWrite` использует диапазон 0–255; для других платформ нужна отдельная проверка.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
       "type": "warning",
-      "title": "Важное замечание",
-      "text": "Выберите вывод с поддержкой PWM и проверьте частоту и разрешение платы. Не питайте мотор от GPIO; используйте драйвер и подходящий источник."
+      "title": "Безопасность и совместимость платы",
+      "text": "Используйте пример только с документированным PWM-выводом и подходящей схемой светодиода. Не питайте мотор от GPIO; применяйте подходящий драйвер и источник питания."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "PWM-выводы, частота и диапазон значений зависят от платы и платформы. Перед адаптацией кода проверьте распиновку платы."
     }
   ],
   "testId": "embedded_test_arduino_pwm_output_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач."
+  "visual_description": "Три PWM-сигнала одной частоты с коэффициентом заполнения 25%, 50% и 75%. Не изображайте PWM как аналоговый выход."
 }

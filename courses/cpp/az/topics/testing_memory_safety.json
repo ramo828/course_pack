@@ -1,0 +1,69 @@
+{
+  "id": "cpp_testing_memory_safety_az",
+  "title": "C++-da test və sərhəd yoxlaması",
+  "difficulty": "medium",
+  "testId": "cpp_test_testing_memory_safety_az",
+  "sources": [
+    "https://en.cppreference.com/w/cpp/container/vector/at",
+    "https://en.cppreference.com/w/cpp/container/vector/operator_at",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Gözlənilən nəticələri yoxlayan kiçik test proqramı yazın, `std::vector::at` ilə indeks sərhədini yoxlayın və uğursuz test üçün prosesin çıxış kodundan istifadə edin.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Sadə test proqramı əvvəlcədən məlum girişlərə gözlənilən nəticələri tətbiq edir və uyğunsuzluğu açıq bildirir. Nümunə C++11 istifadə edir. `vector::at(i)` indeks massiv sərhədindən kənardadırsa `std::out_of_range` istisnası atır; `operator[]` isə sərhəd yoxlaması etmir və yalnız etibarlı indekslə işlədilməlidir. Sərhəd halını ayrıca sınaqdan keçirin, istisnanı idarə edin və hər hansı yoxlama uğursuz olarsa sıfırdan fərqli çıxış kodu qaytarın. Xarici indeksi birbaşa `operator[]`-ə ötürməyin.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ VƏ LAB\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nvoid check(bool condition, const char* name, int& total, int& passed) {\n    ++total;\n    if (condition) {\n        ++passed;\n    } else {\n        std::cerr << \"FAIL: \" << name << '\\n';\n    }\n}\n\nint main() {\n    const std::vector<int> readings{18, 22, 25};\n    int total = 0;\n    int passed = 0;\n\n    check(readings.at(0) == 18, \"first reading\", total, passed);\n    check(readings.at(2) == 25, \"last valid index\", total, passed);\n\n    bool rejected = false;\n    try {\n        (void)readings.at(readings.size());\n    } catch (const std::out_of_range&) {\n        rejected = true;\n    }\n    check(rejected, \"index at size is rejected\", total, passed);\n\n    std::cout << passed << '/' << total << \" checks passed\\n\";\n    return passed == total ? 0 : 1;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Gözlənilən nəticə `3/3 checks passed` olur və proqram 0 qaytarır. Lab üçün `readings.at(readings.size())` sərhəd halıdır; istisna tutulduğuna görə test davam edir. Bir yoxlamanı qəsdən yanlış edin və proqramın uğursuzluğu göstərib sıfırdan fərqli kod qaytardığını yoxlayın.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "ÇOX YAYILAN SƏHVLƏR\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Sərhəddən kənar indeksi `operator[]` ilə oxumaq.\n• `at()`-ın atdığı istisnanı idarə etmədən proqramın qalan hissəsinə buraxmaq.\n• Yoxlamanın nəticə koduna təsir etməsinə imkan verməmək.\n• Testi işlədib çıxış kodunu yoxlamamaq.\n\n",
+      "size": 16
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Kiçik və təkrarlana bilən yoxlamalar yazın, sərhəd indekslərini ayrıca sınayın və uğursuzluğu diaqnostika ilə sıfırdan fərqli çıxış kodunda göstərin.\n"
+    }
+  ]
+}

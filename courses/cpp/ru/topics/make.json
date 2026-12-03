@@ -1,0 +1,88 @@
+{
+  "id": "cpp_make_ru",
+  "title": "C++: Инкрементальная сборка с Make",
+  "difficulty": "medium",
+  "testId": "cpp_test_make_ru",
+  "sources": [
+    "https://www.gnu.org/software/make/manual/html_node/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Собрать многофайловый проект по целям и зависимостям Makefile.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Правило задаёт цель и предпосылки; рецепт с TAB создаёт цель. `$@` — цель, `$^` — все предпосылки, `$<` — первая. Шаблонные правила сокращают повторы. Без зависимости от заголовка после его изменения может остаться старый объект. `.PHONY` защищает не-файловые цели вроде `clean`; `make -j` параллельно строит независимые цели.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРАКТИЧЕСКИЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.hpp <<'EOF'\n#pragma once\nint answer();\nEOF\ncat > answer.cpp <<'EOF'\n#include \"answer.hpp\"\nint answer() { return 42; }\nEOF\ncat > main.cpp <<'EOF'\n#include <iostream>\n#include \"answer.hpp\"\nint main() { std::cout << answer() << '\\n'; }\nEOF\ncat > Makefile <<'EOF'\nCXX ?= c++\nCXXFLAGS ?= -std=c++20 -Wall -Wextra -Wpedantic\n.PHONY: all clean\nall: demo\ndemo: main.o answer.o\n\t$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)\nmain.o: main.cpp answer.hpp\nanswer.o: answer.cpp answer.hpp\n%.o: %.cpp\n\t$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@\nclean:\n\trm -f demo *.o\nEOF\nmake -s -j2\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_make_ru_diagram",
+      "caption": "предпосылки → обновление объектов → компоновка",
+      "alt": "предпосылки → обновление объектов → компоновка"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Если изменение заголовка не пересобирает объект, добавьте его в предпосылки."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "`make -n` показывает команды; перед параллельной сборкой укажите зависимости."
+    },
+    {
+      "type": "warning",
+      "title": "Безопасность",
+      "text": "В GNU Make строки рецептов обычно начинаются с TAB."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nСобрать и запустить многофайловую программу через Make.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "make -j2 && ./demo",
+      "showCopyButton": true
+    }
+  ]
+}

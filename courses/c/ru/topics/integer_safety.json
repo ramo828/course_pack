@@ -1,0 +1,111 @@
+{
+  "id": "c_integer_safety_ru",
+  "title": "Границы целых типов и переполнение в C",
+  "difficulty": "medium",
+  "testId": "c_test_integer_safety_ru",
+  "sources": [
+    "https://en.cppreference.com/c/language/operator_arithmetic",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Безопасно проверяйте переполнение знаковых целых и различайте категории поведения.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Переполнение знакового целого — неопределённое поведение; проверяйте границы до операции. Беззнаковая арифметика выполняется по модулю диапазона. Знаковость plain char определяется реализацией; порядок некоторых вычислений не задан. Результат locale-зависимых функций может зависеть от активной локали.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nint checked_add(int a, int b, int *result) {\n    if ((b > 0 && a > INT_MAX - b) ||\n        (b < 0 && a < INT_MIN - b)) {\n        return 0;\n    }\n    *result = a + b;\n    return 1;\n}\n\nint main(void) {\n    int result;\n    if (checked_add(19, 23, &result)) {\n        printf(\"sum=%d\\n\", result);\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "sum=42",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nint checked_add(int a, int b, int *result) {\n    if ((b > 0 && a > INT_MAX - b) ||\n        (b < 0 && a < INT_MIN - b)) {\n        return 0;\n    }\n    *result = a + b;\n    return 1;\n}\n\nint main(void) {\n    int result;\n    if (!checked_add(INT_MAX, 1, &result)) {\n        puts(\"overflow rejected\");\n    }\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "overflow rejected",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_integer_safety_diagram_ru",
+      "caption": "a,b → проверка INT_MIN/INT_MAX → вычисление или отказ",
+      "alt": "a,b → проверка INT_MIN/INT_MAX → вычисление или отказ"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Не полагайтесь на переполнение знакового типа: после UB результат не гарантирован."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Проверяйте границы до сложения; INT_MIN и INT_MAX объявлены в limits.h."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "В критичном коде используйте проверки ввода и границ наряду с sanitizer-инструментами."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nПроверяйте границы знакового сложения: переполнение — UB, беззнаковое переполнение определено.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic integer.c -o integer && ./integer",
+      "showCopyButton": true
+    }
+  ]
+}

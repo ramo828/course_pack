@@ -1,43 +1,71 @@
 {
-  "id": "arduino_relay_module",
-  "title": "Rele modulu: kiçik siqnalla açıb-bağlama",
+  "id": "embedded_arduino_relay_module_az",
+  "title": "Rele modulu: idarəetmə siqnalı və təhlükəsizlik",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 18,
   "sources": [
-    "https://docs.arduino.cc/learn/electronics/power-pins/",
-    "https://learn.sparkfun.com/tutorials/relays/all"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/built-in-examples/basics/Blink/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
-      "size": 20,
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Rele elektromaqnitlə idarə olunan açardır. COM ortaq kontaktdır; rele boşda olanda COM–NC bağlı, COM–NO açıq olur. Arduino idarəetmə girişini dəyişir, kontaktlar isə ayrı dövrəni açıb-bağlaya bilər.\n\n",
+      "text": "Arduino rəqəmsal çıxışının nə etdiyini, konkret rele modulunun giriş davranışının niyə modeldən asılı olduğunu və sınağı necə təhlükəsiz saxlamağı izah edin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
+      "text": "İDARƏETMƏ MƏNTİQİ\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Modulun VCC/GND/IN pinlərini modul sənədinə görə qoşun; IN → D7. Yalnız təhlükəsiz aşağı gərginlikli yük məşqində COM ilə NO-dan istifadə edin. Arduino ilə modulun GND-sini istehsalçı sxeminə əsasən ortaq edin.\n\n",
+      "text": "Arduino-nun rəqəmsal çıxışı HIGH və LOW məntiq səviyyələri yaradır. Rele modulunun hansı səviyyədə aktiv olması onun daxili sxemindən asılıdır; active-low və ya active-high davranışını universal saymayın. Giriş pinlərinin düzülüşünü, qidalanma tələblərini və kontakt reytinqlərini konkret modulun istehsalçı sənədindən yoxlayın. GPIO pinini rele bobininə birbaşa qoşmayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
-      "id": "electronics_relay_terminals",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
+      "id": "relay_control_boundary",
+      "caption": "Mikrokontrollerin rəqəmsal çıxışından modulun modelə xas girişinə, oradan rele açarlama blokuna və ayrıca yük yoluna gedən konseptual blok-sxem. Şəbəkə naqillərini, gərginlikləri və reytinqləri göstərməyin."
+    },
+    {
+      "type": "text",
+      "text": "TƏHLÜKƏSİZLİK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə rele modulu və xarici yük qoşulmur: nümunə yalnız lövhənin daxili LED-ini idarə edir. Şəbəkə gərginliyi üçün naqilləmə təlimatı verilmir. Şəbəkə işi uyğun sertifikatlı avadanlıq və ixtisaslı mütəxəssis tələb edir; bu məşqi breadboard və ya açıq kontaktlarla etməyin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Nümunədə HIGH və LOW vəziyyətləri lövhənin daxili LED-ində göstərilir. Bu, yalnız rəqəmsal çıxışın işləməsini nümayiş etdirir; hər hansı rele modulunun aktiv vəziyyətini müəyyən etmir. Real moduldan istifadə etməzdən əvvəl onun sənədində girişin məntiq səviyyəsini və qidalanma şərtlərini yoxlayın.\n\n",
+      "size": 16,
+      "color": "#212121"
     },
     {
       "type": "text",
@@ -49,27 +77,53 @@
     {
       "type": "code",
       "language": "cpp",
-      "code": "const byte relayPin = 7;\nconst byte relayOn = LOW; // bəzi modullar aktiv LOW, bəziləri HIGH\n\nvoid setup() {\n  pinMode(relayPin, OUTPUT);\n  digitalWrite(relayPin, relayOn == LOW ? HIGH : LOW);\n}\n\nvoid loop() {\n  digitalWrite(relayPin, relayOn);\n  delay(1000);\n  digitalWrite(relayPin, relayOn == LOW ? HIGH : LOW);\n  delay(1000);\n}",
+      "code": "const byte demoPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(demoPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(demoPin, HIGH);\n  delay(1000);\n  digitalWrite(demoPin, LOW);\n  delay(1000);\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÜMUMİ SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Hər modulda LOW səviyyəsinin rele aktivləşdirdiyini düşünmək.\n• Modulun pin düzülüşünü və tələb olunan qidalanmanı yoxlamadan qoşmaq.\n• GPIO çıxışını rele bobininə birbaşa bağlamaq.\n• Bu LED nümunəsini yük qoşmaq üçün hazır rele sxemi saymaq.\n• Şəbəkə gərginliyini breadboardda sınaqdan keçirmək.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "HIGH və LOW rəqəmsal məntiq səviyyələridir; rele modulunun onlara reaksiyası modeldən asılıdır. Bu nümunə yalnız daxili LED-i işlədir. Hər hansı real modul və yük üçün əvvəlcə istehsalçı sənədini və təhlükəsizlik tələblərini yoxlayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik və yoxlama",
-      "text": "Şəbəkə gərginliyini bu dərsdə breadboard və rele terminallarında sınaqdan keçirməyin. Kontaktların nominalı və modul izolyasiyası ayrıca yoxlanmalıdır; şəbəkə işi ixtisaslı şəxs üçündür."
+      "title": "Təhlükəsizlik sərhədi",
+      "text": "Bu dərsdə şəbəkə naqillənməsi, kontaktlara qoşulma və ya yüksək gərginlikli yük sınağı yoxdur. Yüksək gərginliklə işləməyin; uyğun iş yalnız ixtisaslı mütəxəssis və nəzərdə tutulmuş avadanlıqla görülməlidir."
     },
     {
       "type": "tip",
       "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "text": "HIGH/LOW proqram səviyyələridir. Onların konkret modulda rele kontaktlarının hansı vəziyyətə keçməsinə uyğun gəldiyini yalnız həmin modulun sənədi müəyyən edir."
     }
   ],
   "testId": "embedded_test_arduino_relay_module_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "Mikrokontrollerin rəqəmsal çıxışından modulun modelə xas girişinə, oradan rele açarlama blokuna və ayrıca yük yoluna gedən konseptual blok-sxem. Şəbəkə naqillərini, gərginlikləri və reytinqləri göstərməyin."
 }

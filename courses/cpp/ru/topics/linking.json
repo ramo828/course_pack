@@ -1,0 +1,90 @@
+{
+  "id": "cpp_linking_ru",
+  "title": "C++: От объектных файлов к исполняемой программе",
+  "difficulty": "medium",
+  "testId": "cpp_test_linking_ru",
+  "sources": [
+    "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+    "https://sourceware.org/binutils/docs/binutils/",
+    "https://sourceware.org/binutils/docs/ld/"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучить компоновку объектных файлов и диагностику частых ошибок.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Конвейер: препроцессор → компилятор → ассемблер → линкер. Каждая единица трансляции создаёт .o/.obj с символами и relocation. Линкер разрешает внешние символы и формирует исполняемый файл. `undefined reference` означает, что определение не передано; `multiple definition` — что у внешнего символа несколько определений. GNU ld просматривает архивы слева направо, поэтому использующий объект ставят первым. `.a` — статический архив; Windows `.lib` может быть статической или import-библиотекой. Загрузчики во время выполнения загружают `.so`/`.dylib`/`.dll`. IDE и терминал могут использовать разные файлы, библиотеки, порядок и флаги. Имена C++ могут искажаться; для ABI C применяют `extern \"C\"`. `nm`/`objdump -t`, Linux `readelf -Ws`/`ldd`, macOS `otool -L` и Windows `dumpbin`/`link` — платформенные инструменты.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРАКТИЧЕСКИЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "set -eu\ncat > answer.hpp <<'EOF'\n#pragma once\nint answer();\nEOF\ncat > answer.cpp <<'EOF'\n#include \"answer.hpp\"\nint answer() { return 42; }\nEOF\ncat > main.cpp <<'EOF'\n#include <iostream>\n#include \"answer.hpp\"\nint main() { std::cout << answer() << '\\n'; }\nEOF\ng++ -std=c++20 -Wall -Wextra -Wpedantic -c answer.cpp -o answer.o\nar rcs libanswer.a answer.o\ng++ -std=c++20 -Wall -Wextra -Wpedantic -c main.cpp -o main.o\ng++ main.o -L. -lanswer -o demo\n./demo",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "42",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_linking_ru_diagram",
+      "caption": ".c/.cpp → .o/.obj → разрешение символов → программа",
+      "alt": ".c/.cpp → .o/.obj → разрешение символов → программа"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Определение функции в заголовке, включённом в несколько файлов, может вызвать multiple definition."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Символы можно проверить командами `nm -u main.o` и `objdump -t main.o`; используйте Linux `ldd ./demo`, macOS `otool -L ./demo` или Windows `dumpbin /symbols main.obj`."
+    },
+    {
+      "type": "warning",
+      "title": "Безопасность",
+      "text": "Проверьте поведение GNU ld перед переносом порядка архивов на другую платформу."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nСоздать два объекта, поместить один в архив, скомпоновать и запустить программу.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -c source files; ar rcs libanswer.a answer.o; link main.o before -lanswer",
+      "showCopyButton": true
+    }
+  ]
+}

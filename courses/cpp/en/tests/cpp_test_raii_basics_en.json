@@ -1,0 +1,90 @@
+{
+  "id": "cpp_test_raii_basics_en",
+  "title": "RAII: manage resources by lifetime",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "cpp_raii_basics_en",
+      "type": "multiple_choice",
+      "prompt": "How does RAII organize resource management?",
+      "options": [
+        "It always stores resources in global variables",
+        "It ties resource release to the lifetime of the owning object",
+        "It calls `free` manually for every resource",
+        "It allocates all memory before the program starts"
+      ],
+      "answer": "It ties resource release to the lifetime of the owning object",
+      "explanation": "The owning object’s destructor releases the resource when its lifetime ends, including during normal scope exit and exception unwinding."
+    },
+    {
+      "id": "q2",
+      "topicId": "cpp_raii_basics_en",
+      "type": "multiple_choice",
+      "prompt": "What does the first example print for `std::vector<int>{2,4,6}`?",
+      "options": [
+        "6",
+        "10",
+        "12",
+        "24"
+      ],
+      "answer": "12",
+      "explanation": "The range-for loop adds all three elements: 2 + 4 + 6 = 12."
+    },
+    {
+      "id": "q3",
+      "topicId": "cpp_raii_basics_en",
+      "type": "multiple_choice",
+      "prompt": "What does `values.size()` return?",
+      "options": [
+        "The number of elements",
+        "The number of allocated bytes",
+        "The address of the last index",
+        "The capacity in bytes"
+      ],
+      "answer": "The number of elements",
+      "explanation": "`size()` reports the current element count; it is not the same as `capacity()`."
+    },
+    {
+      "id": "q4",
+      "topicId": "cpp_raii_basics_en",
+      "type": "multiple_choice",
+      "prompt": "What happens when a local `std::vector` reaches the end of its lifetime?",
+      "options": [
+        "Its memory must leak",
+        "Its elements and managed storage are cleaned up automatically",
+        "Compilation restarts",
+        "The vector becomes global"
+      ],
+      "answer": "Its elements and managed storage are cleaned up automatically",
+      "explanation": "The vector destructor ends the lifetimes of its elements and releases its managed storage."
+    },
+    {
+      "id": "q5",
+      "topicId": "cpp_raii_basics_en",
+      "type": "multiple_choice",
+      "prompt": "Why can’t `std::unique_ptr` be copied?",
+      "options": [
+        "It stores only integers",
+        "Ownership is unique; moving can transfer that ownership",
+        "It is always empty",
+        "The compiler cannot manage memory"
+      ],
+      "answer": "Ownership is unique; moving can transfer that ownership",
+      "explanation": "Unique ownership prevents two independent owners from releasing the same resource; a `unique_ptr` can be moved."
+    },
+    {
+      "id": "q6",
+      "topicId": "cpp_raii_basics_en",
+      "type": "multiple_choice",
+      "prompt": "Which member checks whether an index is in range?",
+      "options": [
+        "`capacity()`",
+        "`data()`",
+        "`at()`",
+        "`begin()`"
+      ],
+      "answer": "`at()`",
+      "explanation": "`at()` checks the index and can throw `std::out_of_range`; `operator[]` does not perform that check."
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "cpp_inheritance_tr",
+  "title": "C++ kalıtımı ve sanal çok biçimlilik",
+  "difficulty": "medium",
+  "testId": "cpp_test_inheritance_tr",
+  "sources": [
+    "https://eel.is/c++draft/class.virtual",
+    "https://en.cppreference.com/cpp/language/derived_class",
+    "https://en.cppreference.com/cpp/language/virtual"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Temel ve türetilmiş sınıflardaki sanal çağrıları, override denetimini ve sanal yıkıcının rolünü öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Public kalıtım, türetilmiş sınıfı temel arayüzü üzerinden kullanmayı sağlar. Sanal işlev bir temel başvuru veya işaretçi üzerinden çağrıldığında, gerçek nesnenin override ettiği işlev seçilir. override yazım hatalarını derleme sırasında yakalar. Temel işaretçi üzerinden silinmesi beklenen sınıfta sanal yıkıcı bulunmalıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nclass Shape {\npublic:\n    virtual int area() const = 0;\n    virtual ~Shape() = default;\n};\n\nclass Rectangle final : public Shape {\npublic:\n    Rectangle(int width, int height) : width_(width), height_(height) {}\n    int area() const override { return width_ * height_; }\nprivate:\n    int width_;\n    int height_;\n};\n\nvoid print_area(const Shape& shape) {\n    std::cout << \"area=\" << shape.area() << '\\n';\n}\n\nint main() {\n    const Rectangle rectangle(3, 4);\n    print_area(rectangle);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "area=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <memory>\n\nstruct Base {\n    virtual ~Base() { std::cout << \"base destroyed\\n\"; }\n};\n\nstruct Derived final : Base {\n    ~Derived() override { std::cout << \"derived destroyed\\n\"; }\n};\n\nint main() {\n    {\n        std::unique_ptr<Base> object = std::make_unique<Derived>();\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "BEKLENEN ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "derived destroyed\nbase destroyed",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_inheritance_diagram_tr",
+      "caption": "Shape başvurusu → sanal area() → Rectangle::area()",
+      "alt": "Shape başvurusu → sanal area() → Rectangle::area()"
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Türetilmiş nesneyi temel sınıfa değer olarak kopyalamak slicing oluşturup türetilmiş bölümü kaybettirebilir. Çok biçimli çağrı için başvuru veya işaretçi kullanın."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Soyut arayüzü saf sanal işlevle (`= 0`) oluşturun. override ve final belirteçleri arayüz niyetini açıkça gösterir."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Sanal yıkıcısı olmayan temel işaretçi üzerinden türetilmiş nesneyi silmek doğru değildir. std::unique_ptr gibi RAII sahipliği kullanın."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nSanal çağrı için temel başvuru kullanın, imzayı override ile doğrulayın ve temel yıkıcıyı sanal yapın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic inheritance.cpp -o inheritance && ./inheritance",
+      "showCopyButton": true
+    }
+  ]
+}

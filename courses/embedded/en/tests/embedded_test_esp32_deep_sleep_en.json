@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "esp32_deep_sleep",
+      "topicId": "embedded_esp32_deep_sleep_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “ESP32 deep sleep and timer wake-up” correctly?",
+      "prompt": "Why is deep sleep useful for a battery-powered device that waits for long periods?",
       "options": [
-        "A USB-C connector does not mean the chip supports USB HID.",
-        "A Hall sensor detects magnetic fields.",
-        "Many ESP32 boards have no built-in RGB LED.",
-        "Deep sleep reduces power use in battery-powered ESP32 devices that wait for long periods."
+        "It stops only Wi-Fi while the CPU continues running.",
+        "It turns off the timer while preserving all RAM data.",
+        "Deep sleep reduces power use in battery-powered ESP32 devices that wait for long periods.",
+        "It keeps every wake source active without reducing battery use."
       ],
       "answer": "Deep sleep reduces power use in battery-powered ESP32 devices that wait for long periods.",
-      "explanation": "Deep sleep reduces power use in battery-powered ESP32 devices that wait for long periods."
+      "explanation": "Deep sleep powers down the CPU and most RAM, which can reduce consumption while a battery-powered device waits for an event. Actual results depend on the board and configuration."
     },
     {
       "id": "q2",
-      "topicId": "esp32_deep_sleep",
+      "topicId": "embedded_esp32_deep_sleep_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “ESP32 deep sleep and timer wake-up” is accurate?",
+      "prompt": "What data may be retained after deep sleep?",
       "options": [
-        "Older original ESP32 chips had an internal Hall sensor and legacy APIs",
-        "Most CPU and RAM state is lost",
-        "Where present, the LED may be addressable or a discrete RGB part with different pin/driver wiring.",
-        "Some boards use a USB-to-serial bridge only for flashing."
+        "Selected variables placed in supported RTC memory with `RTC_DATA_ATTR` may be retained, unlike ordinary RAM.",
+        "All variables in ordinary RAM always keep their previous values.",
+        "The CPU registers and every peripheral state are preserved.",
+        "Every wake source stores the previous program counter."
       ],
-      "answer": "Most CPU and RAM state is lost",
-      "explanation": "Most CPU and RAM state is lost"
+      "answer": "Selected variables placed in supported RTC memory with `RTC_DATA_ATTR` may be retained, unlike ordinary RAM.",
+      "explanation": "Deep sleep powers down the CPU and most RAM, while configured RTC memory can remain powered. Ordinary RAM variables therefore must not be expected to keep their previous values."
     },
     {
       "id": "q3",
-      "topicId": "esp32_deep_sleep",
+      "topicId": "embedded_esp32_deep_sleep_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “ESP32 deep sleep and timer wake-up”?",
+      "prompt": "Which sources can wake an ESP32 from deep sleep?",
       "options": [
-        "families such as ESP32-S2/S3/C3 do not have the same integrated sensor.",
-        "selected RTC memory and wake sources can remain available.",
-        "Certain ESP32-S2/S3 boards with native USB OTG can expose CDC and HID",
-        "`RGB_BUILTIN` and `rgbLedWrite` require a supporting Arduino-ESP32 version and board."
+        "A timer, a supported GPIO, or a sensor source on some chips.",
+        "Any GPIO pin on every ESP32 family without checking support.",
+        "Every packet received from a USB HID device.",
+        "Any Wi-Fi packet sent by the router."
       ],
-      "answer": "selected RTC memory and wake sources can remain available.",
-      "explanation": "selected RTC memory and wake sources can remain available."
+      "answer": "A timer, a supported GPIO, or a sensor source on some chips.",
+      "explanation": "Wake sources depend on the chip and its pin capabilities. Check the documentation for the specific ESP32 model before relying on a pin or sensor."
     },
     {
       "id": "q4",
-      "topicId": "esp32_deep_sleep",
+      "topicId": "embedded_esp32_deep_sleep_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “ESP32 deep sleep and timer wake-up” lesson is correct?",
+      "prompt": "How does the program continue when a timer wakes the device from deep sleep?",
       "options": [
-        "verify the exact board and Arduino core configuration.",
-        "A timer, supported GPIO, or sensors on some chips can wake the device.",
-        "Important note A compile error often means the board selection or core version does not provide this API.",
-        "Do not assume every ESP32 board includes one."
+        "It resumes at the previous instruction, preserving ordinary RAM variables.",
+        "Only `loop()` starts again; `setup()` is not called again.",
+        "The device restarts and runs `setup()` again; ordinary RAM variables do not keep their prior values.",
+        "All global variables are automatically restored from RTC memory."
       ],
-      "answer": "A timer, supported GPIO, or sensors on some chips can wake the device.",
-      "explanation": "A timer, supported GPIO, or sensors on some chips can wake the device."
+      "answer": "The device restarts and runs `setup()` again; ordinary RAM variables do not keep their prior values.",
+      "explanation": "Deep-sleep wake-up does not resume halfway through the previous function call. The program restarts; only values explicitly kept in supported RTC memory, such as a retained counter, can persist."
     }
   ]
 }

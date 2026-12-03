@@ -1,0 +1,112 @@
+{
+  "id": "cpp_value_categories_az",
+  "title": "C++-da lvalue, rvalue və move",
+  "difficulty": "medium",
+  "testId": "cpp_test_value_categories_az",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/value_category",
+    "https://en.cppreference.com/cpp/utility/move",
+    "https://eel.is/c++draft/basic.lval"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Dəyər kateqoriyalarını fərqləndirin və std::move-un nə etdiyini düzgün anlayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "KONU ANLATIMI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Adı olan dəyişən ifadəsi lvalue-dir; müvəqqəti nəticələr çox vaxt prvalue, müddəti bitən resurs ifadələri xvalue olur. `std::move` köçürmə etmir: ifadəni rvalue kimi təqdim edir və uyğun move əməliyyatının seçilməsinə imkan verir. Köçürülmüş obyekt valid qalır, lakin dəyəri unspecified ola bilər.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\nint main() {\n    int number = 5;\n    int& lvalue_reference = number;\n    int&& rvalue_reference = 7;\n    std::cout << \"sum=\" << lvalue_reference + rvalue_reference << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "sum=12",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <string>\n#include <utility>\n\nint main() {\n    std::string source = \"move\";\n    std::string destination = std::move(source);\n    std::cout << \"destination=\" << destination << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "destination=move",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_value_categories_diagram_az",
+      "caption": "lvalue istinadı → rvalue istinadı → std::move → move konstruktoru",
+      "alt": "lvalue istinadı → rvalue istinadı → std::move → move konstruktoru"
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "std::move təkbaşına köçürmə etmir; növün uyğun move konstruktoru və ya operatoru seçilməlidir."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Köçürmə mənbəyini məhv etmək və ya yenidən mənimsətmək mümkündür; əvvəlki dəyərinə güvənməyin."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Lokal dəyişənə istinad qaytarmayın; lokal ömür bitəndə dangling istinad yaranır."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nstd::move rvalue çevirməsidir; real köçürmə uyğun əməliyyat seçildikdə baş verir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ETMƏ ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic values.cpp -o values && ./values",
+      "showCopyButton": true
+    }
+  ]
+}

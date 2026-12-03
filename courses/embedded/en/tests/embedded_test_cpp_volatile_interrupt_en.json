@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_volatile_interrupt",
+      "topicId": "embedded_cpp_volatile_interrupt_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “volatile and interrupts: visibility is not atomicity” correctly?",
+      "prompt": "What is the main role of an interrupt handler?",
       "options": [
-        "Everyday counting uses decimal, whose place weights are powers of 10.",
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255",
-        "An interrupt handler responds to a short event without waiting for the main loop.",
-        "`#define` performs textual substitution before compilation"
+        "Stop the main loop and handle every event for an extended time.",
+        "Continuously poll the main program to ask whether an event occurred.",
+        "Automatically protect the program's memory.",
+        "Respond to a short event without waiting for the main program to poll."
       ],
-      "answer": "An interrupt handler responds to a short event without waiting for the main loop.",
-      "explanation": "An interrupt handler responds to a short event without waiting for the main loop."
+      "answer": "Respond to a short event without waiting for the main program to poll.",
+      "explanation": "The handler runs when the event occurs. Keep it short so it does not unnecessarily delay the main program or other interrupts."
     },
     {
       "id": "q2",
-      "topicId": "cpp_volatile_interrupt",
+      "topicId": "embedded_cpp_volatile_interrupt_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “volatile and interrupts: visibility is not atomicity” is accurate?",
+      "prompt": "How does `volatile` affect a variable?",
       "options": [
-        "`uint8_t` is explicitly 8 bits.",
-        "it is not a typed, scoped variable.",
-        "`volatile` tells the compiler a value may change unexpectedly so it reloads it from memory",
-        "Binary uses only `0` and `1`"
+        "It makes every operation on the variable atomic.",
+        "It tells the compiler the value may change unexpectedly and requires it to be read again.",
+        "It automatically disables interrupts.",
+        "It transfers data between the interrupt and main program."
       ],
-      "answer": "`volatile` tells the compiler a value may change unexpectedly so it reloads it from memory",
-      "explanation": "`volatile` tells the compiler a value may change unexpectedly so it reloads it from memory"
+      "answer": "It tells the compiler the value may change unexpectedly and requires it to be read again.",
+      "explanation": "This prevents the compiler from treating the value as unchanged and reusing an earlier read; atomicity and synchronization must be handled separately."
     },
     {
       "id": "q3",
-      "topicId": "cpp_volatile_interrupt",
+      "topicId": "embedded_cpp_volatile_interrupt_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “volatile and interrupts: visibility is not atomicity”?",
+      "prompt": "Which guarantee does `volatile` not provide by itself?",
       "options": [
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "it does not make an operation atomic, prevent races, or transfer data.",
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible."
+        "That the value may change unexpectedly.",
+        "That the value is read again from memory.",
+        "That the compiler does not assume the value is unchanged.",
+        "That an operation is atomic, a race is prevented, or data is transferred."
       ],
-      "answer": "it does not make an operation atomic, prevent races, or transfer data.",
-      "explanation": "it does not make an operation atomic, prevent races, or transfer data."
+      "answer": "That an operation is atomic, a race is prevented, or data is transferred.",
+      "explanation": "`volatile` affects access to the variable only. Synchronization and atomic operations need a suitable critical section or the platform's atomic facilities."
     },
     {
       "id": "q4",
-      "topicId": "cpp_volatile_interrupt",
+      "topicId": "embedded_cpp_volatile_interrupt_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “volatile and interrupts: visibility is not atomicity” lesson is correct?",
+      "prompt": "How should work in an interrupt handler be organized?",
       "options": [
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "Set a flag in the handler and do the work in `loop()`.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "`const` prevents modification but is not always a compile-time constant."
+        "Print with `Serial` and perform a long delay in the handler.",
+        "Set a flag in the handler and do the main work in `loop()`.",
+        "Allocate memory and finish all sensor processing in the handler.",
+        "Do nothing in the main loop and perform all work in the handler."
       ],
-      "answer": "Set a flag in the handler and do the work in `loop()`.",
-      "explanation": "Set a flag in the handler and do the work in `loop()`."
+      "answer": "Set a flag in the handler and do the main work in `loop()`.",
+      "explanation": "The short handler records the event; longer work such as serial output, delays, and allocation stays in the main loop."
     }
   ]
 }

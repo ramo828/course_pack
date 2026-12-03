@@ -1,0 +1,120 @@
+{
+  "id": "c_pointers_az",
+  "title": "Göstəricilər: ünvan və dereferensiya",
+  "difficulty": "medium",
+  "testId": "c_test_pointers_az",
+  "sources": [
+    "https://en.cppreference.com/c/language/pointer",
+    "https://en.cppreference.com/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə göstəricilərin yaddaş ünvanını saxladığını və obyekt ömrü ilə bağlı təhlükəsiz istifadəsini öyrənəcəksiniz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Göstərici obyektin ünvanını saxlayır. `&` obyektin ünvanını, `*` isə göstəricinin göstərdiyi dəyəri verir. Göstərici yalnız canlı obyektə yönələndə dereferensiya edilməlidir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Proqram nə çap edir?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "Dəyər ünvanı ilə dəyişdirilir; funksiya NULL göstəricini qəbul etmir.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_pointers_diagram",
+      "caption": "Göstərici ünvan saxlayır; dereferensiya canlı obyektə çatır.",
+      "alt": "Göstərici ünvan saxlayır; dereferensiya canlı obyektə çatır."
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Boş və ya artıq ömrü bitmiş obyektə yönələn göstəricini dereferensiya etməyin. Funksiyaya göstərici ötürəndə `NULL` yoxlaması və obyektin ömrü qaydasını müəyyən edin."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Ünvanı götürmək üçün `&`, həmin ünvandakı dəyəri oxumaq üçün `*` işlədilir. Göstərici ünvanı yox, ünvanı saxlayan dəyişəndir."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "8",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "Göstəricini istifadə etməzdən əvvəl onun etibarlı obyektə yönəldiyinə əmin olun; `NULL` yoxlaması sarkan göstəricini düzəltmir."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nGöstəricinin ünvanını, göstəricidəki ünvanı və həmin ünvandakı dəyəri fərqləndirin. Heç vaxt ömrü bitmiş obyektə müraciət etməyin.\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
+      "showCopyButton": true
+    }
+  ]
+}

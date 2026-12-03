@@ -1,0 +1,81 @@
+{
+  "id": "c_assert_testing_en",
+  "title": "Minimal testing with assert in C",
+  "difficulty": "medium",
+  "testId": "c_test_assert_testing_en",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON OBJECTIVE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Use the `assert` macro for small C tests and understand how `NDEBUG` disables it.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`assert(condition)` from `<assert.h>` emits diagnostic information and stops the program when the condition is zero. If `NDEBUG` is defined before the header is included, `assert` does nothing. Build a test program without `NDEBUG`, and never put side effects such as required function calls inside an assertion. Use assertions for internal program expectations; validate user input with explicit error and status handling.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#ifdef NDEBUG\n#error \"Build this test without NDEBUG\"\n#endif\n#include <assert.h>\n#include <stdio.h>\n\nint add(int left, int right) {\n    return left + right;\n}\n\nint main(void) {\n    assert(add(2, 3) == 5);\n    assert(add(-2, 2) == 0);\n    puts(\"2 checks passed\");\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Each assertion checks a condition without side effects. A failed condition prints a diagnostic and terminates the program; if both pass, it prints `2 checks passed`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_assert_testing_flow_en",
+      "caption": "Test build: NDEBUG absent → assert conditions are checked → failure diagnoses and stops, or success continues",
+      "alt": "Test build: NDEBUG absent → assert conditions are checked → failure diagnoses and stops, or success continues"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Trusting the result without checking whether `NDEBUG` disabled the macros.\n• Putting a modification or required function call inside an assertion.\n• Validating user input only with `assert`.\n• Expecting a failed assertion to return an ordinary error code.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Keep `NDEBUG` undefined in the test build, avoid side effects inside assertions, and use separate error handling for external input.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Show the test flow: NDEBUG is absent, an assert condition is checked, failure stops with a diagnostic, and success continues to the next check."
+}

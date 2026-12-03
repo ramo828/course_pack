@@ -1,45 +1,99 @@
 {
-  "id": "arduino_resistor_pullup",
-  "title": "Подтягивающие резисторы и антидребезг",
+  "id": "embedded_arduino_resistor_pullup_ru",
+  "title": "Подтяжка входа и подавление дребезга кнопки",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_resistor_pullup_ru",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://docs.arduino.cc/built-in-examples/digital/Debounce/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "ЦЕЛЬ УРОКА"
     },
     {
       "type": "text",
-      "text": "В этом уроке вы изучите ",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Разберитесь, зачем входу нужен определённый уровень в состоянии покоя, как работают pull-up/pull-down и как программно фильтровать дребезг механической кнопки.\n\n"
     },
     {
       "type": "text",
-      "text": "arduino_resistor_pullup",
-      "size": 16,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "PULL-UP И PULL-DOWN"
     },
     {
       "type": "text",
-      "text": ".\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Подтягивающий резистор задаёт входу HIGH в покое, а pull-down — LOW, не позволяя неподключённому входу оставаться плавающим. INPUT_PULLUP включает внутреннюю подтяжку платы: кнопка между D2 и GND считывается как HIGH в отпущенном состоянии и LOW при нажатии. Во внешней схеме pull-down резистор соединяет вход с GND, а кнопка — с совместимой логической шиной платы. Подбирайте компоненты по документации платы.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ПРИМЕР И ПРИНЦИП РАБОТЫ"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "При переключении механический контакт может вызвать несколько коротких переходов HIGH/LOW. Фильтр дребезга ждёт, пока показание останется стабильным заданный интервал. В примере начальное значение — 50 мс; проверьте и при необходимости настройте его для конкретной кнопки и приложения. Скетч считывает кнопку через INPUT_PULLUP и управляет LED_BUILTIN по стабильному состоянию.\n\n"
     },
     {
       "type": "diagram",
-      "id": "electronics_circuit_symbols",
-      "caption": "Подтягивающие резисторы и антидребезг"
+      "id": "electronics_button_circuit",
+      "caption": "Покажите кнопку между D2 и GND с уровнями HIGH при отпускании и LOW при нажатии, а также временной фильтр, отбрасывающий короткие переходы."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "КОД ARDUINO"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\nconst unsigned long debounceMs = 50;\n\nint lastReading = HIGH;\nint stableReading = HIGH;\nunsigned long lastChangeMs = 0;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int reading = digitalRead(buttonPin);\n  if (reading != lastReading) {\n    lastChangeMs = millis();\n    lastReading = reading;\n  }\n  if (millis() - lastChangeMs >= debounceMs) {\n    stableReading = reading;\n  }\n  digitalWrite(ledPin, stableReading == LOW ? HIGH : LOW);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ПРОВЕРКА"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Нажмите и отпустите кнопку, убедитесь, что встроенный светодиод следует стабильному состоянию. После изменения интервала проверьте результат снова; не считайте одно значение подходящим для любой схемы.\n\n"
+    },
+    {
+      "type": "warning",
+      "title": "ЧАСТЫЕ ОШИБКИ",
+      "text": "Подтяжка задаёт уровень входа в покое, а подавление дребезга фильтрует краткие переходы контакта — это разные задачи. При INPUT_PULLUP нажатие соответствует LOW; во внешней схеме pull-down логика обратная. Проверьте уровни GPIO и ограничения компонентов по документации платы."
+    },
+    {
+      "type": "tip",
+      "title": "ИТОГ",
+      "text": "Pull-up и pull-down задают разомкнутому входу определённый уровень HIGH или LOW. Фильтр дребезга ждёт стабильного показания после коротких переходов. В примере используется INPUT_PULLUP, поэтому при нажатии считывается LOW."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач."
+  "visual_description": "Покажите схемы кнопки с pull-up и pull-down, подключение D2-GND для INPUT_PULLUP и временную диаграмму до/после фильтра; не задавайте напряжение платы по умолчанию."
 }

@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "cpp_extern_static_headers",
+      "topicId": "embedded_cpp_extern_static_headers_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “extern, static, and header files” correctly?",
+      "prompt": "What does an `extern` declaration in a header do?",
       "options": [
-        "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255",
-        "In a header, `extern` declares a global variable without defining storage",
-        "`#define` performs textual substitution before compilation",
-        "Everyday counting uses decimal, whose place weights are powers of 10."
+        "It declares a global variable without defining it or allocating its storage.",
+        "It creates a new global variable every time the header is included.",
+        "It limits the variable name to the current `.cpp` file.",
+        "It automatically initializes the variable to zero."
       ],
-      "answer": "In a header, `extern` declares a global variable without defining storage",
-      "explanation": "In a header, `extern` declares a global variable without defining storage"
+      "answer": "It declares a global variable without defining it or allocating its storage.",
+      "explanation": "A declaration tells the compiler that the variable exists; a definition that provides storage belongs in one place in the program, such as a `.cpp` file."
     },
     {
       "id": "q2",
-      "topicId": "cpp_extern_static_headers",
+      "topicId": "embedded_cpp_extern_static_headers_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “extern, static, and header files” is accurate?",
+      "prompt": "Where should an ordinary global variable declared with `extern` in a shared header be defined?",
       "options": [
-        "`uint8_t` is explicitly 8 bits.",
-        "Binary uses only `0` and `1`",
-        "define it once in a `.cpp` file.",
-        "it is not a typed, scoped variable."
+        "Separately in every `.cpp` file that includes the header.",
+        "Only inside the header, without an include guard.",
+        "Nowhere in a `.cpp` file; `extern` creates the definition by itself.",
+        "Once in a single `.cpp` file in the program."
       ],
-      "answer": "define it once in a `.cpp` file.",
-      "explanation": "define it once in a `.cpp` file."
+      "answer": "Once in a single `.cpp` file in the program.",
+      "explanation": "Multiple definitions of the same variable can cause a linker error. Keep the declaration shareable in the header and the single definition in one source file."
     },
     {
       "id": "q3",
-      "topicId": "cpp_extern_static_headers",
+      "topicId": "embedded_cpp_extern_static_headers_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “extern, static, and header files”?",
+      "prompt": "Which description of function-local and file-scope `static` is correct?",
       "options": [
-        "from the right, place weights are 1, 2, 4, 8, 16.",
-        "A function-local `static` keeps its value between calls, while file-scope `static` limits a name to that file.",
-        "`int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32.",
-        "`constexpr` is a typed C++ value evaluated at compile time when possible."
+        "Both forms recreate and reset the variable on every call.",
+        "Function-local `static` retains its value between calls; file-scope `static` limits the name to that translation unit.",
+        "Function-local `static` is visible in every file, while file-scope `static` is callable only from a function.",
+        "Both forms require the `static` variable to be declared in a header."
       ],
-      "answer": "A function-local `static` keeps its value between calls, while file-scope `static` limits a name to that file.",
-      "explanation": "A function-local `static` keeps its value between calls, while file-scope `static` limits a name to that file."
+      "answer": "Function-local `static` retains its value between calls; file-scope `static` limits the name to that translation unit.",
+      "explanation": "At function scope, `static` gives the object a lifetime beyond one call. At file scope, it gives the name internal linkage, so other translation units cannot refer to it."
     },
     {
       "id": "q4",
-      "topicId": "cpp_extern_static_headers",
+      "topicId": "embedded_cpp_extern_static_headers_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “extern, static, and header files” lesson is correct?",
+      "prompt": "What is the purpose of the `#pragma once` directive?",
       "options": [
-        "`#pragma once` prevents a header from being included repeatedly",
-        "Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.",
-        "For example, `1101₂ = 8 + 4 + 0 + 1 = 13₁₀`.",
-        "`const` prevents modification but is not always a compile-time constant."
+        "It generates global variable definitions for the header automatically.",
+        "It prevents the same header from being processed more than once in one translation unit.",
+        "It guarantees the directive is part of standard C++ on every compiler.",
+        "It ensures the header is included only once across all translation units in a program."
       ],
-      "answer": "`#pragma once` prevents a header from being included repeatedly",
-      "explanation": "`#pragma once` prevents a header from being included repeatedly"
+      "answer": "It prevents the same header from being processed more than once in one translation unit.",
+      "explanation": "This avoids reprocessing when one `.cpp` file includes a header through multiple paths. Include guards are a portable alternative."
     }
   ]
 }

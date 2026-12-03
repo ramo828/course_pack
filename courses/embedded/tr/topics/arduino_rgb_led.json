@@ -1,51 +1,111 @@
 {
-  "id": "arduino_rgb_led",
-  "title": "RGB LED: ortak anot/katot ve renk karıştırma",
-  "difficulty": "easy",
+  "id": "embedded_arduino_rgb_led_tr",
+  "title": "RGB LED: renk kanalları ve güvenli renk karışımı",
+  "difficulty": "medium",
   "testId": "embedded_test_arduino_rgb_led_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 25,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
+      "text": "DERSİN AMACI\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "RGB LED’in kırmızı, yeşil ve mavi kanallarını PWM ile sürmeyi, ortak anot/katot farkını ve modele uygun akım sınırlamasını açıklayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_rgb_led",
-      "size": 16,
+      "text": "ÇALIŞMA İLKESİ\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "RGB LED, tek bir pakette kırmızı, yeşil ve mavi ışık üreten üç kanalı bir araya getirir. Kanalların PWM düzeyleri ayrı ayrı ayarlanarak renkler karıştırılır. Ortak uç anot veya katot olabilir; bacak sırası, elektrik sınırları ve gereken direnç LED modeline bağlıdır.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_led_circuit_tr.png",
-      "alt": "LED'i güvenli bağlamak",
-      "caption": "LED'i güvenli bağlamak"
+      "type": "diagram",
+      "id": "arduino_rgb_led_channels",
+      "caption": "R, G ve B kanallarının her birinde ayrı akım sınırlama elemanı gösteren kavramsal şema; ortak anot ve katot seçeneklerini ayırın, bacak sırası veya direnç değeri uydurmayın."
     },
     {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "RGB LED: ortak anot/katot ve renk karıştırma"
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Kod, UNO R3 üzerindeki 9, 10 ve 11 PWM pinlerini örnek olarak kullanır. Örnek ortak katot içindir; ortak anotlu LED’de kanal değerleri terslensin diye `commonAnode` değerini `true` yapın. Her R, G ve B kanalı için ayrı akım sınırlama direnci kullanın. Kesin pin sırası ve sınırlar için LED belgesini kontrol edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte redPin = 9;\nconst byte greenPin = 10;\nconst byte bluePin = 11;\nconst bool commonAnode = false;\n\nbyte channelDuty(byte brightness) {\n  return commonAnode ? static_cast<byte>(255u - brightness) : brightness;\n}\n\nvoid setColor(byte red, byte green, byte blue) {\n  analogWrite(redPin, channelDuty(red));\n  analogWrite(greenPin, channelDuty(green));\n  analogWrite(bluePin, channelDuty(blue));\n}\n\nvoid setup() {\n  pinMode(redPin, OUTPUT);\n  pinMode(greenPin, OUTPUT);\n  pinMode(bluePin, OUTPUT);\n}\n\nvoid loop() {\n  setColor(255, 0, 0);\n  delay(1000);\n  setColor(0, 255, 0);\n  delay(1000);\n  setColor(0, 0, 255);\n  delay(1000);\n  setColor(128, 0, 128);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nSIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Ortak anot ve ortak katodu aynı bağlantı sanmak.\n• Model belgesi olmadan bacak sırasını tahmin etmek.\n• Üç renk kanalını tek dirençle korumaya çalışmak.\n• Her kartta 9, 10 ve 11 pinlerinin PWM olduğunu varsaymak.\n• LED sınırlarını ve kartın çıkış sınırlarını göz ardı etmek.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Renk kanalları ayrı PWM sinyalleriyle kontrol edilir. Ortak anot/katot mantığını ve pin dizilimini tam LED modelinin belgesinden doğrulayın; her kanal için ayrı akım sınırlaması kullanın.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik ve modele uygunluk",
+      "text": "Bu örnek UNO R3 içindir ve varsayılan olarak ortak katot kullanır. LED’in bacak dizilimini, ortak uç türünü ve elektrik sınırlarını üretici belgesinden doğrulayın."
+    },
+    {
+      "type": "tip",
+      "title": "Unutmayın",
+      "text": "Ortak anotta parlaklık değerleri terslenir; kod bunu `commonAnode` seçeneğiyle yapar. Farklı PWM aralığı olan kartlarda dönüşüm sabitini de uyarlayın."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "R, G ve B kanallarının her birinde ayrı akım sınırlama elemanı gösteren kavramsal şema; ortak anot ve katot seçeneklerini ayırın, bacak sırası veya direnç değeri uydurmayın."
 }

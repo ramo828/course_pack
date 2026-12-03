@@ -1,51 +1,127 @@
 {
-  "id": "arduino_photoresistor",
-  "title": "Photoresistor (LDR) light sensor",
-  "difficulty": "easy",
+  "id": "embedded_arduino_photoresistor_en",
+  "title": "Photoresistor (LDR): divider and analog input",
+  "difficulty": "medium",
   "testId": "embedded_test_arduino_photoresistor_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
+    "https://docs.arduino.cc/hardware/uno-rev3"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
+      "text": "LESSON OBJECTIVE\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
+      "text": "Explain how an LDR responds to light, why it is used in a voltage divider, and how to obtain a raw reading from an analog input.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_photoresistor",
-      "size": 16,
+      "text": "WHAT AN LDR MEASURES\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "A photoresistor’s resistance varies with illumination. A board’s analog input does not measure resistance directly; it reads the voltage at the midpoint of a divider made with the LDR and a fixed resistor. The response and sensitivity depend on the exact LDR model.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
-      "type": "image",
-      "path": "images/course_visual_arduino_adc_pwm_en.png",
-      "alt": "From sensor input to PWM output",
-      "caption": "From sensor input to PWM output"
+      "type": "text",
+      "text": "VOLTAGE DIVIDER\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "General arrangement: a board supply documented as compatible → LDR → measurement node → fixed resistor → GND. Connect the node to a compatible analog input. Vout = Vin × Rbottom / (Rtop + Rbottom); Rtop and Rbottom are the resistances above and below the measurement node. Whether the LDR is above or below the node affects the direction of change as light changes. Verify the supply, resistor value, and analog-input limits from the selected components’ documentation.\n\n",
+      "size": 16,
+      "color": "#212121"
     },
     {
       "type": "diagram",
       "id": "electronics_voltage_divider",
-      "caption": "Photoresistor (LDR) light sensor"
+      "caption": "Generic divider with an LDR and a fixed resistor; the midpoint connects to an analog input. Component placement affects reading direction; no specific values are implied."
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "This example targets an Arduino UNO R3; A0 is an analog input on that board. Compare several raw readings in darker and brighter conditions using Serial Monitor. If the application needs a threshold, choose it from measurements in the actual circuit and environment. The 250 ms pause only limits serial output rate; it is not an LDR response specification. Do not report analogRead output as lux without calibration and the response curve for the exact LDR.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "// UNO R3 example: A0. Choose a documented analog pin for another board.\nconst uint8_t ldrPin = A0;\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  const int rawReading = analogRead(ldrPin);\n  Serial.println(rawReading);\n  delay(250); // Output pacing only; this is not an LDR response specification.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Connecting an LDR directly to an analog input and expecting it to measure resistance.\n• Assuming one fixed-resistor value suits every LDR and use case.\n• Forgetting that swapping the LDR and fixed resistor can reverse the reading direction.\n• Treating a raw analog reading as lux without calibration.\n• Applying power before checking supply and analog-input limits.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "An LDR and fixed resistor form a divider that turns resistance changes into a voltage an analog input can read. The result is a raw value that depends on the board and circuit; thresholds and lux conversion require separate calibration.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Hardware check",
+      "text": "No exact LDR model or resistor value is specified here. Verify supply, input limits, and component specifications in the relevant documentation."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Change one variable at a time—such as illumination—and record the readings during a test."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "Generic divider with an LDR and a fixed resistor; the midpoint connects to an analog input. Component placement affects reading direction; no specific values are implied."
 }

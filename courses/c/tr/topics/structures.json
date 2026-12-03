@@ -1,0 +1,116 @@
+{
+  "id": "c_structures_tr",
+  "title": "C yapıları",
+  "difficulty": "medium",
+  "testId": "c_test_structures_tr",
+  "sources": [
+    "https://en.cppreference.com/c/language/struct",
+    "https://en.cppreference.com/w/c/language",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Birbiriyle ilişkili alanları `struct` içinde gruplamayı, nesne oluşturmayı ve yapıyı işleve aktarmayı öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "AÇIKLAMA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Yapı, adlandırılmış alanları tek bir nesne altında toplayan bir türdür. Her alan kendi türünü korur. Yapı değeri atanırken nesne kopyalanabilir; işaretçiyle aktarıldığında işlev o nesneye erişir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Çıktıyı tahmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef struct {\n    int x;\n    int y;\n} Point;\n\nstatic Point translate(Point point, int dx, int dy) {\n    point.x += dx;\n    point.y += dy;\n    return point;\n}\n\nint main(void) {\n    Point start = {2, 3};\n    Point end = translate(start, 1, 2);\n    printf(\"start=(%d,%d) end=(%d,%d)\\n\", start.x, start.y, end.x, end.y);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "start=(2,3) end=(3,5)",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_structures_diagram",
+      "caption": "Yapı nesnesi iki bağımsız koordinat alanını saklar.",
+      "alt": "Yapı nesnesi iki bağımsız koordinat alanını saklar."
+    },
+    {
+      "type": "detail",
+      "title": "Sık yapılan hata",
+      "text": "Yapının ham baytlarını dosyaya yazmak taşınabilir serileştirme değildir: dolgu baytları, bayt sırası ve ABI farklılıkları olabilir. Alanları açıkça kodlayın. Yapı işaretçisini kullanmadan önce geçerli olduğunu doğrulayın."
+    },
+    {
+      "type": "tip",
+      "title": "Aklında tut",
+      "text": "Her alanı ilklendirin. Yapıda tutulan bir işaretçinin gösterdiği belleğin yaşamı yapıdan uzun olmalıdır."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ ÖRNEK\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef struct {\n    const char *name;\n    unsigned int quantity;\n} StockItem;\n\nstatic void print_item(const StockItem *item) {\n    if (item != NULL) {\n        printf(\"%s:%u\\n\", item->name, item->quantity);\n    }\n}\n\nint main(void) {\n    const StockItem item = {\"bolts\", 12};\n    print_item(&item);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "bolts:12",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Kullanıcı verisini sınır denetimi olmadan sabit boyutlu dizi alanına kopyalamayın; metin alanlarında kapasiteyi ve sonlandırıcı baytı hesaba katın."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nstruct ilişkili alanları gruplar; üyeye erişimde nokta, yapı işaretçisinde `->` kullanılır. Ham yapı belleğini dosya biçimi saymayın.\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLEME KOMUTU\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic structures.c -o structures && ./structures",
+      "showCopyButton": true
+    }
+  ]
+}

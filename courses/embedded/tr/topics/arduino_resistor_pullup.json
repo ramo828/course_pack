@@ -1,45 +1,99 @@
 {
-  "id": "arduino_resistor_pullup",
-  "title": "Pull-up/pull-down dirençleri ve debouncing",
+  "id": "embedded_arduino_resistor_pullup_tr",
+  "title": "Pull-up/pull-down dirençleri ve buton sıçramasını giderme",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_resistor_pullup_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://docs.arduino.cc/built-in-examples/digital/Debounce/",
+    "https://github.com/arduino/arduino-examples/raw/refs/heads/main/examples/02.Digital/Debounce/Debounce.ino"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
-      "size": 22,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "DERSİN AMACI"
     },
     {
       "type": "text",
-      "text": "Bu derste ",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Boşta kalan bir girişin neden tanımlı seviyeye ihtiyaç duyduğunu, pull-up/pull-down devrelerini ve mekanik buton sıçramasının yazılımla nasıl süzüldüğünü öğrenin.\n\n"
     },
     {
       "type": "text",
-      "text": "arduino_resistor_pullup",
-      "size": 16,
+      "size": 20,
       "color": "#1565C0",
-      "bold": true
+      "bold": true,
+      "text": "PULL-UP VE PULL-DOWN"
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
       "size": 16,
-      "color": "#212121"
+      "color": "#212121",
+      "text": "Pull-up, girişin boş durumunu HIGH; pull-down ise LOW yapar ve pinin kararsız kalmasını önler. INPUT_PULLUP dahili pull-up direncini etkinleştirir: D2 ile GND arasındaki buton bırakıldığında HIGH, basıldığında LOW okunur. Harici pull-down devresinde direnç girişi GND’ye, buton ise kartın uygun mantık seviyesine bağlar. Direnç değerini kart ve bileşen belgelerine göre seçin.\n\n"
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ÖRNEK VE ÇALIŞMA ŞEKLİ"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Mekanik kontak açılıp kapanırken kısa süreli birden çok HIGH/LOW geçişi oluşabilir. Debounce filtresi, okumanın belirli bir süre kararlı kalmasını bekler. Aşağıdaki örnekte başlangıç değeri olarak 50 ms kullanılır; gerçek buton ve uygulama için bu süreyi doğrulayın. Kod, dahili pull-up ile butonu okur ve kararlı duruma göre LED_BUILTIN’i kontrol eder.\n\n"
     },
     {
       "type": "diagram",
-      "id": "electronics_circuit_symbols",
-      "caption": "Pull-up/pull-down dirençleri ve debouncing"
+      "id": "electronics_button_circuit",
+      "caption": "D2-GND buton devresinde bırakılmış HIGH/basılmış LOW düzeylerini ve kısa değişimleri kabul etmeyen zaman tabanlı debounce filtresini gösterin."
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "ARDUINO KODU"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte buttonPin = 2;\nconst byte ledPin = LED_BUILTIN;\nconst unsigned long debounceMs = 50;\n\nint lastReading = HIGH;\nint stableReading = HIGH;\nunsigned long lastChangeMs = 0;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int reading = digitalRead(buttonPin);\n  if (reading != lastReading) {\n    lastChangeMs = millis();\n    lastReading = reading;\n  }\n  if (millis() - lastChangeMs >= debounceMs) {\n    stableReading = reading;\n  }\n  digitalWrite(ledPin, stableReading == LOW ? HIGH : LOW);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "size": 20,
+      "color": "#1565C0",
+      "bold": true,
+      "text": "DENEYİN"
+    },
+    {
+      "type": "text",
+      "size": 16,
+      "color": "#212121",
+      "text": "Butona basıp bırakın ve dahili LED’in kararlı duruma göre değiştiğini kontrol edin. Aralığı değiştirirseniz sonucu yeniden sınayın; tek bir debounce süresinin her devreye uyduğunu varsaymayın.\n\n"
+    },
+    {
+      "type": "warning",
+      "title": "SIK YAPILAN HATALAR",
+      "text": "Pull-up girişin boş düzeyini belirler; debounce ise kısa kontak sıçramalarını süzer. Bunlar aynı işlev değildir. INPUT_PULLUP devresinde basılı durum LOW’dur; harici pull-down devresindeki mantık farklı olabilir. Kartın GPIO düzeylerini ve harici bileşen sınırlarını belgelerden doğrulayın."
+    },
+    {
+      "type": "tip",
+      "title": "ÖZET",
+      "text": "Pull-up ve pull-down, açık giriş için tanımlı HIGH/LOW düzeyi sağlar. Debounce, kısa sıçramalardan sonra okumanın kararlı kalmasını bekler. Örnek INPUT_PULLUP kullanır ve basılan butonu LOW okur."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "Pull-up ve pull-down buton devrelerini, INPUT_PULLUP için D2-GND bağlantısını ve debounce öncesi/sonrası okuma zaman çizgisini gösterin; kartın mantık gerilimini varsaymayın."
 }

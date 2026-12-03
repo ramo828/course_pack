@@ -1,0 +1,93 @@
+{
+  "id": "c_const_restrict_ru",
+  "title": "const и restrict в C: контракты доступа",
+  "difficulty": "medium",
+  "testId": "c_test_const_restrict_ru",
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://en.cppreference.com/w/c/language/const",
+    "https://en.cppreference.com/w/c/language/restrict"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "size": 22,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Объясните, как `const` ограничивает запись через определённый указатель и какой контракт алиасинга `restrict` возлагает на вызывающий код.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const float *p` запрещает менять объект через `p`, но не исключает другие изменяемые указатели на тот же объект. Квалификатор `restrict`, появившийся в C99, задаёт контракт программиста: при выполнении соответствующего блока обращения к изменяемым объектам должны следовать правилам связи с ограниченным указателем. Нарушение контракта в некоторых случаях алиасинга приводит к неопределённому поведению. Сам по себе `restrict` не гарантирует ускорения.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Функция сложения векторов читает два входных массива и записывает результат в выходной массив. В вызове `left`, `right` и `output` — разные массивы, поэтому записываемые элементы результата не читаются также через входные указатели. Результат: `11.0 22.0 33.0`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "c_const_restrict_dataflow",
+      "caption": "Два отдельных входных массива const передаются функции, которая читает их и записывает данные в отдельный выходной массив restrict. Покажите роли указателей и допущение об отсутствии перекрытия входов и выхода.",
+      "alt": "Два отдельных входных массива const передаются функции, которая читает их и записывает данные в отдельный выходной массив restrict. Покажите роли указателей и допущение об отсутствии перекрытия входов и выхода."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void add_vectors(size_t count,\n                       const float * restrict left,\n                       const float * restrict right,\n                       float * restrict output) {\n    for (size_t i = 0; i < count; ++i) {\n        output[i] = left[i] + right[i];\n    }\n}\n\nint main(void) {\n    const float left[] = {1.0f, 2.0f, 3.0f};\n    const float right[] = {10.0f, 20.0f, 30.0f};\n    float output[3];\n    add_vectors(3, left, right, output);\n    printf(\"%.1f %.1f %.1f\\n\", output[0], output[1], output[2]);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nТИПИЧНЫЕ ОШИБКИ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Считать, что `const` запрещает изменение объекта через любой алиас.\n• Принимать `restrict` за проверку во время выполнения или гарантию ускорения.\n• Перекрывать входные и выходной массивы, полагая, что контракт примера всё ещё соблюдён.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`const` ограничивает запись через квалифицированный путь доступа. `restrict` задаёт контракт алиасинга для изменяемых объектов; вызывающий код обязан его соблюдать.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Два отдельных входных массива const передаются функции, которая читает их и записывает данные в отдельный выходной массив restrict. Покажите роли указателей и допущение об отсутствии перекрытия входов и выхода."
+}

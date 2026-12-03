@@ -1,0 +1,115 @@
+{
+  "id": "cpp_algorithms_ru",
+  "title": "Стандартные алгоритмы C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_algorithms_ru",
+  "sources": [
+    "https://en.cppreference.com/cpp/algorithm",
+    "https://en.cppreference.com/cpp/container/vector"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь правильно применять макросы препроцессора и стандартные алгоритмы.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Стандартные алгоритмы не зависят от контейнера и принимают диапазон итераторов. `std::count_if` считает элементы, удовлетворяющие предикату; `std::transform` может заменить значения результатами преобразования.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите вывод.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    const std::vector<int> values{1, 2, 3, 4};\n    const auto even_count = std::count_if(values.begin(), values.end(), [](int value) {\n        return value % 2 == 0;\n    });\n    std::cout << even_count << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "2",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_algorithms_diagram",
+      "caption": "Схема обработки директивы препроцессором или входного диапазона алгоритма.",
+      "alt": "Схема обработки директивы препроцессором или входного диапазона алгоритма."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Помните, что диапазон алгоритма — `[first, last)`: конечный итератор не входит в него. Не передавайте итератор, ставший недействительным после изменения контейнера."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Предикат и унарная операция должны поддерживать типы элементов диапазона. Ограничивайте размеры ввода и учитывайте пределы арифметики в преобразованиях."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 3, 4};\n    std::transform(values.begin(), values.end(), values.begin(), [](int value) {\n        return value * value;\n    });\n    bool first = true;\n    for (int value : values) {\n        if (!first) {\n            std::cout << ' ';\n        }\n        std::cout << value;\n        first = false;\n    }\n    std::cout << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "4 9 16",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Используйте готовые алгоритмы, задавайте правильный диапазон и не передавайте недействительные итераторы."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nАлгоритмы работают с диапазонами итераторов: `count_if` считает совпадения, `transform` применяет преобразование к каждому элементу.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic algorithms.cpp -o algorithms && ./algorithms",
+      "showCopyButton": true
+    }
+  ]
+}

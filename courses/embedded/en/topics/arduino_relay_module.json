@@ -1,45 +1,129 @@
 {
-  "id": "arduino_relay_module",
-  "title": "Relay module to control high-voltage loads",
+  "id": "embedded_arduino_relay_module_en",
+  "title": "Relay modules: control signals and safety",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_relay_module_en",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/built-in-examples/basics/Blink/"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 18,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE",
+      "text": "LESSON OBJECTIVE\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "In this lesson you will learn ",
+      "text": "Explain what an Arduino digital output does, why a particular relay module's input behavior depends on its model, and how to keep a demonstration safe.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_relay_module",
-      "size": 16,
+      "text": "CONTROL LOGIC\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": ".\n\n",
+      "text": "An Arduino digital output provides HIGH and LOW logic states. How a relay module responds depends on its circuit; do not assume active-low or active-high behavior. Verify the input pinout, supply requirements, and contact ratings in the manufacturer documentation for the exact module. Do not connect a relay coil directly to a GPIO pin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
-      "id": "electronics_relay_terminals",
-      "caption": "Relay module to control high-voltage loads"
+      "id": "relay_control_boundary",
+      "caption": "A conceptual block diagram from microcontroller digital output to a model-specific module input, relay switching block, and separate load path. Do not show mains wiring or unverified voltages and ratings."
+    },
+    {
+      "type": "text",
+      "text": "SAFETY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "This lesson does not connect a relay module or external load; the example controls only the board's built-in LED. No mains wiring instructions are provided. Mains work requires appropriately certified equipment and a qualified professional; do not perform it on a breadboard or exposed contacts.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "WORKED EXAMPLE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The example shows HIGH and LOW states on the board's built-in LED. It demonstrates only digital output behavior and does not establish the active state of any relay module. Before using a real module, check its documented input logic and supply requirements.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO CODE\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const byte demoPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(demoPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(demoPin, HIGH);\n  delay(1000);\n  digitalWrite(demoPin, LOW);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "COMMON MISTAKES\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Assuming LOW activates every relay module.\n• Connecting a module before checking its pinout and required supply.\n• Connecting a relay coil directly to a GPIO output.\n• Treating this LED example as a ready-to-wire relay circuit.\n• Testing mains voltage on a breadboard.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "HIGH and LOW are digital logic states; a relay module's response depends on its model. This example operates only the built-in LED. Check the manufacturer documentation and safety requirements before using any real module or load.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Safety boundary",
+      "text": "This lesson contains no mains wiring, contact connections, or high-voltage load test. Do not work with mains voltage; such work requires a qualified professional and equipment designed for it."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "HIGH and LOW are software output states. Only the documentation for the exact module can identify which state, if either, corresponds to its relay action."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant."
+  "visual_description": "A conceptual block diagram from microcontroller digital output to a model-specific module input, relay switching block, and separate load path. Do not show mains wiring or unverified voltages and ratings."
 }

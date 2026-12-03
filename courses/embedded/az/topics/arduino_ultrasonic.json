@@ -1,54 +1,54 @@
 {
-  "id": "arduino_ultrasonic",
-  "title": "HC-SR04: ultrasəslə məsafə ölçmək",
+  "id": "embedded_arduino_ultrasonic_az",
+  "title": "Ultrasəs əks-sədası: impuls vaxtından məsafəyə",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 22,
   "sources": [
-    "https://docs.arduino.cc/language-reference/en/functions/advanced-io/pulseIn/",
-    "https://learn.sparkfun.com/tutorials/ultrasonic-distance-sensor-hc-sr04/all"
+    "https://www.weather.gov/epz/wxcalc_speedofsound",
+    "https://www.weather.gov/media/epz/wxcalc/speedOfSound.pdf"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
-      "size": 20,
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "HC-SR04 qısa ultrasəs impulsu göndərir və əks-sədasının qayıtma vaxtını ölçür. Məsafə səsin gediş-gəliş vaxtından təxmin edilir.\n\n",
+      "text": "Ultrasəs əks-sədasının gediş-gəliş vaxtından məsafəni necə təxmin etməyi və hesablamanın fərziyyələrini izah edin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
+      "text": "İŞ PRİNSİPİ\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "VCC → uyğun 5V, GND → GND, TRIG → D9, ECHO → D10. ECHO çıxışı 5V ola bilər; 3,3 V lövhədə onu birbaşa GPIO-ya qoşmayın, uyğun gərginlik bölücü/level shifter istifadə edin.\n\n",
+      "text": "Ölçmə zamanı səs impulsu hədəfə gedib geri qayıdır; ölçülən vaxt bu gediş-gəlişi əhatə edir. Məsafə üçün vaxtı səs sürətinə vurub ikiyə bölmək lazımdır. Səs sürəti havanın temperaturundan asılıdır, buna görə nəticə təxmini olur. Sensorun trigger və echo vaxtı ardıcıllığı seçilmiş modulun sənədinə bağlıdır.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
-      "id": "electronics_hcsr04_pins",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
+      "id": "ultrasonic_round_trip",
+      "caption": "Hədəfə gedən və geri qayıdan səs impulsunun, ümumi gediş-gəliş vaxtının və məsafə hesabında iki yerə bölünməsinin konseptual diaqramı. Elektrik pinləri və modul reytinqlərini göstərməyin."
     },
     {
       "type": "text",
-      "text": "SADƏ HESABLAMA\n",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
       "size": 19,
-      "color": "#2E7D32",
+      "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Səs təxminən 0,0343 sm/µs sürətlə gedir və geri qayıdır. Məsafə ≈ vaxt × 0,0343 / 2; santimetr üçün vaxt/58 praktik yaxınlaşdırmadır.\n\n",
+      "text": "Nümunə 580 µs ölçülmüş gediş-gəliş vaxtını və təxminən 20°C hava üçün illüstrativ 34 300 sm/s səs sürətini qəbul edir. Hesab təxminən 9,95 sm verir. 580 µs sensor spesifikasiyası deyil; ölçü və temperatur fərziyyəsi dəyişdikdə nəticə də dəyişir.\n\n",
       "size": 16,
       "color": "#212121"
     },
@@ -62,22 +62,47 @@
     {
       "type": "code",
       "language": "cpp",
-      "code": "const byte trigPin = 9;\nconst byte echoPin = 10;\n\nvoid setup() {\n  pinMode(trigPin, OUTPUT);\n  pinMode(echoPin, INPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(trigPin, LOW);\n  delayMicroseconds(2);\n  digitalWrite(trigPin, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(trigPin, LOW);\n  const unsigned long us = pulseIn(echoPin, HIGH, 30000UL);\n  if (us == 0) Serial.println(\"Echo yoxdur\");\n  else Serial.println(us / 58.0); // təxmini santimetr\n  delay(100);\n}",
+      "code": "constexpr float assumedSoundSpeedCmPerSecond = 34300.0f;\n\nfloat estimateDistanceCm(unsigned long echoDurationUs) {\n  return (echoDurationUs * assumedSoundSpeedCmPerSecond) / 2000000.0f;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  const unsigned long illustrativeEchoDurationUs = 580;\n  Serial.println(estimateDistanceCm(illustrativeEchoDurationUs));\n}\n\nvoid loop() {}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "text": "\n\nÜMUMİ SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Gediş-gəliş vaxtını ikiyə bölmədən tək istiqamət məsafəsi saymaq.\n• Havanın temperaturundan asılılığı nəzərə almamaq.\n• Nəticəni kalibrlənmiş, dəqiq ölçü kimi təqdim etmək.\n• Bütün HC-SR04 tipli modulların eyni pin, gərginlik və trigger protokoluna malik olduğunu düşünmək.\n• Əks-səda yoxdursa və ya ölçü etibarsızdırsa, onu sıfır məsafə kimi şərh etmək.\n\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Əks-səda vaxtı gediş-gəlişi ölçür; məsafə hesabında səs sürəti və 2-yə bölmə nəzərə alınır. Bu dərs konkret HC-SR04 istehsalçısının pinout və elektrik göstəricilərini təsdiqləmir.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Modulun sənədini yoxlayın",
+      "text": "HC-SR04 adı müxtəlif istehsalçı və klonlarda işlədilə bilər. Pin düzülüşü, qidalanma, trigger impulsu və ECHO səviyyəsi üçün konkret modulun sənədinə və lövhənin giriş limitlərinə baxın; yoxlamadan qoşulma sxemi tətbiq etməyin."
+    },
+    {
       "type": "tip",
       "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "text": "Bu kod yalnız məsafə hesabını göstərir və əvvəlcədən ölçülmüş nümunə vaxtından istifadə edir; sensoru trigger etmir və pinout vermir."
     }
   ],
   "testId": "embedded_test_arduino_ultrasonic_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "Hədəfə gedən və geri qayıdan səs impulsunun, ümumi gediş-gəliş vaxtının və məsafə hesabında iki yerə bölünməsinin konseptual diaqramı. Elektrik pinləri və modul reytinqlərini göstərməyin."
 }

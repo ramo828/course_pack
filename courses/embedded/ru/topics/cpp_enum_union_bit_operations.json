@@ -1,5 +1,5 @@
 {
-  "id": "cpp_enum_union_bit_operations",
+  "id": "embedded_cpp_enum_union_bit_operations_ru",
   "title": "enum class, union и операции с битами",
   "difficulty": "medium",
   "estimatedMinutes": 12,
@@ -10,13 +10,13 @@
   "spans": [
     {
       "type": "text",
-      "text": "`enum` задаёт имена состояниям; `enum class` изолирует эти имена и запрещает случайное преобразование в целое. При необходимости используйте явное `static_cast<uint8_t>(Mode::Sample)`. Побитовые маски устанавливают, проверяют и очищают флаги регистра. Члены `union` используют одну память, поэтому обычно допустимо читать только последний записанный член.\n\n",
+      "text": "`enum` задаёт имена значениям; `enum class` ограничивает область перечислителей и предотвращает неявное преобразование в целое. Если нужно числовое значение, выполните явное преобразование. Битовые маски позволяют устанавливать, проверять и очищать флаги в целом числе. Члены `union` используют общую память; в обычном коде следует читать активный член. Интерпретация другого члена зависит от специальных правил языка и по умолчанию не является переносимой.\n\n",
       "size": 16
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "enum class Mode : uint8_t { Idle, Sample, Alarm };\nuint8_t flags = 0;\nconstexpr uint8_t READY = 1u << 0;\nflags |= READY;                 // Set bit\nbool ready = (flags & READY) != 0;\nflags &= static_cast<uint8_t>(~READY); // Clear bit\n\nunion RawValue { uint16_t word; uint8_t bytes[2]; };\nstruct StatusBits { unsigned ready : 1; unsigned mode : 2; };",
+      "code": "#include <cstdint>\n\nenum class Mode : std::uint8_t { Idle, Sample, Alarm };\nunion RawValue { std::uint16_t word; std::uint8_t bytes[2]; };\nstruct StatusBits { unsigned ready : 1; unsigned mode : 2; };\n\nint main() {\n  std::uint8_t flags = 0;\n  constexpr std::uint8_t READY = 1u << 0;\n  flags |= READY;\n  const bool ready = (flags & READY) != 0;\n  flags &= static_cast<std::uint8_t>(~READY);\n\n  const Mode mode = Mode::Sample;\n  const auto modeValue = static_cast<std::uint8_t>(mode);\n  RawValue raw{};\n  raw.word = 0x1234;\n  const std::uint16_t word = raw.word;\n  StatusBits status{};\n  status.ready = 1;\n\n  return (ready && modeValue == 1 && word == 0x1234 && status.ready) ? 0 : 1;\n}",
       "showCopyButton": true
     },
     {
@@ -27,5 +27,5 @@
   ],
   "testId": "embedded_test_cpp_enum_union_bit_operations_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач."
+  "visual_description": "Покажите имена enum class в их области видимости, битовую маску с устанавливаемым/проверяемым/сбрасываемым битом и общую память union с выделенным активным членом."
 }

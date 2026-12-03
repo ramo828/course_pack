@@ -4,59 +4,59 @@
   "questions": [
     {
       "id": "q1",
-      "topicId": "aiot_tflite_micro",
+      "topicId": "embedded_aiot_tflite_micro_en",
       "type": "multiple_choice",
-      "prompt": "Which option states the main idea of “Running a model with TensorFlow Lite for Microcontrollers” correctly?",
+      "prompt": "After setting up the interpreter and operator resolver, which sequence performs inference?",
       "options": [
-        "IoT devices connect to a network and send data.",
-        "TensorFlow Lite for Microcontrollers (TFLM) is a small C/C++ runtime for running a prepared TensorFlow Lite model on a microcontroller, often without internet.",
-        "TFLite Micro does not create a model",
-        "We usually do not train a model on the microcontroller itself."
+        "Prepare tensors with `AllocateTensors()`, write model-compatible input, call `Invoke()`, then read output and check the result.",
+        "Read the output tensor before `Invoke()`, then copy it into the input tensor.",
+        "Call `Invoke()` before allocating tensors, then create the input tensor afterward.",
+        "Allocate a separate tensor arena for every model operation."
       ],
-      "answer": "TensorFlow Lite for Microcontrollers (TFLM) is a small C/C++ runtime for running a prepared TensorFlow Lite model on a microcontroller, often without internet.",
-      "explanation": "TensorFlow Lite for Microcontrollers (TFLM) is a small C/C++ runtime for running a prepared TensorFlow Lite model on a microcontroller, often without internet."
+      "answer": "Prepare tensors with `AllocateTensors()`, write model-compatible input, call `Invoke()`, then read output and check the result.",
+      "explanation": "The arena and tensors must be prepared before inference. The model then consumes its input during `Invoke()`, after which the output can be read."
     },
     {
       "id": "q2",
-      "topicId": "aiot_tflite_micro",
+      "topicId": "embedded_aiot_tflite_micro_en",
       "type": "multiple_choice",
-      "prompt": "Which additional fact about “Running a model with TensorFlow Lite for Microcontrollers” is accurate?",
+      "prompt": "How should a raw value be supplied to an `int8` model input?",
       "options": [
-        "Collect and label examples on a computer, train and evaluate a small model there, then convert it to a supported format and run inference on the board.",
-        "it is the runtime and supporting C/C++ library used to execute a prepared model.",
-        "It does not train the model",
-        "AIoT (Artificial Intelligence of Things) adds machine-learning decisions: a device can interpret sensor readings instead of only forwarding them."
+        "Map it using the model’s quantization scale and zero point rather than directly casting the raw value.",
+        "Use the confidence threshold as the quantization scale for every model.",
+        "Write the raw sensor value unchanged because `int8` always means the same physical units.",
+        "Skip input conversion; `Invoke()` normalizes any value automatically."
       ],
-      "answer": "It does not train the model",
-      "explanation": "It does not train the model"
+      "answer": "Map it using the model’s quantization scale and zero point rather than directly casting the raw value.",
+      "explanation": "Quantized values use model-specific scale and zero-point parameters. A direct cast can feed a different value from the one represented during training."
     },
     {
       "id": "q3",
-      "topicId": "aiot_tflite_micro",
+      "topicId": "embedded_aiot_tflite_micro_en",
       "type": "multiple_choice",
-      "prompt": "Which practical detail should be considered when using “Running a model with TensorFlow Lite for Microcontrollers”?",
+      "prompt": "How should the example’s 20 KB tensor-arena size be interpreted?",
       "options": [
-        "For example, a microphone can recognize a simple clap locally, or a vibration sensor can flag a pattern that may indicate a machine problem.",
-        "A simple path: 1) read the sensor correctly",
-        "Train and convert on a computer, then run inference on the device.",
-        "training and conversion usually happen on a computer."
+        "Every supported model requires exactly 20 KB.",
+        "A larger arena always improves inference and needs no board check.",
+        "Arena size has no effect on tensor allocation or inference.",
+        "It is illustrative; measure the real model because insufficient memory can make allocation or inference fail."
       ],
-      "answer": "training and conversion usually happen on a computer.",
-      "explanation": "training and conversion usually happen on a computer."
+      "answer": "It is illustrative; measure the real model because insufficient memory can make allocation or inference fail.",
+      "explanation": "The lesson marks 20 KB as an example, not a universal requirement. The actual model and target determine the memory needed."
     },
     {
       "id": "q4",
-      "topicId": "aiot_tflite_micro",
+      "topicId": "embedded_aiot_tflite_micro_en",
       "type": "multiple_choice",
-      "prompt": "Which statement from the “Running a model with TensorFlow Lite for Microcontrollers” lesson is correct?",
+      "prompt": "Why is the code listing a teaching skeleton rather than a drop-in project?",
       "options": [
-        "2) collect fixed-length windows",
-        "`model_data.h` is a generated project file containing the converted model bytes.",
-        "The right package depends on the board and framework: Espressif publishes an ESP-IDF component and examples",
-        "Local decisions are faster, can work without internet, and may avoid sending raw audio or personal data to the cloud."
+        "The generated model header installs the library automatically.",
+        "The model, operation resolver, tensor sizes, library version, and board resources must match the specific project.",
+        "A microcontroller can run any model without checking its operations or memory.",
+        "The example omits all runtime steps, so it cannot be adapted."
       ],
-      "answer": "`model_data.h` is a generated project file containing the converted model bytes.",
-      "explanation": "`model_data.h` is a generated project file containing the converted model bytes."
+      "answer": "The model, operation resolver, tensor sizes, library version, and board resources must match the specific project.",
+      "explanation": "The lesson says these project-specific assets and compatibility limits must be supplied and checked; the short listing is not a complete sketch."
     }
   ]
 }

@@ -1,0 +1,116 @@
+{
+  "id": "c_enum_union_ru",
+  "title": "Перечисления и объединения в C",
+  "difficulty": "medium",
+  "testId": "c_test_enum_union_ru",
+  "sources": [
+    "https://en.cppreference.com/c/language/enum",
+    "https://en.cppreference.com/c/language/union",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь именовать режимы через enum и отслеживать активный член union.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`enum` задаёт имена состояниям, а `union` позволяет нескольким членам использовать одну область памяти. Читайте только последний записанный член union; не считайте размер enum фиксированным.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите результат.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef enum { MODE_IDLE = 0, MODE_ACTIVE = 1 } Mode;\ntypedef union { int whole; double fraction; } Value;\n\nint main(void) {\n    Value value;\n    value.whole = 7;\n    Mode mode = MODE_ACTIVE;\n    printf(\"%d %d\\n\", mode, value.whole);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "1 7",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_enum_union_diagram",
+      "caption": "Enum именует режим, а union хранит одно активное значение в общей области памяти.",
+      "alt": "Enum именует режим, а union хранит одно активное значение в общей области памяти."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Чтение другого члена union может дать результат, зависящий от реализации. Храните отдельную метку enum для активного члена и читайте только его."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "При явном задании значений enum документируйте внешнее представление."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef enum { STATUS_READY, STATUS_BUSY } Status;\n\nstatic const char *status_name(Status status) {\n    switch (status) {\n        case STATUS_READY: return \"ready\";\n        case STATUS_BUSY: return \"busy\";\n    }\n    return \"invalid\";\n}\n\nint main(void) {\n    printf(\"%s\\n\", status_name(STATUS_BUSY));\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "busy",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Давайте элементам enum осмысленные имена и не используйте union как формат байтового представления протокола в файле. Проверяйте внешние значения до преобразования в enum."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nДля enum реализация выбирает целочисленный тип; члены union разделяют память, и безопасно интерпретировать следует только активный член.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic enum_union.c -o enum_union && ./enum_union",
+      "showCopyButton": true
+    }
+  ]
+}

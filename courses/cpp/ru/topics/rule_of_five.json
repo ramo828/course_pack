@@ -1,0 +1,83 @@
+{
+  "id": "cpp_rule_of_five_ru",
+  "title": "C++: Rule of Zero и Rule of Five",
+  "difficulty": "medium",
+  "testId": "cpp_test_rule_of_five_ru",
+  "sources": [
+    "https://eel.is/c++draft/class.copy.ctor",
+    "https://eel.is/c++draft/class.copy.assign",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-zero"
+  ],
+  "estimatedMinutes": 30,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Разобрать пять специальных функций владельца ресурса и по возможности выбирать подход Rule of Zero.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Rule of Five рассматривает вместе деструктор, конструктор копирования, оператор копирующего присваивания, конструктор перемещения и оператор перемещающего присваивания, если класс напрямую владеет ресурсом. В примере `FILE*` имеет одного владельца: копирование запрещено, а перемещение передаёт указатель и обнуляет источник. В обычных классах предпочтительны RAII-члены вроде `std::vector` и `std::unique_ptr`: они управляют ресурсами самостоятельно, поэтому специальные функции обычно не нужны (Rule of Zero).\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР И ЛАБОРАТОРНАЯ РАБОТА\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <cstdio>\n#include <cstdlib>\n#include <utility>\n\nclass FileOwner {\n    std::FILE* file_;\npublic:\n    explicit FileOwner(std::FILE* file) noexcept : file_(file) {}\n    ~FileOwner() { if (file_) std::fclose(file_); }\n    FileOwner(const FileOwner&) = delete;\n    FileOwner& operator=(const FileOwner&) = delete;\n    FileOwner(FileOwner&& other) noexcept\n        : file_(std::exchange(other.file_, nullptr)) {}\n    FileOwner& operator=(FileOwner&& other) noexcept {\n        if (this != &other) {\n            if (file_) std::fclose(file_);\n            file_ = std::exchange(other.file_, nullptr);\n        }\n        return *this;\n    }\n    std::FILE* get() const noexcept { return file_; }\n};\n\nint main() {\n    FileOwner first(std::tmpfile());\n    if (!first.get()) return EXIT_FAILURE;\n    FileOwner second(std::move(first));\n    FileOwner destination(std::tmpfile());\n    if (!destination.get()) return EXIT_FAILURE;\n    destination = std::move(second);\n    if (first.get() == nullptr && second.get() == nullptr &&\n        destination.get() != nullptr) {\n        std::puts(\"ownership transferred\");\n        return EXIT_SUCCESS;\n    }\n    return EXIT_FAILURE;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Конструктор перемещения обнуляет `first`. Затем перемещающее присваивание закрывает прежний файл `destination`, обнуляет `second` и передаёт ресурс. Каждый вызов `std::tmpfile` может завершиться ошибкой, поэтому пример проверяет результат каждого вызова.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_rule_of_five_flow_ru",
+      "caption": "Пять операций владельца ресурса: деструктор, конструктор копирования, копирующее присваивание, конструктор перемещения и перемещающее присваивание",
+      "alt": "Пять операций владельца ресурса: деструктор, конструктор копирования, копирующее присваивание, конструктор перемещения и перемещающее присваивание"
+    },
+    {
+      "type": "text",
+      "text": "ТИПИЧНЫЕ ОШИБКИ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Владеть сырым ресурсом, оставив копирование по умолчанию и рискуя закрыть его дважды.\n• Не обнулять владельца-источник после перемещения.\n• Не закрывать прежний ресурс получателя при перемещающем присваивании.\n• Писать специальные функции, когда достаточно `std::vector` или `std::unique_ptr`.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Если класс напрямую владеет ресурсом, проектируйте все пять специальных функций совместно. По возможности используйте RAII-член, управляющий ресурсом, и придерживайтесь Rule of Zero.\n",
+      "size": 16,
+      "color": "#212121"
+    }
+  ],
+  "requires_visual": true,
+  "visual_description": "Покажите передачу владения указателем: до перемещения ресурс принадлежит first; после перемещения first пуст, ресурсом владеет second, а при уничтожении он закрывается."
+}

@@ -1,0 +1,116 @@
+{
+  "id": "c_enum_union_az",
+  "title": "C enum və union tipləri",
+  "difficulty": "medium",
+  "testId": "c_test_enum_union_az",
+  "sources": [
+    "https://en.cppreference.com/c/language/enum",
+    "https://en.cppreference.com/c/language/union",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Enum ilə rejimləri adlandırmağı, union-da aktiv üzvü izləməyi öyrənin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İZAH\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`enum` vəziyyətlərə ad verir, `union` isə eyni yaddaş sahəsini bir neçə üzv arasında paylaşır. Hər an yalnız son yazılmış union üzvünü oxuyun; enum-un yaddaş ölçüsünü sabit hesab etməyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Nəticəni təxmin edin.\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef enum { MODE_IDLE = 0, MODE_ACTIVE = 1 } Mode;\ntypedef union { int whole; double fraction; } Value;\n\nint main(void) {\n    Value value;\n    value.whole = 7;\n    Mode mode = MODE_ACTIVE;\n    printf(\"%d %d\\n\", mode, value.whole);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "1 7",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "c_enum_union_diagram",
+      "caption": "Enum iş rejimini, union isə eyni yaddaş sahəsində bir aktiv dəyəri göstərir.",
+      "alt": "Enum iş rejimini, union isə eyni yaddaş sahəsində bir aktiv dəyəri göstərir."
+    },
+    {
+      "type": "detail",
+      "title": "Tez-tez edilən səhv",
+      "text": "Union-un alternativ üzvlərini səhv oxumaq platformadan asılı nəticə yarada bilər. Üzvün hansı tipdə olduğunu ayrıca enum teqi ilə saxlayın və yalnız aktiv üzvü oxuyun."
+    },
+    {
+      "type": "tip",
+      "title": "Yadda saxla",
+      "text": "Enum üzvlərinə açıq qiymət verdikdə xarici formatla əlaqəni aydın saxlayın."
+    },
+    {
+      "type": "text",
+      "text": "İKİNCİ NÜMUNƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\ntypedef enum { STATUS_READY, STATUS_BUSY } Status;\n\nstatic const char *status_name(Status status) {\n    switch (status) {\n        case STATUS_READY: return \"ready\";\n        case STATUS_BUSY: return \"busy\";\n    }\n    return \"invalid\";\n}\n\nint main(void) {\n    printf(\"%s\\n\", status_name(STATUS_BUSY));\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "busy",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "enum üzvlərinə sabit adlar verin və union-u protokolların fayl bayt düzülüşü kimi istifadə etməyin. Xarici dəyəri enum-a çevirməzdən əvvəl icazə verilən üzvləri yoxlayın."
+    },
+    {
+      "type": "text",
+      "text": "XÜLASƏ\nEnum tətbiqə bağlı tam ədəd tipi ilə təmsil oluna bilər; union üzvləri yaddaşı paylaşır və yalnız aktiv üzv təhlükəsiz şərh olunur.\n"
+    },
+    {
+      "type": "text",
+      "text": "TƏRTİB ƏMRİ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic enum_union.c -o enum_union && ./enum_union",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,43 +1,59 @@
 {
-  "id": "arduino_rgb_led",
-  "title": "RGB LED: üç rəngdən milyonlarla çalar",
+  "id": "embedded_arduino_rgb_led_az",
+  "title": "RGB LED: rəng kanalları və təhlükəsiz qarışdırma",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 25,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/",
-    "https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds/all"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
+    "https://docs.arduino.cc/language-reference/en/functions/time/delay/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "BU DƏRS NƏYİ ÖYRƏDİR?\n",
-      "size": 20,
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "RGB LED bir korpusda qırmızı, yaşıl və mavi LED-ləri birləşdirir. Hər rəng kanalının parlaqlığı PWM ilə idarə olunur; qarışdırmaqla müxtəlif rənglər alınır.\n\n",
+      "text": "RGB LED-in qırmızı, yaşıl və mavi kanallarını PWM ilə idarə etməyi, ümumi anod/katod fərqini və modelə uyğun cərəyan məhdudlaşdırmasını izah edin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "NECƏ BAĞLANIR?\n",
+      "text": "İŞ PRİNSİPİ\n",
       "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Hər R, G və B ayağına ayrıca 220–330 Ω rezistor qoşun və rezistorları UNO-nun PWM pinlərinə (məsələn D9, D10, D11) bağlayın. Ümumi katod GND-yə; ümumi anod isə 5V-yə gedir. Ayaq sırasını texniki sənəd-dən tapın.\n\n",
+      "text": "RGB LED bir korpusda qırmızı, yaşıl və mavi işıq yayan üç kanalı birləşdirir. Kanalların PWM səviyyələri ayrı-ayrılıqda dəyişdirilərək rənglər qarışdırılır. Ümumi terminal anod və ya katod ola bilər; ayaqların sırası, elektrik reytinqləri və lazım olan rezistor LED modelindən asılıdır.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "Sadələşdirilmiş sxemdir; real modulun pin yazılarını yoxlayın."
+      "id": "arduino_rgb_led_channels",
+      "caption": "R, G və B kanallarının hər birində ayrıca cərəyan məhdudlaşdırıcı element göstərən konseptual sxem; ümumi anod/katod variantlarını fərqli göstərin, ayaq sırası və rezistor qiyməti uydurmayın."
+    },
+    {
+      "type": "text",
+      "text": "İŞLƏNMİŞ NÜMUNƏ\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Kod UNO R3-də 9, 10 və 11 PWM pinlərini nümunə kimi istifadə edir. Nümunə ümumi katod üçündür; ümumi anodlu LED-də `commonAnode` dəyərini `true` edin ki, kanal qiymətləri əks çevrilsin. Hər R, G və B kanalı üçün ayrıca cərəyan məhdudlaşdırıcı rezistor istifadə edin. Dəqiq pin sırası və reytinqləri LED-in sənədindən yoxlayın.\n\n",
+      "size": 16,
+      "color": "#212121"
     },
     {
       "type": "text",
@@ -49,27 +65,47 @@
     {
       "type": "code",
       "language": "cpp",
-      "code": "const byte redPin = 9;\nconst byte greenPin = 10;\nconst byte bluePin = 11;\nconst bool commonAnode = false;\n\nvoid setColor(byte r, byte g, byte b) {\n  if (commonAnode) { r = 255-r; g = 255-g; b = 255-b; }\n  analogWrite(redPin, r);\n  analogWrite(greenPin, g);\n  analogWrite(bluePin, b);\n}\n\nvoid setup() {\n  pinMode(redPin, OUTPUT);\n  pinMode(greenPin, OUTPUT);\n  pinMode(bluePin, OUTPUT);\n}\n\nvoid loop() {\n  setColor(255, 0, 0);\n  delay(500);\n  setColor(0, 255, 0);\n  delay(500);\n  setColor(0, 0, 255);\n  delay(500);\n}",
+      "code": "const byte redPin = 9;\nconst byte greenPin = 10;\nconst byte bluePin = 11;\nconst bool commonAnode = false;\n\nbyte channelDuty(byte brightness) {\n  return commonAnode ? static_cast<byte>(255u - brightness) : brightness;\n}\n\nvoid setColor(byte red, byte green, byte blue) {\n  analogWrite(redPin, channelDuty(red));\n  analogWrite(greenPin, channelDuty(green));\n  analogWrite(bluePin, channelDuty(blue));\n}\n\nvoid setup() {\n  pinMode(redPin, OUTPUT);\n  pinMode(greenPin, OUTPUT);\n  pinMode(bluePin, OUTPUT);\n}\n\nvoid loop() {\n  setColor(255, 0, 0);\n  delay(1000);\n  setColor(0, 255, 0);\n  delay(1000);\n  setColor(0, 0, 255);\n  delay(1000);\n  setColor(128, 0, 128);\n  delay(1000);\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nKodu yüklədikdən sonra Serial Monitor-u açın (əgər nümunə serial çıxış verirsə), bağlantını yoxlayın və sensoru/mexanizmi dəyişərək sınayın.\n\n",
+      "text": "\n\nÜMUMİ SƏHVLƏR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Ümumi anod və ümumi katodu eyni bağlantı hesab etmək.\n• Ayaq sırasını model sənədi olmadan təxmin etmək.\n• Üç rəng kanalını bir rezistorla qorumaq.\n• Hər lövhədə 9, 10 və 11 pinlərinin PWM olduğunu fərz etmək.\n• LED reytinqini və lövhənin çıxış məhdudiyyətlərini nəzərə almamaq.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Rəng kanalları ayrı PWM siqnalları ilə idarə olunur. Ümumi anod/katod məntiqini və pin düzülüşünü konkret LED-in sənədindən yoxlayın; hər kanalda ayrıca cərəyan məhdudlaşdırması edin.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik və yoxlama",
-      "text": "Hər rəng kanalı üçün ayrıca cərəyan məhdudlaşdırıcı rezistor lazımdır. Ümumi anod/katod və ayaq düzülüşü LED modelindən asılıdır."
+      "title": "Təhlükəsizlik və modelə uyğunluq",
+      "text": "Bu nümunə UNO R3 üçündür və ümumi katod üçün başlanğıc dəyərindən istifadə edir. LED-in ayaq düzülüşünü, ümumi terminalını və elektrik reytinqlərini istehsalçı sənədindən təsdiqləyin."
     },
     {
       "type": "tip",
       "title": "Yadda saxla",
-      "text": "İlk sınağı enerjisi ayrılmış halda naqilləyin. VCC, GND və siqnal pinlərini modulun öz etiketindən və texniki sənəd-indən təsdiqləyin."
+      "text": "Ümumi anodda parlaqlıq qiymətləri əks çevrilir; kod bunu `commonAnode` seçimi ilə edir. Başqa PWM diapazonu olan lövhədə çevirmə sabitini də uyğunlaşdırın."
     }
   ],
   "testId": "embedded_test_arduino_rgb_led_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı."
+  "visual_description": "R, G və B kanallarının hər birində ayrıca cərəyan məhdudlaşdırıcı element göstərən konseptual sxem; ümumi anod/katod variantlarını fərqli göstərin, ayaq sırası və rezistor qiyməti uydurmayın."
 }

@@ -1,0 +1,116 @@
+{
+  "id": "cpp_templates_ru",
+  "title": "Шаблоны функций в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_templates_ru",
+  "sources": [
+    "https://en.cppreference.com/cpp/language/templates",
+    "https://eel.is/c++draft/temp",
+    "https://eel.is/c++draft/"
+  ],
+  "estimatedMinutes": 25,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Изучите параметр типа в шаблоне функции, вывод типа по аргументам и создание конкретного экземпляра шаблона.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Шаблон — зависящий от типа образец кода для компилятора. При вызове компилятор выводит подходящий аргумент типа и формирует экземпляр функции для этого типа. Шаблону нужны только операции, используемые в теле; здесь это сравнение и вывод в поток.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите результат.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nT maximum(T left, T right) {\n    return left < right ? right : left;\n}\n\nint main() {\n    std::cout << maximum(4, 9) << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "9",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_templates_diagram",
+      "caption": "Компилятор создаёт экземпляр функции для конкретного типа из шаблонного образца.",
+      "alt": "Компилятор создаёт экземпляр функции для конкретного типа из шаблонного образца."
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Передача аргументов разных типов в `maximum` с одним параметром типа часто приводит к ошибке вывода типа. Преобразуйте значения явно или задайте отдельные параметры шаблона для смешанных типов."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Диагностика шаблонов бывает длинной: найдите первое место инстанцирования и операцию, требуемую от типа."
+    },
+    {
+      "type": "text",
+      "text": "ВТОРОЙ ПРИМЕР\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n\ntemplate <typename First, typename Second>\nvoid print_pair(const First& first, const Second& second) {\n    std::cout << first << ':' << second << '\\n';\n}\n\nint main() {\n    print_pair(\"Ada\", 42);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Ada:42",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Замечание по безопасности",
+      "text": "Не допускайте, чтобы обобщённый код без проверки превращал пользовательские размеры в неограниченное потребление ресурсов; задавайте пределы. Проверяйте отклонение недопустимых типов при обобщении требований."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nШаблоны параметризуют повторно используемый код типом; вывод опирается на совместимые аргументы, а тип должен поддерживать используемые операции.\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic templates.cpp -o templates",
+      "showCopyButton": true
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "cpp_exceptions_ru",
+  "title": "Исключения и раскрутка стека в C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_exceptions_ru",
+  "sources": [
+    "https://eel.is/c++draft/except",
+    "https://en.cppreference.com/cpp/language/exceptions",
+    "https://en.cppreference.com/cpp/string/basic_string/stol"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь перехватывать исключения по типу и разберитесь, как RAII очищает ресурсы при раскрутке стека.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ОБЪЯСНЕНИЕ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Исключение создаётся оператором throw и распространяется вверх по цепочке вызовов до подходящего catch. При выходе из промежуточных областей видимости уничтожаются автоматические объекты; это называется раскруткой стека. Стандартные преобразования, например std::stoi, могут выбрасывать разные типы исключений для разных ошибок.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПЕРЕХВАТ ИСКЛЮЧЕНИЯ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Предскажите вывод до запуска программы.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nint main() {\n    try {\n        const int value = std::stoi(\"42\");\n        std::cout << \"value=\" << value << '\\n';\n    } catch (const std::invalid_argument&) {\n        std::cout << \"invalid integer\\n\";\n    } catch (const std::out_of_range&) {\n        std::cout << \"integer out of range\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "value=42",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "РАСКРУТКА СТЕКА\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nstruct Cleanup {\n    ~Cleanup() { std::cout << \"resource released\\n\"; }\n};\n\nvoid work() {\n    Cleanup cleanup;\n    throw std::runtime_error(\"failure\");\n}\n\nint main() {\n    try {\n        work();\n    } catch (const std::runtime_error&) {\n        std::cout << \"error handled\\n\";\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ОЖИДАЕМЫЙ ВЫВОД\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "resource released\nerror handled",
+      "showCopyButton": false
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_exceptions_flow_ru",
+      "caption": "throw → раскрутка стека → деструкторы RAII → подходящий catch",
+      "alt": "throw → раскрутка стека → деструкторы RAII → подходящий catch"
+    },
+    {
+      "type": "detail",
+      "title": "Частая ошибка",
+      "text": "Перехват базового типа по значению может привести к срезке производного исключения; используйте константную ссылку."
+    },
+    {
+      "type": "tip",
+      "title": "Запомните",
+      "text": "Если исключение покидает функцию, помеченную noexcept, вызывается std::terminate. Деструкторы не должны выбрасывать исключения при очистке."
+    },
+    {
+      "type": "warning",
+      "title": "Замечание о безопасности",
+      "text": "Не используйте исключения для обычного управления циклом. Раскрутка стека очищает RAII-объекты, но не управляет владением сырыми ресурсами автоматически."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nПерехватывайте исключения нужного типа, используйте RAII для владения ресурсами и не допускайте выхода исключения из noexcept-функции.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "КОМАНДА СБОРКИ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic exceptions.cpp -o exceptions && ./exceptions",
+      "showCopyButton": true
+    }
+  ]
+}

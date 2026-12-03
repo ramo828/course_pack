@@ -1,45 +1,108 @@
 {
-  "id": "arduino_servo",
-  "title": "Servo motor (SG90) kontrolü",
+  "id": "embedded_arduino_servo_tr",
+  "title": "Arduino Servo kütüphanesiyle servo kontrolü",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_servo_tr",
   "sources": [
-    "https://docs.arduino.cc/"
+    "https://docs.arduino.cc/libraries/servo/",
+    "https://raw.githubusercontent.com/arduino-libraries/Servo/master/README.adoc"
   ],
-  "estimatedMinutes": 15,
+  "estimatedMinutes": 22,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI",
+      "text": "DERSİN AMACI\n",
       "size": 22,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste ",
+      "text": "Servo kütüphanesinin bağlama ve konum komutlarını, ayrıca gerçek hareket aralığı ile besleme gereksinimlerinin modele bağlı olduğunu açıklayın.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "text",
-      "text": "arduino_servo",
-      "size": 16,
+      "text": "ÇALIŞMA İLKESİ\n",
+      "size": 19,
       "color": "#1565C0",
       "bold": true
     },
     {
       "type": "text",
-      "text": " konusunu öğreneceksiniz.\n\n",
+      "text": "Arduino `Servo` kütüphanesi uyumlu RC hobi servolarına kontrol sinyali gönderir. `attach()` sinyal pinini seçer, `write()` ise kütüphaneye konum komutu verir. Komut değeri, servonun kalibre edilmiş mekanik açısını garanti etmez; her modelin hareket sınırı, beslemesi ve konektör pinleri farklı olabilir.\n\n",
       "size": 16,
       "color": "#212121"
     },
     {
       "type": "diagram",
-      "id": "electronics_servo_wiring",
-      "caption": "Servo motor (SG90) kontrolü"
+      "id": "arduino_servo_control_boundary",
+      "caption": "Blok diyagramı: Arduino Servo kütüphanesi → servo kontrol girişi; servo beslemesini yalnızca kendi belgesine dayalı ayrı bir bölüm olarak gösterin. Kablo rengi veya gerilim değeri uydurmayın."
+    },
+    {
+      "type": "text",
+      "text": "UYGULAMALI ÖRNEK\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Örnek, UNO R3 üzerinde D9 pinini servo sinyali için kullanır ve sırayla 45, 90 ve 135 komutları gönderir. Bunlar kütüphaneye verilen açısal komutlardır; kesin fiziksel açılar değildir. Bağlamadan önce kütüphanenin kart desteğini ve servo üreticisinin pin/besleme belgesini kontrol edin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ARDUINO KODU\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <Servo.h>\n\nServo arm;\nconstexpr byte signalPin = 9;\n\nvoid setup() {\n  arm.attach(signalPin);\n}\n\nvoid loop() {\n  arm.write(45);\n  delay(1000);\n  arm.write(90);\n  delay(1000);\n  arm.write(135);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "\n\nSIK YAPILAN HATALAR\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "• Servoyu GPIO çıkışından beslemek.\n• Tüm servo modellerinin aynı kablo renklerine ve besleme gereksinimine sahip olduğunu varsaymak.\n• `write(90)` komutunun tam 90° fiziksel harekete karşılık geldiğini sanmak.\n• Servo mekanizmasını mekanik durağa zorlamak.\n• Hareket sırasında besleme düşümü ve kartın sıfırlanma olasılığını yok saymak.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n",
+      "size": 19,
+      "color": "#1565C0",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`attach()` kontrol pinini seçer, `write()` konum komutu gönderir. Hareket sınırı ve besleme için tam servo modelinin belgesine bakın; servoyu GPIO’dan beslemeyin.\n\n",
+      "size": 16,
+      "color": "#212121"
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik ve model kontrolü",
+      "text": "Bu ders belirli bir SG90 üreticisini veya elektrik değerlerini doğrulamaz. Besleme, pin dizilimi ve mekanik hareket sınırını servo belgesinden kontrol edin; mekanizmayı zorlamayın."
+    },
+    {
+      "type": "tip",
+      "title": "Unutmayın",
+      "text": "`write()` bir yazılım komutudur; gerçek hareket servo kalibrasyonu ve mekanik sınırlarıyla belirlenir."
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı."
+  "visual_description": "Blok diyagramı: Arduino Servo kütüphanesi → servo kontrol girişi; servo beslemesini yalnızca kendi belgesine dayalı ayrı bir bölüm olarak gösterin. Kablo rengi veya gerilim değeri uydurmayın."
 }

@@ -1,0 +1,120 @@
+{
+  "id": "c_pointers_en",
+  "title": "Pointers: addresses and dereferencing",
+  "difficulty": "medium",
+  "testId": "c_test_pointers_en",
+  "sources": [
+    "https://en.cppreference.com/c/language/pointer",
+    "https://en.cppreference.com/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
+  ],
+  "estimatedMinutes": 20,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Learn that pointers store memory addresses and how object lifetime affects safe use.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXPLANATION\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A pointer stores an object address. `&` obtains an object’s address, while `*` accesses the value it points to. Dereference a pointer only while it points to a live object.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "What does the program print?\n"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "7",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
+      "text": "The value is changed through its address; the function rejects a null pointer.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "c_pointers_diagram",
+      "caption": "A pointer stores an address; dereferencing reaches the live object.",
+      "alt": "A pointer stores an address; dereferencing reaches the live object."
+    },
+    {
+      "type": "detail",
+      "title": "Common mistake",
+      "text": "Never dereference a null pointer or one that points to an object whose lifetime ended. When passing pointers to functions, define the null-check and object-lifetime contract."
+    },
+    {
+      "type": "tip",
+      "title": "Remember",
+      "text": "Use `&` to take an address and `*` to read the value at that address. A pointer is a variable that stores an address, not the address itself."
+    },
+    {
+      "type": "text",
+      "text": "SECOND EXAMPLE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "8",
+      "showCopyButton": false
+    },
+    {
+      "type": "warning",
+      "title": "Security note",
+      "text": "Before use, ensure a pointer refers to a valid object. A `NULL` check does not repair a dangling pointer."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nDistinguish a pointer variable, the address stored in it, and the value at that address. Never access an object after its lifetime ends.\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD COMMAND\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
+      "showCopyButton": true
+    }
+  ]
+}
