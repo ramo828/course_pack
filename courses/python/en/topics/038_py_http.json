@@ -46,6 +46,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "New terms in this code example",
+      "text": "Thread: Runs work concurrently with the main program.\nTimeout: A limit that prevents an operation from waiting forever for a reply.\nHTTPS: HTTP protected by TLS to provide confidentiality, integrity, and server authentication in transit."
+    },
+    {
       "type": "code",
       "language": "python",
       "code": "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom threading import Thread\nfrom urllib.request import urlopen\n\nclass HealthHandler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(b'healthy')\n    def log_message(self, format, *args):\n        pass\n\nserver = ThreadingHTTPServer(('127.0.0.1', 0), HealthHandler)\nthread = Thread(target=server.serve_forever, daemon=True)\nthread.start()\ntry:\n    url = f'http://127.0.0.1:{server.server_port}/health'\n    with urlopen(url, timeout=2) as response:\n        print(response.status, response.read().decode())\nfinally:\n    server.shutdown()\n    thread.join()\n    server.server_close()",

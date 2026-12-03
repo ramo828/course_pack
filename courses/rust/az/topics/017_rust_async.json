@@ -47,6 +47,11 @@
       "caption": "Async/await, Future və executor"
     },
     {
+      "type": "detail",
+      "title": "Bu kod nümunəsində yeni terminlər",
+      "text": "panic!: Bərpa olunmayan proqram xətasını dərhal bildirir.\nasync fn: Çağırıldıqda işin nəticəsini gələcək kimi təmsil edir.\nTask (tapşırıq): Ayrı stek və planlaşdırma vəziyyəti olan icra axını."
+    },
+    {
       "type": "code",
       "language": "rust",
       "code": "use std::future::Future;\nuse std::sync::Arc;\nuse std::task::{Context, Poll, Wake, Waker};\nstruct NoopWake;\nimpl Wake for NoopWake { fn wake(self: Arc<Self>) {} }\nfn run_ready<F: Future>(future: F) -> F::Output {\n    let waker = Waker::from(Arc::new(NoopWake));\n    let mut context = Context::from_waker(&waker);\n    let mut future = Box::pin(future);\n    match future.as_mut().poll(&mut context) {\n        Poll::Ready(value) => value,\n        Poll::Pending => panic!(\"this tiny example only handles immediately-ready futures\"),\n    }\n}\nasync fn answer() -> u8 { 42 }\nfn main() { println!(\"{}\", run_ready(answer())); }",

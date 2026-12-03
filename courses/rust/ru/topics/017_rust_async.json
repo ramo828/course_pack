@@ -47,6 +47,11 @@
       "caption": "Async/await, Future и executor"
     },
     {
+      "type": "detail",
+      "title": "Новые термины в этом примере кода",
+      "text": "panic!: Немедленно сообщает о невосстановимой ошибке программы.\nasync fn: При вызове представляет будущий результат в виде future.\nЗадача (task): Поток выполнения со своим стеком и состоянием планирования."
+    },
+    {
       "type": "code",
       "language": "rust",
       "code": "use std::future::Future;\nuse std::sync::Arc;\nuse std::task::{Context, Poll, Wake, Waker};\nstruct NoopWake;\nimpl Wake for NoopWake { fn wake(self: Arc<Self>) {} }\nfn run_ready<F: Future>(future: F) -> F::Output {\n    let waker = Waker::from(Arc::new(NoopWake));\n    let mut context = Context::from_waker(&waker);\n    let mut future = Box::pin(future);\n    match future.as_mut().poll(&mut context) {\n        Poll::Ready(value) => value,\n        Poll::Pending => panic!(\"this tiny example only handles immediately-ready futures\"),\n    }\n}\nasync fn answer() -> u8 { 42 }\nfn main() { println!(\"{}\", run_ready(answer())); }",

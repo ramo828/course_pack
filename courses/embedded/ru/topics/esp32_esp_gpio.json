@@ -35,6 +35,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "Новые термины в этом примере кода",
+      "text": "резистор: Пассивный компонент для ограничения тока или деления напряжения в цепи."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <Arduino.h>\nconst int buttonPin = 4;\nconst int ledPin = 2; // Use an external LED with a resistor if this pin has no onboard LED.\nvolatile bool eventReady = false;\nvoid IRAM_ATTR onEdge() { eventReady = true; }\nvoid setup() {\n    pinMode(buttonPin, INPUT_PULLUP);\n    pinMode(ledPin, OUTPUT);\n    attachInterrupt(digitalPinToInterrupt(buttonPin), onEdge, FALLING);\n}\nvoid loop() {\n    if (eventReady) { noInterrupts(); eventReady = false; interrupts(); digitalWrite(ledPin, !digitalRead(ledPin)); }\n    delay(1);\n}",

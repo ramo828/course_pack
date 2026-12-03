@@ -45,6 +45,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "Bu kod nümunəsində yeni terminlər",
+      "text": "mutex: Paylaşılan resursa eyni anda yalnız bir icra axınının daxil olmasını təmin edən qarşılıqlı istisna kilidi."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <Arduino.h>\n#include <SD_MMC.h>\n#include <USB.h>\n#include <USBMSC.h>\n#include <cstring>\n#include <freertos/FreeRTOS.h>\n#include <freertos/semphr.h>\n\nUSBMSC disk;\nSemaphoreHandle_t cardLock;\nuint32_t sectorCount;\nconstexpr uint32_t SECTOR_SIZE = 512;\n\nint32_t readSector(uint32_t lba, uint32_t offset,\n                   void* output, uint32_t length) {\n  if (lba >= sectorCount || offset > SECTOR_SIZE ||\n      length > SECTOR_SIZE - offset) return -1;\n  uint8_t sector[SECTOR_SIZE];\n  if (xSemaphoreTake(cardLock, pdMS_TO_TICKS(1000)) != pdTRUE) return -1;\n  const bool ok = SD_MMC.readRAW(sector, lba);\n  xSemaphoreGive(cardLock);\n  if (!ok) return -1;\n  std::memcpy(static_cast<uint8_t*>(output), sector + offset, length);\n  return static_cast<int32_t>(length);\n}\n\nint32_t writeSector(uint32_t lba, uint32_t offset,\n                    uint8_t* input, uint32_t length) {\n  if (lba >= sectorCount || offset > SECTOR_SIZE ||\n      length > SECTOR_SIZE - offset) return -1;\n  uint8_t sector[SECTOR_SIZE];\n  if (xSemaphoreTake(cardLock, pdMS_TO_TICKS(1000)) != pdTRUE) return -1;\n  bool ok = SD_MMC.readRAW(sector, lba);\n  if (ok) {\n    std::memcpy(sector + offset, input, length);\n    ok = SD_MMC.writeRAW(sector, lba);\n  }\n  xSemaphoreGive(cardLock);\n  return ok ? static_cast<int32_t>(length) : -1;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!SD_MMC.begin(\"/sdcard\", true)) {\n    Serial.println(\"SD card initialization failed\");\n    return;\n  }\n  sectorCount = static_cast<uint32_t>(SD_MMC.numSectors());\n  cardLock = xSemaphoreCreateMutex();\n  if (sectorCount == 0 || cardLock == nullptr) {\n    Serial.println(\"SD card geometry or mutex is invalid\");\n    return;\n  }\n  disk.onRead(readSector);\n  disk.onWrite(writeSector);\n  if (!disk.begin(sectorCount, SECTOR_SIZE)) {\n    Serial.println(\"USB MSC start failed\");\n    return;\n  }\n  USB.begin();\n}\n\nvoid loop() {}",

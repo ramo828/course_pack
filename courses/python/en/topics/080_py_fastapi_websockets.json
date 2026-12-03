@@ -117,6 +117,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "New terms in this code example",
+      "text": "Socket: An endpoint for a network connection and data stream in software."
+    },
+    {
       "type": "code",
       "language": "python",
       "code": "from fastapi import FastAPI, WebSocket, WebSocketDisconnect\n\napp = FastAPI()\n\n@app.websocket(\"/ws\")\nasync def websocket_echo(websocket: WebSocket):\n    await websocket.accept()\n    try:\n        while True:\n            message = await websocket.receive_text()\n            await websocket.send_text(f\"Echo: {message}\")\n    except WebSocketDisconnect:\n        return\n\nfrom fastapi.testclient import TestClient\n\nwith TestClient(app) as client:\n    with client.websocket_connect(\"/ws\") as socket:\n        socket.send_text(\"hello\")\n        reply = socket.receive_text()\nprint(reply)\n",

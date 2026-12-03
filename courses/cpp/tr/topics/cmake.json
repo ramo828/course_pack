@@ -33,6 +33,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "Bu kod örneğindeki yeni terimler",
+      "text": "İş parçacığı (thread): İşin ana programla eşzamanlı yürütülmesini sağlar."
+    },
+    {
       "type": "code",
       "language": "bash",
       "code": "set -eu\nmkdir -p include src\ncat > include/answer.hpp <<'EOF'\n#pragma once\nint answer();\nEOF\ncat > src/answer.cpp <<'EOF'\n#include \"answer.hpp\"\nint answer() { return 42; }\nEOF\ncat > src/main.cpp <<'EOF'\n#include <iostream>\n#include <thread>\n#include \"answer.hpp\"\nint main() { std::thread worker([] {}); worker.join(); std::cout << answer() << '\\n'; }\nEOF\ncat > CMakeLists.txt <<'EOF'\ncmake_minimum_required(VERSION 3.16)\nproject(ToolchainDemo LANGUAGES CXX)\nfind_package(Threads REQUIRED)\nadd_library(answer STATIC src/answer.cpp)\ntarget_include_directories(answer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)\nadd_executable(demo src/main.cpp)\ntarget_link_libraries(demo PRIVATE answer Threads::Threads)\nEOF\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null\ncmake --build build --parallel >/dev/null\n./build/demo",

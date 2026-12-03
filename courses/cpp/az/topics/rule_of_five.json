@@ -38,6 +38,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "Bu kod nümunəsində yeni terminlər",
+      "text": "ownership (sahiblik): Rust-da dəyərin kimə məxsus olduğunu və sahiblik bitəndə resursun nə vaxt azad ediləcəyini müəyyən edən qaydalar."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <cstdio>\n#include <cstdlib>\n#include <utility>\n\nclass FileOwner {\n    std::FILE* file_;\npublic:\n    explicit FileOwner(std::FILE* file) noexcept : file_(file) {}\n    ~FileOwner() { if (file_) std::fclose(file_); }\n    FileOwner(const FileOwner&) = delete;\n    FileOwner& operator=(const FileOwner&) = delete;\n    FileOwner(FileOwner&& other) noexcept\n        : file_(std::exchange(other.file_, nullptr)) {}\n    FileOwner& operator=(FileOwner&& other) noexcept {\n        if (this != &other) {\n            if (file_) std::fclose(file_);\n            file_ = std::exchange(other.file_, nullptr);\n        }\n        return *this;\n    }\n    std::FILE* get() const noexcept { return file_; }\n};\n\nint main() {\n    FileOwner first(std::tmpfile());\n    if (!first.get()) return EXIT_FAILURE;\n    FileOwner second(std::move(first));\n    FileOwner destination(std::tmpfile());\n    if (!destination.get()) return EXIT_FAILURE;\n    destination = std::move(second);\n    if (first.get() == nullptr && second.get() == nullptr &&\n        destination.get() != nullptr) {\n        std::puts(\"ownership transferred\");\n        return EXIT_SUCCESS;\n    }\n    return EXIT_FAILURE;\n}",

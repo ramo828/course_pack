@@ -43,6 +43,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "Bu kod örneğindeki yeni terimler",
+      "text": "JSON: Nesneler ve dizilerle yapılandırılmış metin veri biçimi."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <WiFi.h>\n#include <WiFiClientSecure.h>\n#include <HTTPClient.h>\n\nextern const char rootCa[];\nconst char* endpoint = \"https://api.example.org/readings\";\n\nvoid printBoundedResponse(WiFiClient& stream) {\n  constexpr size_t MAX_BODY_BYTES = 1024;\n  const uint32_t started = millis();\n  size_t received = 0;\n  while ((stream.connected() || stream.available()) &&\n         received < MAX_BODY_BYTES && millis() - started < 5000) {\n    while (stream.available() && received < MAX_BODY_BYTES) {\n      Serial.write(stream.read());\n      ++received;\n    }\n    delay(1);\n  }\n  if (received == MAX_BODY_BYTES) {\n    Serial.println(\"\\nResponse truncated at the configured limit\");\n  }\n}\n\nvoid exchangeData() {\n  WiFiClientSecure client;\n  client.setCACert(rootCa);\n  HTTPClient http;\n\n  if (!http.begin(client, endpoint)) return;\n  const int getStatus = http.GET();\n  if (getStatus > 0) {\n    Serial.printf(\"GET status: %d\\n\", getStatus);\n    WiFiClient* response = http.getStreamPtr();\n    if (response != nullptr) printBoundedResponse(*response);\n  }\n  http.end();\n\n  if (!http.begin(client, endpoint)) return;\n  http.addHeader(\"Content-Type\", \"application/json\");\n  const int postStatus = http.POST(\"{\\\"temperatureC\\\":23.5}\");\n  Serial.printf(\"POST status: %d\\n\", postStatus);\n  http.end();\n}",

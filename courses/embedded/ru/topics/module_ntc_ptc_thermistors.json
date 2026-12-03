@@ -29,6 +29,11 @@
       "caption": "Термисторы NTC и PTC: измерение температуры"
     },
     {
+      "type": "detail",
+      "title": "Новые термины в этом примере кода",
+      "text": "Напряжение: Разность электрических потенциалов между двумя точками; измеряется в вольтах."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "const byte sensorPin = A0;\nconst float fixedResistor = 10000.0;\n#if defined(ESP32)\nconst float supplyVoltage = 3.3;\nconst int adcMaximum = 4095;\n#else\nconst float supplyVoltage = 5.0;\nconst int adcMaximum = 1023;\n#endif\n\nvoid setup() {\n  Serial.begin(9600);\n#if defined(ESP32)\n  analogReadResolution(12);\n#endif\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  if (raw <= 0 || raw >= adcMaximum) {\n    Serial.println(\"ADC is at a rail; check wiring and input range\");\n    delay(500);\n    return;\n  }\n  const float voltage =\n      static_cast<float>(raw) * supplyVoltage / adcMaximum;\n  const float sensorResistance =\n      fixedResistor * voltage / (supplyVoltage - voltage);\n  Serial.print(\"ADC=\");\n  Serial.print(raw);\n  Serial.print(\" R=\");\n  Serial.println(sensorResistance);\n  delay(500);\n}",

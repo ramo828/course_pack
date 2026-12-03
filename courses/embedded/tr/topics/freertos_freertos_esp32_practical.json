@@ -36,6 +36,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "Bu kod örneğindeki yeni terimler",
+      "text": "Queue (kuyruk): Görevler arasında veriyi güvenli aktaran FIFO tamponu."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <Arduino.h>\n\nstruct Reading {\n  uint32_t timeMs;\n  int value;\n};\n\nQueueHandle_t readings;\n\nvoid sensorTask(void*) {\n  for (;;) {\n    Reading item{millis(), analogRead(A0)};\n    if (xQueueSend(readings, &item, pdMS_TO_TICKS(20)) != pdPASS) {\n      // Decide whether to count, retry, or discard a full-queue sample.\n    }\n    vTaskDelay(pdMS_TO_TICKS(500));\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  readings = xQueueCreate(4, sizeof(Reading));\n  if (readings == nullptr) {\n    Serial.println(\"Queue creation failed\");\n    return;\n  }\n  if (xTaskCreate(sensorTask, \"sensor\", 3072, nullptr, 1, nullptr) != pdPASS) {\n    Serial.println(\"Task creation failed\");\n  }\n}\n\nvoid loop() {\n  Reading item;\n  if (readings != nullptr &&\n      xQueueReceive(readings, &item, pdMS_TO_TICKS(1000)) == pdPASS) {\n    Serial.printf(\"%lu ms: %d\\n\",\n                  static_cast<unsigned long>(item.timeMs), item.value);\n  }\n}",

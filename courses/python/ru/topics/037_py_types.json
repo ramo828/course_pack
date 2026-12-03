@@ -136,6 +136,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "Новые термины в этом примере кода",
+      "text": "Датчик: Устройство, измеряющее физическую величину и преобразующее её в электрический сигнал."
+    },
+    {
       "type": "code",
       "language": "python",
       "code": "from dataclasses import dataclass\nfrom typing import TypedDict\n\nclass Config(TypedDict):\n    device_id: str\n    enabled: bool\n\n@dataclass(slots=True)\nclass Sensor:\n    name: str\n    value: float\n\ndef label(sensor: Sensor, unit: str | None = None) -> str:\n    suffix = f' {unit}' if unit else ''\n    return f'{sensor.name}: {sensor.value}{suffix}'\n\nconfig: Config = {'device_id': 'sensor-1', 'enabled': True}\nprint(label(Sensor(config['device_id'], 21.5), 'C'))",

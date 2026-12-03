@@ -21,6 +21,11 @@
       "size": 16
     },
     {
+      "type": "detail",
+      "title": "New terms in this code example",
+      "text": "inline assembly: Processor assembly embedded in C/C++ source using compiler-specific syntax."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <stdint.h>\n\nconst uint8_t mask = 0x01;\n\nvoid setup() {\n  uint8_t cppValue = 0x0F;\n  cppValue ^= mask;  // portable C++ result: 0x0E\n\n  uint8_t asmValue = 0x0F;\n  // AVR-GCC-specific inline assembly; not portable to every Arduino board.\n  asm volatile (\n    \"eor %0, %1\"\n    : \"+r\" (asmValue)  // output: read and written in a register\n    : \"r\" (mask)       // input: mask is in a register\n    : \"cc\"              // EOR changes condition flags\n  );                  // asmValue is also 0x0E\n  Serial.begin(9600);\n  Serial.print(cppValue);\n  Serial.print(' ');\n  Serial.println(asmValue);  // demonstration output only; do not time Serial\n}\n\nvoid loop() {}",

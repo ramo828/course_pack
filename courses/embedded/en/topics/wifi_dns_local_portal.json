@@ -30,6 +30,11 @@
       "bold": true
     },
     {
+      "type": "detail",
+      "title": "New terms in this code example",
+      "text": "DNS: A system that maps domain names to IP addresses and other DNS records."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <WiFi.h>\n#include <WebServer.h>\n#include <DNSServer.h>\n\nWebServer server(80);\nDNSServer dns;\n\nvoid setup() {\n  WiFi.mode(WIFI_AP);\n  WiFi.softAP(\"Device-Setup\", \"replace-this-pass\");\n  const IPAddress ip = WiFi.softAPIP();\n  dns.start(53, \"*\", ip);\n  server.on(\"/\", []() {\n    server.send(200, \"text/html\",\n                \"<h1>Device setup</h1><p>Connected locally.</p>\");\n  });\n  server.onNotFound([]() {\n    server.sendHeader(\"Location\", \"/\", true);\n    server.send(302, \"text/plain\", \"\");\n  });\n  server.begin();\n}\n\nvoid loop() {\n  dns.processNextRequest();\n  server.handleClient();\n}",

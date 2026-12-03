@@ -14,6 +14,11 @@
       "size": 16
     },
     {
+      "type": "detail",
+      "title": "Новые термины в этом примере кода",
+      "text": "Шифрование: Преобразование данных, чтобы читать их могли только обладатели нужного ключа."
+    },
+    {
       "type": "code",
       "language": "cpp",
       "code": "#include <WiFi.h>\n#include <esp_now.h>\n\nuint8_t receiverMac[] = {0x24, 0x6F, 0x28, 0xAA, 0xBB, 0xCC};\nconst char message[] = \"sensor=24\";\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!WiFi.mode(WIFI_STA)) {\n    Serial.println(\"Wi-Fi station mode failed\");\n    return;\n  }\n  if (esp_now_init() != ESP_OK) {\n    Serial.println(\"ESP-NOW initialization failed\");\n    return;\n  }\n\n  esp_now_peer_info_t peer{};\n  memcpy(peer.peer_addr, receiverMac, 6);\n  peer.channel = 0;\n  peer.encrypt = false;  // Demo only; configure encryption for private data.\n  if (esp_now_add_peer(&peer) != ESP_OK) return;\n\n  esp_err_t result = esp_now_send(\n      receiverMac, reinterpret_cast<const uint8_t*>(message), sizeof(message));\n  Serial.println(result == ESP_OK ? \"queued\" : \"send error\");\n}\n\nvoid loop() {}",

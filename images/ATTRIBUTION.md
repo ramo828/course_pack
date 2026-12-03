@@ -23,3 +23,9 @@ Turkish, English, and Russian.
 
 The networking lesson diagrams are original CodeSprout graphics with labels
 localized into Azerbaijani, Turkish, English, and Russian.
+## Original history and Arduino IDE illustrations
+
+- Files: `course_story_{c,cpp,python,rust,arduino,networking,sql}_{az,tr,en,ru}.png` and `arduino_ide_setup_{az,tr,en,ru}.png`.
+- Creator: CodeSprout course materials team; generated specifically for these lessons on 2026-12-04.
+- License: original educational diagrams; no third-party photographs or artwork are embedded.
+- Text facts are sourced in the corresponding localized lesson JSON files.
