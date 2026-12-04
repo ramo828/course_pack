@@ -7,7 +7,13 @@
     {
       "type": "diagram",
       "id": "python_slots_layout",
-      "caption": "Konu şeması: OOP kavramları. Şema temel kavramların ilişkisini gösterir."
+      "caption": "Konu şeması: OOP kavramları. Şema temel kavramların ilişkisini gösterir.",
+      "alt": "Konu şeması: OOP kavramları. Şema temel kavramların ilişkisini gösterir."
+    },
+    {
+      "type": "detail",
+      "title": "Önceki üniteden geçiş",
+      "text": "Önceki ünitede “Veri yapıları” konusunu gördük. Şimdi “OOP kavramları” konusuna geçiyoruz; çünkü oOP, bu türler arasındaki davranışları ve ilişkileri modeller."
     },
     {
       "type": "text",
@@ -466,6 +472,35 @@
     },
     {
       "type": "text",
+      "text": "Özel yöntemler: nesnelerin yerleşik davranışı\n",
+      "size": 20,
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Python özel yöntemleri, bir nesnenin yerleşik işlemlerle nasıl çalışacağını belirler. `__str__` kullanıcıya okunabilir metin, `__repr__` hata ayıklamaya uygun gösterim verir; `__len__`, `len(obj)` sonucunu; `__getitem__`, indeksle okumayı; `__setitem__` ve `__delitem__`, indeksli değiştirme ve silmeyi yönetir. `__eq__` eşitliği, `__bool__` nesnenin doğru/yanlış bağlamındaki değerini belirler. Değiştirilebilir bir nesnede `__hash__` tanımlamayın: eşit nesneler aynı hash değerini vermeli ve hash hesabına katılan durum değişmemelidir.\n\n",
+      "size": 16
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "class Shelf:\n    def __init__(self, items):\n        self.items = list(items)\n\n    def __str__(self):\n        return f\"Shelf({len(self)} items)\"\n\n    def __repr__(self):\n        return f\"Shelf({self.items!r})\"\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        return self.items[index]\n\n    def __setitem__(self, index, value):\n        self.items[index] = value\n\n    def __delitem__(self, index):\n        del self.items[index]\n\n    def __eq__(self, other):\n        return isinstance(other, Shelf) and self.items == other.items\n\n    def __bool__(self):\n        return bool(self.items)\n\nshelf = Shelf([\"notebook\", \"pen\"])\nprint(str(shelf))\nprint(len(shelf))\nprint(shelf[0])\nshelf[1] = \"pencil\"\ndel shelf[1]\nprint(bool(shelf))\nprint(shelf == Shelf([\"notebook\"]))\nprint(repr(shelf))",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Beklenen çıktı\n",
+      "size": 18,
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Shelf(2 items)\n2\nnotebook\nTrue\nTrue\nShelf(['notebook'])",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
       "text": "KENDİNİ DENE\n",
       "size": 20,
       "bold": true
@@ -478,7 +513,7 @@
     },
     {
       "type": "text",
-      "text": "- `__str__(self)` — `str(obj)` ve `print(obj)` için kullanıcıya gösterilecek metni sağlar. Bu derste “__str__(self)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__repr__(self)` — REPL ve hata ayıklayıcı için teknik bir gösterim oluşturur. Bu derste “__repr__(self)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__len__(self)` — `len(obj)` sonucunu belirler. Bu derste “__len__(self)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__getitem__(self, key)` — `obj[key]` okuma işlemini gerçekleştirir. Bu derste “__getitem__(self, key)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__setitem__(self, key, value)` — `obj[key] = value` atamasını yönetir. Bu derste “__setitem__(self, key, value)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__delitem__(self, key)` — `del obj[key]` silme işlemini gerçekleştirir. Bu derste “__delitem__(self, key)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__eq__(self, other)` — `==` eşitlik karşılaştırmasının anlamını belirler. Bu derste “__eq__(self, other)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__hash__(self)` — Nesnenin küme öğesi veya sözlük anahtarı olmasını sağlayan hash değerini verir. Bu derste “__hash__(self)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n- `__bool__(self)` — `if obj` için doğru/yanlış değerini belirler. Bu derste “__bool__(self)”, “Sınıflar ve nesneler” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `class Dog:`.\n",
+      "text": "- `__str__(self)` — `str(obj)` ve `print(obj)` için kullanıcıya gösterilecek metni sağlar. Bu derste: `__str__` kullanıcıya okunabilir metin, `__repr__` hata ayıklamaya uygun gösterim verir; Örnek: `print(str(shelf))`.\n- `__repr__(self)` — REPL ve hata ayıklayıcı için teknik bir gösterim oluşturur. Bu derste: `__str__` kullanıcıya okunabilir metin, `__repr__` hata ayıklamaya uygun gösterim verir; Örnek: `print(repr(shelf))`.\n- `__len__(self)` — `len(obj)` sonucunu belirler. Bu derste: `__len__`, `len(obj)` sonucunu; Örnek: `len(shelf)`.\n- `__getitem__(self, key)` — `obj[key]` okuma işlemini gerçekleştirir. Bu derste: `__getitem__`, indeksle okumayı; Örnek: `shelf[0]`.\n- `__setitem__(self, key, value)` — `obj[key] = value` atamasını yönetir. Bu derste: `__setitem__` ve `__delitem__`, indeksli değiştirme ve silmeyi yönetir. Örnek: `shelf[1] = \"pencil\"`.\n- `__delitem__(self, key)` — `del obj[key]` silme işlemini gerçekleştirir. Bu derste: `__setitem__` ve `__delitem__`, indeksli değiştirme ve silmeyi yönetir. Örnek: `del shelf[1]`.\n- `__eq__(self, other)` — `==` eşitlik karşılaştırmasının anlamını belirler. Bu derste: `__eq__` eşitliği, `__bool__` nesnenin doğru/yanlış bağlamındaki değerini belirler. Örnek: `shelf == Shelf([\"notebook\"])`.\n- `__hash__(self)` — Nesnenin küme öğesi veya sözlük anahtarı olmasını sağlayan hash değerini verir. Bu derste: Değiştirilebilir bir nesnede `__hash__` tanımlamayın: eşit nesneler aynı hash değerini vermeli ve hash hesabına katılan durum değişmemelidir. Örnek: `hash((x, y))  # immutable value only`.\n- `__bool__(self)` — `if obj` için doğru/yanlış değerini belirler. Bu derste: `__eq__` eşitliği, `__bool__` nesnenin doğru/yanlış bağlamındaki değerini belirler. Örnek: `bool(shelf)`.\n- `class / object / self` — Sınıf türün tanımı, nesne örneği, `self` ise geçerli örnektir. Bu derste: “Sınıflar ve nesneler” örneğindeki `class Dog:` satırı, `class / object / self` teriminin koddaki rolünü gösterir. Örnek:`class Dog:`.\n- `__init__(self, ...)` — Oluşturulmuş örneğin başlangıç durumunu kurar. Bu derste: __init__ başlangıç durumunu kurar, self ise mevcut nesneyi belirtir. Örnek: `def __init__(self, name):`.\n- `@dataclass` — Dataclass, alan açıklamalarına göre başlatma ve karşılaştırma gibi yöntemleri otomatik oluşturan bir sınıf dekoratörüdür. Bu derste: Dataclass örneği, alan açıklamalarını kullanarak daha az kodla bir değer nesnesi oluşturur. Örnek: `@dataclass(frozen=True)`.\n",
       "size": 16
     }
   ],
@@ -487,7 +522,8 @@
   "estimatedMinutes": 18,
   "sources": [
     "https://docs.python.org/3/tutorial/classes.html",
-    "https://docs.python.org/3/library/dataclasses.html"
+    "https://docs.python.org/3/library/dataclasses.html",
+    "https://docs.python.org/3/reference/datamodel.html#special-method-names"
   ],
   "firstUseTerms": [
     "python-str",
@@ -498,6 +534,9 @@
     "python-delitem",
     "python-eq",
     "python-hash",
-    "python-bool"
+    "python-bool",
+    "python-class-object-and-self",
+    "python-init",
+    "python-dataclass"
   ]
 }

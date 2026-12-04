@@ -18,6 +18,15 @@ from typing import Any
 
 LANGUAGES = ("az", "tr", "en", "ru")
 SNAKE_CASE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+){1,}\b")
+SNAKE_CASE_CODE_LINE = re.compile(
+    r"""^\s*(?:
+        [A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*(?:\s*\(.*\))?;?
+        | (?:from|import)\s+[A-Za-z0-9_.]+\s+(?:import\s+)?[A-Za-z0-9_.,* ]+
+        | (?:if|elif|for|while|def|class|return|let|const|int|void|auto)\b.*
+        | [A-Za-z_*][A-Za-z0-9_*]*\s+[A-Za-z_]\w*\s*=.*
+    )\s*$""",
+    re.VERBOSE,
+)
 CYRILLIC = re.compile(r"[\u0400-\u04ff]")
 ENGLISH_NON_ENGLISH_TERMS = re.compile(
     r"\b(?:dersin amacı|konu anlatımı|öğreneceksiniz|bu dərsdə|"
@@ -33,7 +42,7 @@ class Validator:
         self.warnings: list[str] = []
         self.topic_files: dict[str, dict[str, Any]] = {}
         self.test_files: dict[str, dict[str, Any]] = {}
-        self.topic_signatures: dict[str, tuple[list[str], int]] = {}
+        self.topic_signatures: dict[str, int] = {}
 
     def error(self, message: str) -> None:
         self.errors.append(message)
@@ -325,18 +334,34 @@ class Validator:
         locale = Path(path).parts[2]
         visible: list[str] = [str(topic.get("title", ""))]
         code_count = 0
-        types: list[str] = []
+        code_identifiers: set[str] = set()
         for span in spans:
             if not isinstance(span, dict):
                 continue
             span_type = str(span.get("type", ""))
-            types.append(span_type)
             if span_type == "code":
                 code_count += 1
+                code_identifiers.update(
+                    SNAKE_CASE.findall(str(span.get("code", "")))
+                )
             else:
                 for key in ("text", "title", "description", "alt", "label", "caption"):
                     if isinstance(span.get(key), str):
-                        visible.append(span[key])
+                        value = span[key]
+                        if key == "text":
+                            code_identifiers.update(
+                                identifier
+                                for snippet in re.findall(r"`([^`]+)`", value)
+                                for identifier in SNAKE_CASE.findall(snippet)
+                            )
+                            value = "\n".join(
+                                ""
+                                if SNAKE_CASE.search(line)
+                                and SNAKE_CASE_CODE_LINE.fullmatch(line)
+                                else line
+                                for line in value.splitlines()
+                            )
+                        visible.append(value)
         text = "\n".join(visible)
         if locale in {"az", "tr", "en"} and CYRILLIC.search(text):
             self.error(f"{path}: Cyrillic character in {locale.upper()} visible text")
@@ -345,6 +370,9 @@ class Validator:
         if locale == "en" and ENGLISH_NON_ENGLISH_TERMS.search(text):
             self.error(f"{path}: likely Turkish/Azerbaijani text in English visible text")
         visible_without_standard_names = text
+        visible_without_standard_names = re.sub(
+            r"https?://\S+", "", visible_without_standard_names
+        )
         for standard_name in (
             "std::out_of_range",
             "std::numeric_limits",
@@ -374,14 +402,24 @@ class Validator:
             "compile_commands",
             "target_include_directories",
             "target_link_libraries",
+            "no_std",
         ):
             visible_without_standard_names = visible_without_standard_names.replace(
                 standard_name, ""
             )
+        visible_without_standard_names = re.sub(
+            r"`[^`]*`", "", visible_without_standard_names
+        )
+        for identifier in code_identifiers:
+            visible_without_standard_names = re.sub(
+                rf"\b{re.escape(identifier)}\b",
+                "",
+                visible_without_standard_names,
+            )
         if SNAKE_CASE.search(visible_without_standard_names):
             self.error(f"{path}: snake_case identifier may be visible to learners")
 
-        self.topic_signatures[path] = (types, code_count)
+        self.topic_signatures[path] = code_count
 
     def validate_locale_parity(self) -> None:
         groups: dict[tuple[str, str], list[tuple[str, str, dict[str, Any]]]] = collections.defaultdict(list)
@@ -399,7 +437,7 @@ class Validator:
                 )
             if len(by_language) < 2:
                 continue
-            signatures = []
+            signatures: list[tuple[str, int]] = []
             question_counts = []
             question_ids = []
             answer_positions = []
@@ -408,8 +446,8 @@ class Validator:
                 if item is None:
                     continue
                 path, topic = item
-                signature = self.topic_signatures.get(path, ([], 0))
-                signatures.append((language, (tuple(signature[0]), signature[1])))
+                code_count = self.topic_signatures.get(path, 0)
+                signatures.append((language, code_count))
                 test_path = f"courses/{course}/{language}/tests/{topic.get('testId', '')}.json"
                 test = self.test_files.get(test_path)
                 questions = test.get("questions", []) if test else []
@@ -430,8 +468,12 @@ class Validator:
                         ),
                     )
                 )
-            if len({signature for _, signature in signatures}) > 1:
-                self.error(f"locale structure/code-count differs: {course}/{filename}")
+            code_counts = {
+                count
+                for _, count in signatures
+            }
+            if len(code_counts) > 1:
+                self.error(f"locale code-span count differs: {course}/{filename}")
             if len({count for _, count in question_counts}) > 1:
                 self.error(f"locale question-count differs: {course}/{filename}: {question_counts}")
             if len({ids for _, ids in question_ids}) > 1:

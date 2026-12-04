@@ -7,7 +7,13 @@
     {
       "type": "diagram",
       "id": "python_slots_layout",
-      "caption": "Topic map: OOP Concepts. The diagram shows how the main ideas connect."
+      "caption": "A class defines a template; each object carries its own state and methods.",
+      "alt": "A class defines a template; each object carries its own state and methods."
+    },
+    {
+      "type": "detail",
+      "title": "Bridge from the previous unit",
+      "text": "We just covered “Data Structures”. Now we move to “OOP Concepts” because oOP models behavior and relationships among those types."
     },
     {
       "type": "text",
@@ -466,6 +472,35 @@
     },
     {
       "type": "text",
+      "text": "Special methods: built-in behavior for objects\n",
+      "size": 20,
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Python special methods define how an object works with built-in operations. `__str__` supplies readable user-facing text and `__repr__` a debugging representation; `__len__` controls `len(obj)`, `__getitem__` indexed reads, and `__setitem__`/`__delitem__` indexed updates and deletion. `__eq__` defines equality and `__bool__` truth testing. Do not define `__hash__` for mutable state: equal objects must have equal hashes, and hash-relevant state must not change.\n\n",
+      "size": 16
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "class Shelf:\n    def __init__(self, items):\n        self.items = list(items)\n\n    def __str__(self):\n        return f\"Shelf({len(self)} items)\"\n\n    def __repr__(self):\n        return f\"Shelf({self.items!r})\"\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        return self.items[index]\n\n    def __setitem__(self, index, value):\n        self.items[index] = value\n\n    def __delitem__(self, index):\n        del self.items[index]\n\n    def __eq__(self, other):\n        return isinstance(other, Shelf) and self.items == other.items\n\n    def __bool__(self):\n        return bool(self.items)\n\nshelf = Shelf([\"notebook\", \"pen\"])\nprint(str(shelf))\nprint(len(shelf))\nprint(shelf[0])\nshelf[1] = \"pencil\"\ndel shelf[1]\nprint(bool(shelf))\nprint(shelf == Shelf([\"notebook\"]))\nprint(repr(shelf))",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Expected output\n",
+      "size": 18,
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Shelf(2 items)\n2\nnotebook\nTrue\nTrue\nShelf(['notebook'])",
+      "showCopyButton": false
+    },
+    {
+      "type": "text",
       "text": "QUICK RECALL\n",
       "size": 20,
       "bold": true
@@ -478,7 +513,7 @@
     },
     {
       "type": "text",
-      "text": "- `__str__()` — Returns a readable string for users. This lesson introduces “__str__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__repr__()` — Returns a representation useful for debugging. This lesson introduces “__repr__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__len__()` — Defines the value returned by len(). This lesson introduces “__len__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__getitem__()` — Implements indexed lookup such as obj[key]. This lesson introduces “__getitem__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__setitem__()` — Implements assignment to an indexed item. This lesson introduces “__setitem__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__delitem__()` — Implements deletion of an indexed item. This lesson introduces “__delitem__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__eq__()` — Defines equality comparison. This lesson introduces “__eq__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__hash__()` — Defines an object hash for hashed collections. This lesson introduces “__hash__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n- `__bool__()` — Defines whether an object is treated as true or false. This lesson introduces “__bool__()” through the “Classes and objects” example so its practical use is clear. Example: `class Dog:`.\n",
+      "text": "- `__str__()` — Returns a readable string for users. Used here: `__str__` supplies readable user-facing text and `__repr__` a debugging representation; Example: `print(str(shelf))`.\n- `__repr__()` — Returns a representation useful for debugging. Used here: `__str__` supplies readable user-facing text and `__repr__` a debugging representation; Example: `print(repr(shelf))`.\n- `__len__()` — Defines the value returned by len(). Used here: `__len__` controls `len(obj)`, `__getitem__` indexed reads, and `__setitem__`/`__delitem__` indexed updates and deletion. Example: `len(shelf)`.\n- `__getitem__()` — Implements indexed lookup such as obj[key]. Used here: `__len__` controls `len(obj)`, `__getitem__` indexed reads, and `__setitem__`/`__delitem__` indexed updates and deletion. Example: `shelf[0]`.\n- `__setitem__()` — Implements assignment to an indexed item. Used here: `__len__` controls `len(obj)`, `__getitem__` indexed reads, and `__setitem__`/`__delitem__` indexed updates and deletion. Example: `shelf[1] = \"pencil\"`.\n- `__delitem__()` — Implements deletion of an indexed item. Used here: `__len__` controls `len(obj)`, `__getitem__` indexed reads, and `__setitem__`/`__delitem__` indexed updates and deletion. Example: `del shelf[1]`.\n- `__eq__()` — Defines equality comparison. Used here: `__eq__` defines equality and `__bool__` truth testing. Example: `shelf == Shelf([\"notebook\"])`.\n- `__hash__()` — Defines an object hash for hashed collections. Used here: Do not define `__hash__` for mutable state: equal objects must have equal hashes, and hash-relevant state must not change. Example: `hash((x, y))  # immutable value only`.\n- `__bool__()` — Defines whether an object is treated as true or false. Used here: `__eq__` defines equality and `__bool__` truth testing. Example: `bool(shelf)`.\n- `class, object, and self` — A class defines a type, an object is its instance, and self refers to that instance. Used here: The `class Dog:` line shows the role of `class, object, and self` in the “Classes and objects” example. Example:`class Dog:`.\n- `__init__()` — Initializes an already-created instance. Used here: __init__ sets initial state, and self refers to the current instance. Example: `def __init__(self, name):`.\n- `@dataclass` — A class decorator that generates methods such as initialization and comparison from field annotations. Used here: The dataclass example uses field annotations to define a value object with less boilerplate. Example: `@dataclass(frozen=True)`.\n",
       "size": 16
     }
   ],
@@ -487,7 +522,8 @@
   "estimatedMinutes": 18,
   "sources": [
     "https://docs.python.org/3/tutorial/classes.html",
-    "https://docs.python.org/3/library/dataclasses.html"
+    "https://docs.python.org/3/library/dataclasses.html",
+    "https://docs.python.org/3/reference/datamodel.html#special-method-names"
   ],
   "firstUseTerms": [
     "python-str",
@@ -498,6 +534,9 @@
     "python-delitem",
     "python-eq",
     "python-hash",
-    "python-bool"
+    "python-bool",
+    "python-class-object-and-self",
+    "python-init",
+    "python-dataclass"
   ]
 }

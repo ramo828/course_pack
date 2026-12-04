@@ -5,10 +5,16 @@
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+    "https://computerhistory.org/blog/chm-releases-alexnet-source-code/"
   ],
   "estimatedMinutes": 28,
   "spans": [
+    {
+      "type": "detail",
+      "title": "Önceki üniteden geçiş",
+      "text": "Önceki ünitede “İleri kavramlar ve araçlar” konusunu gördük. Şimdi “CUDA (ileri)” konusuna geçiyoruz; çünkü gPU, çok sayıda bağımsız işlemi paralel yürütebilir."
+    },
     {
       "type": "text",
       "text": "CUDA nedir?\n",
@@ -37,6 +43,21 @@
       "text": "GPU hızı yalnız thread sayısından gelmez. Küçük işlerde kernel başlatmak ve veri aktarmak hesaplamanın kendisinden uzun sürebilir. Önce doğru bir CPU çözümü kurup ölç; sonra yeterince paralel işi olan ve sonucu doğrulanmış bölümü hızlandır.\n\n"
     },
     {
+      "type": "detail",
+      "title": "GPU’nun grafikten genel hesaplamaya geçişi",
+      "text": "AlexNet’in 2012’de GPU kullanması, büyük ölçekli yapay zekâ hesaplamalarında GPU’ların rolünü görünür kıldı. Bu ünitedeki kernel örneği, bu paralel hesaplama modelinin temelini gösterir. Kaynak: https://computerhistory.org/blog/chm-releases-alexnet-source-code/"
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "#include <cuda_runtime.h>\n\n__global__ void emptyKernel() {\n}\n\nint main() {\n    emptyKernel<<<1, 1>>>();\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Küçük kernel örneği: `__global__` GPU’da çalışan işlevi, `<<<1, 1>>>` ise bir blokta bir thread başlatmayı gösterir. Örnekte boş bir kernel tanımlanıp başlatılır; bellek aktarımı ve hata denetimi sonraki dersteki tam programda gösterilir.\n\n"
+    },
+    {
       "type": "text",
       "text": "Kurulumu denetle\n",
       "bold": true
@@ -48,7 +69,8 @@
     {
       "type": "diagram",
       "id": "cpp_cuda_host_device_flow",
-      "caption": "CPU/host işi hazırlar ve veriyi aktarır; GPU/device kernel’i paralel çalıştırır, sonuç host’a döner."
+      "caption": "CPU/host işi hazırlar ve veriyi aktarır; GPU/device kernel’i paralel çalıştırır, sonuç host’a döner.",
+      "alt": "CPU/host işi hazırlar ve veriyi aktarır; GPU/device kernel’i paralel çalıştırır, sonuç host’a döner."
     },
     {
       "type": "text",
@@ -73,7 +95,7 @@
     },
     {
       "type": "text",
-      "text": "- `CUDA platformu` — NVIDIA GPU’larında paralel hesaplamayı programlamak ve yönetmek için model ve araçlar bütünüdür. Bu derste “CUDA platformu”, “CUDA ve GPU hesaplamaya giriş” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `nvidia-smi`.\n- `CUDA host` — CPU ve CPU tarafındaki program/bellek bölümüdür. Bu derste “CUDA host”, “CUDA ve GPU hesaplamaya giriş” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `nvidia-smi`.\n- `CUDA device` — CUDA işini yürüten NVIDIA GPU ve belleğidir. Bu derste “CUDA device”, “CUDA ve GPU hesaplamaya giriş” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `nvidia-smi`.\n- `CUDA kernel’i` — GPU’da çok sayıda CUDA thread’iyle yürütülen işlevdir. Bu derste “CUDA kernel’i”, “CUDA ve GPU hesaplamaya giriş” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `nvidia-smi`.\n- `nvcc` — CUDA C++ kaynak dosyalarını uygun host derleyicisi ve CUDA araçlarıyla derler. Bu derste “nvcc”, “CUDA ve GPU hesaplamaya giriş” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `nvcc --version`.\n- `nvidia-smi` — NVIDIA GPU, sürücü ve mevcut kullanım durumu hakkında bilgi veren terminal komutudur. Bu derste “nvidia-smi”, “CUDA ve GPU hesaplamaya giriş” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `nvidia-smi`.\n",
+      "text": "- `CUDA platformu` — NVIDIA GPU’larında paralel hesaplamayı programlamak ve yönetmek için model ve araçlar bütünüdür. Bu derste: CUDA’nın programlama modeli küçük bir kernel örneğiyle tanıtılır. Örnek: `nvcc --version`.\n- `CUDA host` — CUDA uygulamasının CPU’da çalışan bölümü ve CPU belleğidir. Bu derste: `main`, kernel’i host tarafından başlatır. Örnek: `int main() { emptyKernel<<<1, 1>>>(); }`.\n- `CUDA device` — CUDA işini yürüten GPU ve belleğidir. Bu derste: boş kernel device üzerinde başlatılır. Örnek: `__global__ void emptyKernel() {}`.\n- `CUDA kernel’i` — GPU thread’lerinin yürüttüğü işlevdir. Bu derste: boş kernel’in sözdizimi ve başlatılması gösterilir. Örnek: `__global__ void emptyKernel() {}`.\n- `nvcc` — CUDA kaynak kodunu uyumlu host derleyicisi ve CUDA araçlarıyla derler. Bu derste: Toolkit kurulumunu denetlemek için kullanılır. Örnek: `nvcc --version`.\n- `nvidia-smi` — NVIDIA GPU ve sürücüsü hakkında bilgi veren terminal komutudur. Bu derste: sistemde CUDA için uygun GPU olup olmadığını denetlemeye yardımcı olur. Örnek: `nvidia-smi --query-gpu=name,driver_version --format=csv`.\n- `__global__` — Host’tan başlatılan ve GPU’da çalışan kernel işlevini bildirir. Bu derste: `emptyKernel` işlevini GPU kernel’i olarak işaretler. Örnek: `__global__ void emptyKernel() {}`.\n- `kernel başlatma sözdizimi` — `<<<grid, block>>>` biçimi kernel için blok ve thread sayısını belirler. Bu derste: bir blokta bir thread başlatılır. Örnek: `emptyKernel<<<1, 1>>>();`.\n",
       "size": 16
     }
   ],
@@ -83,6 +105,8 @@
     "cuda-device",
     "cuda-kernel",
     "cuda-nvcc",
-    "cuda-nvidia-smi"
+    "cuda-nvidia-smi",
+    "cuda-global",
+    "cuda-launch"
   ]
 }

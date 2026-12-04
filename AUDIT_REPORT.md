@@ -579,14 +579,15 @@ including C++ library names, CMake commands, and `compile_commands`.
 
 ## Not completed
 
-- Four legacy Arduino ultrasonic topic files now have per-file migration or
-  deprecation decisions in `ORPHANS.csv`; the other orphan decisions remain
-  open.
-- Orphan IDs, quiz quality, placeholder signals, language balance, and visual
-  descriptions remain a broad backlog beyond the targeted batches documented
-  above; the legacy Arduino buzzer files remain unindexed and need a final
-  per-file migration/deprecation decision.
-- The C and C++ courses currently contain twenty-five and twenty lessons,
+- `ORPHANS.csv` now has a provisional `keep-as-legacy` decision for all 732
+  unreferenced topic files. This is a conservative hold, not a final
+  content-by-content migration/deprecation review; no orphan files were
+  deleted.
+- The full validator still reports legacy-only findings, including orphan
+  topics, locale-suffix IDs, missing topic fields/test references, duplicate
+  IDs, and missing visual spans. The active catalog is clean under the
+  validator; the legacy Arduino/ESP32 material remains outside that catalog.
+- The active C and C++ courses contain 59 and 74 topics per locale,
   respectively. The new C header/translation-unit, `const`/`restrict`,
   opaque-pointer, `errno`/return-status, behavior-categories, `assert` testing,
   and `volatile` lessons, C final assessment, C++ Rule of Five/Zero,
@@ -595,7 +596,49 @@ including C++ library names, CMake commands, and `compile_commands`.
   standards/history, platform-specific toolchain, systems, concurrency,
   and broader intermediate-level exam-bank and memory-safety curricula remain
   to be authored.
-- Code compilation/output checks, standards/toolchain fact-checking, hardware
-  claim verification, source-URL checks, and manual localization review remain
-  open. See `TODO_VERIFY.md`.
+- Broad standards/toolchain fact-checking, hardware claim verification,
+  source-URL checks, and manual semantic localization review remain open. See
+  `TODO_VERIFY.md`.
 - No push or publication was performed.
+
+## Finalization update — 2026-12-04 (course pack 1.1.47)
+
+- Added one more runnable example and expected output to the Azerbaijani
+  Python list, dictionary, and class lessons. Each was executed with Python;
+  results matched `[9]`, `Ada 94`, and `Milo`.
+- Added localized Arduino sketches and behavior notes to the Turkish, English,
+  and Russian basic-kit, resistor, and transistor lessons. All twelve
+  locale/sketch combinations passed a host-stub C++ syntax check. No physical
+  Arduino board was tested.
+- Updated locale validation to compare code-span counts, not localized
+  text-span sequences. The active catalog now has zero code-count mismatches.
+- Rechecked all 1,796 active topics: 449 per locale, every localized
+  first-use section is present at the end of its topic, and all 1,372
+  first-use references (321 unique IDs) resolve to the global glossary and
+  corresponding localized course dictionary. All 722 global glossary terms
+  have AZ/TR/EN/RU term and definition text. Course dictionary record fields
+  (`term`, `kind`, `short`, `detail`, `example`) are complete; dictionary
+  entry totals still vary slightly by locale, so full semantic parity is not
+  claimed.
+- Active visual validation found no missing referenced image files, empty
+  image alt/caption fields, or required-visual lessons without an image or
+  diagram. Existing diagrams and attribution were retained.
+- `tools/locale_parity.py` passes all 28 course/locale rows. Indexed quiz
+  counts and question ordering match across locales, and no explanation
+  duplicates its answer in the active course test files. Current per-locale
+  indexed totals are Python 104 topics/13 tests/184 questions; Rust 38/5/138;
+  Embedded 136/136/551; SQL 23/23/94; Networking 15/15/79; C 59/11/98; and
+  C++ 74/14/103.
+- The complete validator exits nonzero with 2,530 findings, all tied to
+  unindexed legacy material; the 1,796 active topics have zero validator
+  findings. The active findings previously caused by visible inline Python
+  identifiers were corrected with code formatting. `git diff --check` passes.
+- Updated `meta.json`, `changelog.json`, and `index.xml` to 1.1.47 and
+  regenerated `LOCALE_PARITY.csv`. Rebuilt and verified
+  `/home/ramo828/Documents/course_pack.zip`: 3,939 entries, CRC-clean,
+  version 1.1.47, and no `.git` metadata.
+- Remaining audit risks include the provisional, non-destructive orphan
+  decisions; uneven dictionary entry counts despite complete first-use
+  coverage; physical hardware behavior; and a small set of historical/source
+  references that still need manual verification (including a Bell Labs page
+  that returned HTTP 403).

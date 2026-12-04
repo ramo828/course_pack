@@ -5,10 +5,16 @@
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
+    "https://computerhistory.org/blog/chm-releases-alexnet-source-code/"
   ],
   "estimatedMinutes": 28,
   "spans": [
+    {
+      "type": "detail",
+      "title": "Bridge from the previous unit",
+      "text": "We just covered “Advanced Concepts and Tools”. Now we move to “CUDA Programming (Advanced)” because a GPU can execute many independent operations in parallel."
+    },
     {
       "type": "text",
       "text": "What is CUDA?\n",
@@ -38,6 +44,21 @@
     },
     {
       "type": "text",
+      "text": "Minimal kernel example: `__global__` marks a function that runs on the GPU, and `<<<1, 1>>>` launches one thread in one block. The example declares and launches an empty kernel; memory transfers and error checks are covered in the complete program in the next lesson.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "From graphics to general GPU computing",
+      "text": "AlexNet’s use of GPUs in 2012 made their role in large-scale AI computation widely visible. The kernel examples in this unit introduce the programming model behind that kind of parallel work. Source: https://computerhistory.org/blog/chm-releases-alexnet-source-code/"
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "#include <cuda_runtime.h>\n\n__global__ void emptyKernel() {\n}\n\nint main() {\n    emptyKernel<<<1, 1>>>();\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
       "text": "Check the installation\n",
       "bold": true
     },
@@ -48,7 +69,8 @@
     {
       "type": "diagram",
       "id": "cpp_cuda_host_device_flow",
-      "caption": "The CPU/host prepares and transfers data; the GPU/device runs the kernel in parallel, then returns results."
+      "caption": "The CPU/host prepares and transfers data; the GPU/device runs the kernel in parallel, then returns results.",
+      "alt": "The CPU/host prepares and transfers data; the GPU/device runs the kernel in parallel, then returns results."
     },
     {
       "type": "text",
@@ -73,7 +95,7 @@
     },
     {
       "type": "text",
-      "text": "- `CUDA platform` — NVIDIA's model and toolchain for programming and managing parallel work on its GPUs. This lesson introduces “CUDA platform” through the “Introduction to CUDA and GPU computing” example so its practical use is clear. Example: `nvidia-smi`.\n- `CUDA host` — The CPU side of a CUDA application, including its code and memory. This lesson introduces “CUDA host” through the “Introduction to CUDA and GPU computing” example so its practical use is clear. Example: `nvidia-smi`.\n- `CUDA device` — The NVIDIA GPU that executes CUDA work and its memory. This lesson introduces “CUDA device” through the “Introduction to CUDA and GPU computing” example so its practical use is clear. Example: `nvidia-smi`.\n- `CUDA kernel` — A function executed by many CUDA threads on a GPU. This lesson introduces “CUDA kernel” through the “Introduction to CUDA and GPU computing” example so its practical use is clear. Example: `nvidia-smi`.\n- `nvcc` — Compiles CUDA C++ source with the CUDA tools and a compatible host compiler. This lesson introduces “nvcc” through the “Introduction to CUDA and GPU computing” example so its practical use is clear. Example: `nvcc --version`.\n- `nvidia-smi` — A terminal command that reports NVIDIA GPU, driver, and current utilization details. This lesson introduces “nvidia-smi” through the “Introduction to CUDA and GPU computing” example so its practical use is clear. Example: `nvidia-smi`.\n",
+      "text": "- `CUDA platform` — NVIDIA’s model and toolchain for programming and managing parallel work on its GPUs. Used here: The lesson introduces its programming model with a minimal kernel. Example: `nvcc --version`.\n- `CUDA host` — The CPU side of a CUDA application, including its code and memory. Used here: `main` launches the kernel from the host. Example: `int main() { emptyKernel<<<1, 1>>>(); }`.\n- `CUDA device` — The GPU that executes CUDA work and its memory. Used here: The lesson launches an empty kernel on the device. Example: `__global__ void emptyKernel() {}`.\n- `CUDA kernel` — A function executed by GPU threads. Used here: The lesson shows the kernel declaration and launch syntax. Example: `__global__ void emptyKernel() {}`.\n- `nvcc` — Compiles CUDA source with CUDA tools and a compatible host compiler. Used here: The lesson uses it to check the Toolkit installation. Example: `nvcc --version`.\n- `nvidia-smi` — A terminal command that reports NVIDIA GPU and driver details. Used here: It helps check whether a suitable GPU is available. Example: `nvidia-smi --query-gpu=name,driver_version --format=csv`.\n- `__global__` — Declares a kernel launched from the host and executed on the GPU. Used here: It marks `emptyKernel` as a GPU kernel. Example: `__global__ void emptyKernel() {}`.\n- `kernel launch syntax` — The `<<<grid, block>>>` form sets the number of blocks and threads per block. Used here: The example launches one thread in one block. Example: `emptyKernel<<<1, 1>>>();`.\n",
       "size": 16
     }
   ],
@@ -83,6 +105,8 @@
     "cuda-device",
     "cuda-kernel",
     "cuda-nvcc",
-    "cuda-nvidia-smi"
+    "cuda-nvidia-smi",
+    "cuda-global",
+    "cuda-launch"
   ]
 }

@@ -7,10 +7,16 @@
     "https://en.cppreference.com/w/cpp/container/vector",
     "https://en.cppreference.com/w/cpp/language/raii",
     "https://en.cppreference.com/w/cpp/memory/unique_ptr",
-    "https://eel.is/c++draft/"
+    "https://eel.is/c++draft/",
+    "https://www.welcometothejungle.com/en/articles/btc-memory-handling"
   ],
   "estimatedMinutes": 15,
   "spans": [
+    {
+      "type": "detail",
+      "title": "Önceki üniteden geçiş",
+      "text": "Önceki ünitede “Nesne yönelimli programlama” konusunu gördük. Şimdi “Dinamik bellek ve sahiplik” konusuna geçiyoruz; çünkü bellek ve sahiplik, kaynakların ne zaman ayrılıp bırakılacağını belirler."
+    },
     {
       "type": "text",
       "text": "DERSİN AMACI\n",
@@ -37,6 +43,11 @@
     {
       "type": "text",
       "text": "TAHMİN ET: Program ne yazdırır?\n"
+    },
+    {
+      "type": "detail",
+      "title": "Bellek yönetiminden kısa bir tarih",
+      "text": "1950’lerin sonlarında Lisp sistemleri otomatik çöp toplamayı pratik bir programlama tekniği hâline getirdi. C’de ayrılan bellek adresini programcı yönetir; C++ ise kaynağın ömrünü nesnenin yaşam süresine bağlamak için RAII kullanabilir. Bu karşıtlık, bellek sahipliğinin neden baştan planlanması gerektiğini gösterir. Kaynak: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
     },
     {
       "type": "code",
@@ -135,7 +146,7 @@
     },
     {
       "type": "text",
-      "text": "- `RAII` — Kaynağın edinilmesini ve bırakılmasını sahibi olan nesnenin yaşam süresine bağlayan yaklaşımdır. Bu derste “RAII”, “RAII: kaynakları yaşam süresiyle yönetme” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii`.\n- `std::shared_ptr` — Aynı dinamik nesnenin birden çok sahip arasındaki ortak sahipliğini sayaçla yönetir; döngüsel sahiplik sızıntı oluşturabilir. Bu derste “std::shared_ptr”, “RAII: kaynakları yaşam süresiyle yönetme” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `#include <iostream>`.\n- `std::make_shared` — Nesneyi ve denetim bloğunu verimli biçimde oluşturup `std::shared_ptr` döndürür. Bu derste “std::make_shared”, “RAII: kaynakları yaşam süresiyle yönetme” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `auto shared = std::make_shared<int>(7);`.\n- `std::out_of_range` — Standart bir istisna türüdür; değer veya indeks izin verilen aralığın dışındaysa kullanılır. Bu derste “std::out_of_range”, “RAII: kaynakları yaşam süresiyle yönetme” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `#include <iostream>`.\n- `std::vector::operator[]` — İndeksle elemana sınır denetimi yapmadan erişir; indeksin geçerli olması gerekir. Bu derste “std::vector::operator[]”, “RAII: kaynakları yaşam süresiyle yönetme” konusundaki örnek üzerinden uygulamalı olarak tanıtılır. Örnek: `#include <iostream>`.\n- `Standart kapsayıcı` — Eleman belleğini ve sıralamasını yöneten C++ türü. Örnek: `std::vector<int> values{3, 5, 8};`.\n",
+      "text": "- `RAII` — Kaynağın edinilmesini ve bırakılmasını sahibi olan nesnenin yaşam süresine bağlayan yaklaşımdır. Bu derste: Bu derste bir C++ nesnesinin yaşam süresini kaynağın yaşamına bağlayan RAII yaklaşımını, `std::vector` ve tekil sahiplik sağlayan akıllı işaretçi kullanımını öğreneceksiniz. Örnek: `std::vector<int> values;`.\n- `std::shared_ptr` — Aynı dinamik nesnenin birden çok sahip arasındaki ortak sahipliğini sayaçla yönetir; döngüsel sahiplik sızıntı oluşturabilir. Bu derste: `std::unique_ptr` tek sahip, `std::shared_ptr` ise başvuru sayacıyla birden çok sahip sağlar. Örnek: `std::shared_ptr<Widget>`.\n- `std::make_shared` — Nesneyi ve denetim bloğunu verimli biçimde oluşturup `std::shared_ptr` döndürür. Bu derste: “RAII: kaynakları yaşam süresiyle yönetme” örneğindeki `std::make_shared<Widget>()` satırı, `std::make_shared` teriminin koddaki rolünü gösterir. Örnek:`std::make_shared<Widget>()`.\n- `std::out_of_range` — Standart bir istisna türüdür; değer veya indeks izin verilen aralığın dışındaysa kullanılır. Bu derste: geçersiz indeks `std::out_of_range` istisnasına yol açabilir. Örnek: “Dışarıdan gelen veya güvenilmeyen bir indeks için `at()` kullanın; geçersiz indeks `std::out_of_range` istisnasına yol açabilir.”.\n- `std::vector::operator[]` — İndeksle elemana sınır denetimi yapmadan erişir; indeksin geçerli olması gerekir. Bu derste: `std::vector::operator[]` sınır denetimi yapmaz. Örnek: “`std::vector::operator[]` sınır denetimi yapmaz.”.\n- `C++ standart kapsayıcısı` — Eleman koleksiyonunu ve erişimini yöneten standart kitaplık türü. Bu derste: “RAII: kaynakları yaşam süresiyle yönetme” örneğindeki `std::vector<int> values;` satırı, `C++ standart kapsayıcısı` teriminin koddaki rolünü gösterir. Örnek:`std::vector<int> values;`.\n- `ownership (sahiplik)` — Rust'ta bir değerin kime ait olduğunu ve sahiplik sona erdiğinde kaynağın ne zaman bırakılacağını belirleyen kurallar. Bu derste: “RAII: kaynakları yaşam süresiyle yönetme” konusundaki kod örneği, `ownership (sahiplik)` teriminin pratikteki rolünü gösterir. Örnek: `std::unique_ptr<Widget> item = std::make_unique<Widget>();`.\n- `Sahiplik` — Kaynağı kimin yönettiğini ve ne zaman bırakılacağını belirleyen kuraldır. RAII, kaynak ömrünü nesnenin ömrüne bağlar. Bu derste: Şimdi “Dinamik bellek ve sahiplik” konusuna geçiyoruz; Örnek: “Şimdi “Dinamik bellek ve sahiplik” konusuna geçiyoruz; çünkü bellek ve sahiplik, kaynakların ne zaman ayrılıp bırakılacağını belirler.”.\n",
       "size": 16
     }
   ],
@@ -145,6 +156,8 @@
     "cpp-make-shared",
     "cpp-out-of-range",
     "cpp-vector-subscript",
-    "cpp-standard-container"
+    "cpp-standard-container",
+    "ownership",
+    "cpp-ownership"
   ]
 }

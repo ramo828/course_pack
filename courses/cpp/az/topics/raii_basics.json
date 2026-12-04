@@ -7,10 +7,16 @@
     "https://en.cppreference.com/w/cpp/container/vector",
     "https://en.cppreference.com/w/cpp/language/raii",
     "https://en.cppreference.com/w/cpp/memory/unique_ptr",
-    "https://eel.is/c++draft/"
+    "https://eel.is/c++draft/",
+    "https://www.welcometothejungle.com/en/articles/btc-memory-handling"
   ],
   "estimatedMinutes": 15,
   "spans": [
+    {
+      "type": "detail",
+      "title": "Əvvəlki bölmədən keçid",
+      "text": "Əvvəlki bölmədə “Obyekt yönümlü proqramlaşdırma” mövzusunu öyrəndik. İndi “Dinamik yaddaş və sahiblik” mövzusuna keçirik, çünki yaddaş və sahiblik resursların nə vaxt ayrılıb azad olunmasını müəyyən edir."
+    },
     {
       "type": "text",
       "text": "DƏRSİN MƏQSƏDİ\n",
@@ -37,6 +43,11 @@
     {
       "type": "text",
       "text": "TƏXMİN ET: Proqram nə çap edir?\n"
+    },
+    {
+      "type": "detail",
+      "title": "Yaddaşın idarə edilməsindən qısa tarix",
+      "text": "1950-ci illərin sonlarında Lisp sistemləri avtomatik zibil toplamanı praktik proqramlaşdırma üsulu kimi inkişaf etdirdi. C-də ayrılmış yaddaş ünvanını proqramçı özü idarə edir; C++ isə resursu obyektin ömrünə bağlamaq üçün RAII-dən istifadə edə bilər. Bu fərq yaddaş sahibliyini niyə əvvəlcədən planlamaq lazım olduğunu göstərir. Mənbə: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
     },
     {
       "type": "code",
@@ -135,7 +146,7 @@
     },
     {
       "type": "text",
-      "text": "- `RAII` — Resursun əldə edilməsini və buraxılmasını sahib obyektin ömrünə bağlayan yanaşmadır. Bu dərsdə “RAII” “RAII: resursların ömürlə idarəsi” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii`.\n- `std::shared_ptr` — Bir neçə sahib arasında eyni dinamik obyektin ortaq sahibliyini sayğacla idarə edir; dövrəvi sahiblik sızma yarada bilər. Bu dərsdə “std::shared_ptr” “RAII: resursların ömürlə idarəsi” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `#include <iostream>`.\n- `std::make_shared` — Obyekt və idarəetmə blokunu səmərəli yaradıb `std::shared_ptr` qaytarır. Bu dərsdə “std::make_shared” “RAII: resursların ömürlə idarəsi” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `auto shared = std::make_shared<int>(7);`.\n- `std::out_of_range` — Standart istisna tipidir; dəyər və ya indeks icazə verilən aralıqdan kənarda olduqda istifadə olunur. Bu dərsdə “std::out_of_range” “RAII: resursların ömürlə idarəsi” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `#include <iostream>`.\n- `std::vector::operator[]` — İndeksə görə elementə sərhəd yoxlaması etmədən giriş verir; indeks etibarlı olmalıdır. Bu dərsdə “std::vector::operator[]” “RAII: resursların ömürlə idarəsi” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `#include <iostream>`.\n- `Standart konteyner` — Element yaddaşını və ardıcıllığını idarə edən C++ tip. Nümunə: `std::vector<int> values{3, 5, 8};`.\n",
+      "text": "- `RAII` — Resursun əldə edilməsini və buraxılmasını sahib obyektin ömrünə bağlayan yanaşmadır. Bu dərsdə: Bu dərsdə C++ obyektinin ömrünü resursun ömrü ilə əlaqələndirən RAII yanaşmasını, `std::vector` və unikal sahiblik göstəricisi istifadəsini öyrənəcəksiniz. Nümunə: `std::vector<int> values;`.\n- `std::shared_ptr` — Bir neçə sahib arasında eyni dinamik obyektin ortaq sahibliyini sayğacla idarə edir; dövrəvi sahiblik sızma yarada bilər. Bu dərsdə: `std::unique_ptr` bir sahibə, `std::shared_ptr` isə istinad sayğacı ilə bir neçə sahibə imkan verir. Nümunə: `std::shared_ptr<Widget>`.\n- `std::make_shared` — Obyekt və idarəetmə blokunu səmərəli yaradıb `std::shared_ptr` qaytarır. Bu dərsdə: “RAII: resursların ömürlə idarəsi” nümunəsindəki `std::make_shared<Widget>()` sətri `std::make_shared` termininin kodda rolunu göstərir. Nümunə:`std::make_shared<Widget>()`.\n- `std::out_of_range` — Standart istisna tipidir; dəyər və ya indeks icazə verilən aralıqdan kənarda olduqda istifadə olunur. Bu dərsdə: indeks uyğunsuzdursa `std::out_of_range` istisnası yarana bilər. Nümunə: “Xarici və ya etibarsız indeks üçün `at()` istifadə edin; indeks uyğunsuzdursa `std::out_of_range` istisnası yarana bilər.”.\n- `std::vector::operator[]` — İndeksə görə elementə sərhəd yoxlaması etmədən giriş verir; indeks etibarlı olmalıdır. Bu dərsdə: `std::vector::operator[]` sərhədi yoxlamır. Nümunə: “`std::vector::operator[]` sərhədi yoxlamır.”.\n- `C++ standart konteyneri` — Element kolleksiyasını və ona çıxışı idarə edən standart kitabxana tipi. Bu dərsdə: “RAII: resursların ömürlə idarəsi” nümunəsindəki `std::vector<int> values;` sətri `C++ standart konteyneri` termininin kodda rolunu göstərir. Nümunə:`std::vector<int> values;`.\n- `ownership (sahiblik)` — Rust-da dəyərin kimə məxsus olduğunu və sahiblik bitəndə resursun nə vaxt azad ediləcəyini müəyyən edən qaydalar. Bu dərsdə: “RAII: resursların ömürlə idarəsi” mövzusundakı kod nümunəsi `ownership (sahiblik)` termininin praktik rolunu göstərir. Nümunə: `std::unique_ptr<Widget> item = std::make_unique<Widget>();`.\n- `Sahiblik` — Resursun kim tərəfindən idarə olunduğunu və nə vaxt buraxıldığını müəyyən edən qaydadır. RAII resurs ömrünü obyektin ömrünə bağlayır. Bu dərsdə: İndi “Dinamik yaddaş və sahiblik” mövzusuna keçirik, çünki yaddaş və sahiblik resursların nə vaxt ayrılıb azad olunmasını müəyyən edir. Nümunə: “İndi “Dinamik yaddaş və sahiblik” mövzusuna keçirik, çünki yaddaş və sahiblik resursların nə vaxt ayrılıb azad olunmasını müəyyən edir.”.\n",
       "size": 16
     }
   ],
@@ -145,6 +156,8 @@
     "cpp-make-shared",
     "cpp-out-of-range",
     "cpp-vector-subscript",
-    "cpp-standard-container"
+    "cpp-standard-container",
+    "ownership",
+    "cpp-ownership"
   ]
 }

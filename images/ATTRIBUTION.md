@@ -24,6 +24,33 @@ Turkish, English, and Russian.
 The networking lesson diagrams are original CodeSprout graphics with labels
 localized into Azerbaijani, Turkish, English, and Russian.
 
+## Course-history photographs
+
+- `course_photo_eniac.jpg`: U.S. Army (`USGov-Military-Army`), [Wikimedia
+  Commons](https://commons.wikimedia.org/wiki/File:Eniac_Aberdeen.jpg),
+  public domain as a U.S. federal government work. The image is unchanged.
+- `course_photo_dennis_ritchie.jpg`: Denise Panyik-Dale, [Wikimedia
+  Commons](https://commons.wikimedia.org/wiki/File:Dennis_Ritchie_2011.jpg),
+  [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The image is
+  unchanged.
+- `course_photo_bjarne_stroustrup.jpg`: Julia Kryuchkova, [Wikimedia
+  Commons](https://commons.wikimedia.org/wiki/File:Bjarne-stroustrup.jpg),
+  [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). The image is
+  unchanged.
+
+The corresponding C and C++ history lessons retain the creator, license, and
+source link alongside each image.
+
+## Electronics-components photograph
+
+- File: `electronics_components_ivan2010.jpg`
+- Source: [Wikimedia Commons — Componentes electronicos.jpg](https://commons.wikimedia.org/wiki/File:Componentes_electronicos.jpg)
+- Creator: Ivan2010
+- License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Changes: None; distributed unchanged.
+
+The lesson image span includes the creator, license, and source URL.
+
 ## Microsoft Fluent Emoji illustrations
 
 The following unmodified 3D illustrations are included in the course-entry

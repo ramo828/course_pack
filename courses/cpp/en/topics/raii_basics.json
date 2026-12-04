@@ -7,10 +7,16 @@
     "https://en.cppreference.com/w/cpp/container/vector",
     "https://en.cppreference.com/w/cpp/language/raii",
     "https://en.cppreference.com/w/cpp/memory/unique_ptr",
-    "https://eel.is/c++draft/"
+    "https://eel.is/c++draft/",
+    "https://www.welcometothejungle.com/en/articles/btc-memory-handling"
   ],
   "estimatedMinutes": 15,
   "spans": [
+    {
+      "type": "detail",
+      "title": "Bridge from the previous unit",
+      "text": "We just covered “Object-Oriented Programming”. Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released."
+    },
     {
       "type": "text",
       "text": "LESSON GOAL\n",
@@ -37,6 +43,11 @@
     {
       "type": "text",
       "text": "PREDICT: What does the program print?\n"
+    },
+    {
+      "type": "detail",
+      "title": "A short history of memory management",
+      "text": "Late-1950s Lisp systems helped establish automatic garbage collection as a practical programming technique. In C, the program manages explicitly allocated memory; C++ can instead tie a resource to an object lifetime with RAII. The contrast shows why ownership must be planned. Source: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
     },
     {
       "type": "code",
@@ -135,7 +146,7 @@
     },
     {
       "type": "text",
-      "text": "- `RAII` — A technique that ties resource acquisition and release to the lifetime of an owning object. This lesson introduces “RAII” through the “RAII: manage resources by lifetime” example so its practical use is clear. Example: `g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii`.\n- `std::shared_ptr` — Uses a reference count to share ownership of one dynamic object; ownership cycles can leak. This lesson introduces “std::shared_ptr” through the “RAII: manage resources by lifetime” example so its practical use is clear. Example: `#include <iostream>`.\n- `std::make_shared` — Efficiently creates an object and its control block, returning a `std::shared_ptr`. This lesson introduces “std::make_shared” through the “RAII: manage resources by lifetime” example so its practical use is clear. Example: `auto shared = std::make_shared<int>(7);`.\n- `std::out_of_range` — A standard exception type used when a value or index is outside the permitted range. This lesson introduces “std::out_of_range” through the “RAII: manage resources by lifetime” example so its practical use is clear. Example: `#include <iostream>`.\n- `std::vector::operator[]` — Accesses an element by index without checking bounds; the index must already be valid. This lesson introduces “std::vector::operator[]” through the “RAII: manage resources by lifetime” example so its practical use is clear. Example: `#include <iostream>`.\n- `Standard container` — A C++ type that manages element storage and ordering. Example: `std::vector<int> values{3, 5, 8};`.\n- `ownership` — Rust's rules for which binding owns a value and when its resources are released. This lesson introduces “ownership” through the “RAII: manage resources by lifetime” example so its practical use is clear. Example: `#include <iostream>`.\n",
+      "text": "- `RAII` — A technique that ties resource acquisition and release to the lifetime of an owning object. Used here: Learn RAII, which ties a resource to a C++ object’s lifetime, and use `std::vector` and unique-ownership smart pointer. Example: `std::vector<int> values;`.\n- `std::shared_ptr` — Uses a reference count to share ownership of one dynamic object; ownership cycles can leak. Used here: `std::shared_ptr` uses a reference count for shared ownership. Example: `std::shared_ptr<Widget>`.\n- `std::make_shared` — Efficiently creates an object and its control block, returning a `std::shared_ptr`. Used here: The code example in “RAII: manage resources by lifetime” shows the practical role of `std::make_shared`. Example: `std::make_shared<Widget>()`.\n- `std::out_of_range` — A standard exception type used when a value or index is outside the permitted range. Used here: an invalid index can throw `std::out_of_range`. Example: “Use `at()` for an external or untrusted index; an invalid index can throw `std::out_of_range`.”.\n- `std::vector::operator[]` — Accesses an element by index without checking bounds; the index must already be valid. Used here: `std::vector::operator[]` does not check bounds. Example: “`std::vector::operator[]` does not check bounds.”.\n- `C++ standard container` — A standard-library type that manages an element collection and access to it. Used here: The `std::vector<int> values;` line shows the role of `C++ standard container` in the “RAII: manage resources by lifetime” example. Example:`std::vector<int> values;`.\n- `ownership` — Rust's rules for which binding owns a value and when its resources are released. Used here: Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released. Example: `std::unique_ptr<Widget> item = std::make_unique<Widget>();`.\n- `Ownership` — Rules that determine who manages a resource and when it is released. RAII ties resource lifetime to object lifetime. Used here: Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released. Example: “Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released.”.\n",
       "size": 16
     }
   ],
@@ -146,6 +157,7 @@
     "cpp-out-of-range",
     "cpp-vector-subscript",
     "cpp-standard-container",
-    "ownership"
+    "ownership",
+    "cpp-ownership"
   ]
 }

@@ -13,7 +13,13 @@
     {
       "type": "diagram",
       "id": "python_slots_layout",
-      "caption": "Mövzu xəritəsi: OOP anlayışları. Sxem əsas anlayışların əlaqəsini göstərir."
+      "caption": "Mövzu xəritəsi: OOP anlayışları. Sxem əsas anlayışların əlaqəsini göstərir.",
+      "alt": "Mövzu xəritəsi: OOP anlayışları. Sxem əsas anlayışların əlaqəsini göstərir."
+    },
+    {
+      "type": "detail",
+      "title": "Əvvəlki bölmədən keçid",
+      "text": "Əvvəlki bölmədə “Məlumat strukturları” mövzusunu öyrəndik. İndi “OOP anlayışları” mövzusuna keçirik, çünki oOP bu tiplər arasında davranış və əlaqələri modelləşdirir."
     },
     {
       "type": "text",
@@ -147,6 +153,35 @@
       "size": 17,
       "color": "#1565C0",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Xüsusi metodlar: obyektlərin daxili davranışı\n",
+      "size": 20,
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Python-un xüsusi metodları obyektin daxili əməliyyatlarla necə işlədiyini müəyyən edir. `__str__` istifadəçiyə oxunaqlı mətn, `__repr__` isə sazlama üçün aydın təsvir verir; `__len__` `len(obj)` nəticəsini, `__getitem__` indekslə oxumanı, `__setitem__` və `__delitem__` indekslə dəyişmə və silməni idarə edir. `__eq__` bərabərliyi, `__bool__` isə obyektin doğru/səhv kimi qiymətləndirilməsini təyin edir. Dəyişdirilə bilən obyektə `__hash__` əlavə etməyin: hash üçün bərabər obyektlərin eyni nəticə verməsi və hash-i müəyyən edən vəziyyətin dəyişməməsi vacibdir.\n\n",
+      "size": 16
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "class Shelf:\n    def __init__(self, items):\n        self.items = list(items)\n\n    def __str__(self):\n        return f\"Shelf({len(self)} items)\"\n\n    def __repr__(self):\n        return f\"Shelf({self.items!r})\"\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        return self.items[index]\n\n    def __setitem__(self, index, value):\n        self.items[index] = value\n\n    def __delitem__(self, index):\n        del self.items[index]\n\n    def __eq__(self, other):\n        return isinstance(other, Shelf) and self.items == other.items\n\n    def __bool__(self):\n        return bool(self.items)\n\nshelf = Shelf([\"notebook\", \"pen\"])\nprint(str(shelf))\nprint(len(shelf))\nprint(shelf[0])\nshelf[1] = \"pencil\"\ndel shelf[1]\nprint(bool(shelf))\nprint(shelf == Shelf([\"notebook\"]))\nprint(repr(shelf))",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Gözlənilən nəticə\n",
+      "size": 18,
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Shelf(2 items)\n2\nnotebook\nTrue\nTrue\nShelf(['notebook'])",
+      "showCopyButton": false
     },
     {
       "type": "text",
@@ -2992,13 +3027,27 @@
     },
     {
       "type": "text",
+      "text": "\nPraktik nümunə: sinifdən obyekt yaratmaq\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\npet = Dog(\"Milo\")\nprint(pet.name)"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Milo"
+    },
+    {
+      "type": "text",
       "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
       "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `__str__(self)` — `str(obj)` və `print(obj)` üçün istifadəçi mətnini verir. Bu dərsdə “__str__(self)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __str__(self):`.\n- `__repr__(self)` — REPL və debugger üçün texniki təsvir yaradır. Bu dərsdə “__repr__(self)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __repr__(self):`.\n- `__len__(self)` — `len(obj)` nəticəsini təyin edir. Bu dərsdə “__len__(self)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __len__(self):`.\n- `__getitem__(self, key)` — `obj[key]` oxunuşunu həyata keçirir. Bu dərsdə “__getitem__(self, key)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __getitem__(self, key):`.\n- `__setitem__(self, key, value)` — `obj[key] = value` təyinatını idarə edir. Bu dərsdə “__setitem__(self, key, value)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __setitem__(self, key, value):`.\n- `__delitem__(self, key)` — `del obj[key]` silməsini həyata keçirir. Bu dərsdə “__delitem__(self, key)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __delitem__(self, key):`.\n- `__eq__(self, other)` — `==` bərabərliyinin mənasını müəyyən edir. Bu dərsdə “__eq__(self, other)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __eq__(self, other):`.\n- `__hash__(self)` — Obyekti set üzvü və dict açarı edə bilən hash verir. Bu dərsdə “__hash__(self)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __hash__(self):`.\n- `__bool__(self)` — `if obj` üçün doğru/yanlış dəyəri verir. Bu dərsdə “__bool__(self)” “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” mövzusunun nümunəsində praktik istifadəsi ilə tanış edilir. Nümunə: `def __bool__(self):`.\n",
+      "text": "- `__str__(self)` — `str(obj)` və `print(obj)` üçün istifadəçi mətnini verir. Bu dərsdə: __str__(self): `str(obj)` və `print(obj)` üçün istifadəçi mətnini verir. Nümunə: `print(str(shelf))`.\n- `__repr__(self)` — REPL və debugger üçün texniki təsvir yaradır. Bu dərsdə: __repr__(self): REPL və debugger üçün texniki təsvir yaradır. Nümunə: `print(repr(shelf))`.\n- `__len__(self)` — `len(obj)` nəticəsini təyin edir. Bu dərsdə: __len__(self): `len(obj)` nəticəsini təyin edir. Nümunə: `len(shelf)`.\n- `__getitem__(self, key)` — `obj[key]` oxunuşunu həyata keçirir. Bu dərsdə: __getitem__(self, key): `obj[key]` oxunuşunu həyata keçirir. Nümunə: `shelf[0]`.\n- `__setitem__(self, key, value)` — `obj[key] = value` təyinatını idarə edir. Bu dərsdə: __setitem__(self, key, value): `obj[key] = value` təyinatını idarə edir. Nümunə: `shelf[1] = \"pencil\"`.\n- `__delitem__(self, key)` — `del obj[key]` silməsini həyata keçirir. Bu dərsdə: __delitem__(self, key): `del obj[key]` silməsini həyata keçirir. Nümunə: `del shelf[1]`.\n- `__eq__(self, other)` — `==` bərabərliyinin mənasını müəyyən edir. Bu dərsdə: __eq__(self, other): `==` bərabərliyinin mənasını müəyyən edir. Nümunə: `shelf == Shelf([\"notebook\"])`.\n- `__hash__(self)` — Obyekti set üzvü və dict açarı edə bilən hash verir. Bu dərsdə: __hash__(self): Obyekti set üzvü və dict açarı edə bilən hash verir. Nümunə: `hash((x, y))  # immutable value only`.\n- `__bool__(self)` — `if obj` üçün doğru/yanlış dəyəri verir. Bu dərsdə: __bool__(self): `if obj` üçün doğru/yanlış dəyəri verir. Nümunə: `bool(shelf)`.\n- `class / object / self` — Sinif tipin qaydası, obyekt nümunəsi, `self` cari nümunədir. Bu dərsdə: “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” nümunəsindəki `class Dog:` sətri `class / object / self` termininin kodda rolunu göstərir. Nümunə:`class Dog:`.\n- `__init__(self, ...)` — Yaradılmış nümunənin başlanğıc vəziyyətini qurur. Bu dərsdə: “OOP və Magic Methods: siniflər, obyektlər və xüsusi metodlar” nümunəsindəki `def __init__(self, name):` sətri `__init__(self, ...)` termininin kodda rolunu göstərir. Nümunə:`def __init__(self, name):`.\n- `@dataclass` — Dataclass sinifinə sahə annotasiyalarından istifadə edərək ilkinləşdirmə və müqayisə kimi metodları avtomatik yaradan dekoratordur. Bu dərsdə: Dataclass nümunəsi sahə annotasiyalarından istifadə edərək dəyər obyektini az əlavə kodla qurur. Nümunə: `@dataclass(frozen=True)`.\n",
       "size": 16
     }
   ],
@@ -3013,6 +3062,9 @@
     "python-delitem",
     "python-eq",
     "python-hash",
-    "python-bool"
+    "python-bool",
+    "python-class-object-and-self",
+    "python-init",
+    "python-dataclass"
   ]
 }
