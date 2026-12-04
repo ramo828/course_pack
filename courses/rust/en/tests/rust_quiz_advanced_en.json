@@ -1,0 +1,146 @@
+{
+  "id": "rust_quiz_advanced_en",
+  "title": "Unit quiz: Advanced Rust Topics",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Lifetimes, elision, and struct invariants”?",
+      "options": [
+        "Rust bindings are immutable unless declared mut.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "The shared `'a` ties both inputs and the result to a common valid lifetime.",
+        "Cargo is the main tool for creating, building, and testing projects."
+      ],
+      "answer": "The shared `'a` ties both inputs and the result to a common valid lifetime.",
+      "explanation": "The shared `'a` ties both inputs and the result to a common valid lifetime.\nWhy: Lifetime annotations describe relationships between references; they do not store data or extend its life. A function returning one of two input references may need an explicit lifetime to show which input the result is tied to. A struct holding a reference uses `'a` to constrain how long that field can be used; owned types such as String often simplify the relationship.\n\nA lifetime annotation does not extend a reference's life; it describes how valid scopes relate. `longest<'a>` says the result cannot outlive the shared validity period of both inputs. The compiler elides simple lifetimes; write them when the relationship needs to be expressed."
+    },
+    {
+      "id": "q2",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Generics and traits”?",
+      "options": [
+        "A trait declares shared method behavior.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Rust bindings are immutable unless declared mut."
+      ],
+      "answer": "A trait declares shared method behavior.",
+      "explanation": "A trait declares shared method behavior.\nWhy: Generics parameterize reusable code. Traits describe shared behavior; bounds such as `T: Trait` require capabilities and often enable static dispatch through monomorphization."
+    },
+    {
+      "id": "q3",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Generics and trait bounds”?",
+      "options": [
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Rust bindings are immutable unless declared mut.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "The Display bound allows the function to accept any value that can be formatted."
+      ],
+      "answer": "The Display bound allows the function to accept any value that can be formatted.",
+      "explanation": "The Display bound allows the function to accept any value that can be formatted.\nWhy: Generics let one algorithm work with multiple types; monomorphization can generate concrete implementations at compile time. A trait is a behavior contract, and a bound such as `T: Display` states what a generic function requires. Trait objects provide dynamic dispatch, with runtime and object-safety tradeoffs."
+    },
+    {
+      "id": "q4",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Smart pointers: Box, Rc, Arc, and Mutex”?",
+      "options": [
+        "Arc shares ownership across threads; Mutex serializes mutable access to the critical section.",
+        "Rust bindings are immutable unless declared mut.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need."
+      ],
+      "answer": "Arc shares ownership across threads; Mutex serializes mutable access to the critical section.",
+      "explanation": "Arc shares ownership across threads; Mutex serializes mutable access to the critical section.\nWhy: Box<T> stores a value on the heap and enables recursive structures with a fixed-size pointer. Rc<T> provides reference-counted sharing within one thread; Arc<T> uses an atomic count for cross-thread sharing, but neither makes shared mutation automatically safe. Mutable shared state needs synchronization such as Mutex/RwLock and careful lock scopes."
+    },
+    {
+      "id": "q5",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Threads and shared state”?",
+      "options": [
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Rust bindings are immutable unless declared mut.",
+        "Mutex protects concurrent access to shared state.",
+        "Cargo is the main tool for creating, building, and testing projects."
+      ],
+      "answer": "Mutex protects concurrent access to shared state.",
+      "explanation": "Mutex protects concurrent access to shared state.\nWhy: Rust provides threads and message passing in the standard library. Understand Send/Sync, mutex protection, and lock scope; prefer simple message passing where practical.\n\n`Send` means ownership can move between threads; `Sync` means `&T` can be shared between threads safely. The compiler usually derives these traits. `Rc<T>` is not thread-safe; `Arc<T>` provides atomic reference counting, while shared mutation needs a `Mutex` or `RwLock`. `Arc` alone does not make its contents safe. Tokio `spawn` generally requires a `Send + 'static` future."
+    },
+    {
+      "id": "q6",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Async/await, Future, and executors”?",
+      "options": [
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Rust bindings are immutable unless declared mut.",
+        "The runtime schedules futures, and libraries such as HTTP clients must match its async ecosystem.",
+        "Cargo is the main tool for creating, building, and testing projects."
+      ],
+      "answer": "The runtime schedules futures, and libraries such as HTTP clients must match its async ecosystem.",
+      "explanation": "The runtime schedules futures, and libraries such as HTTP clients must match its async ecosystem.\nWhy: A Rust async function returns a Future rather than immediately running to completion; an executor polls futures and resumes them when ready. `await` lets a waiting task yield, which can help with network or disk I/O. The standard library does not provide a general executor, so projects commonly choose a runtime such as Tokio and compatible libraries.\n\nThis tiny host example polls only an immediately Ready future; use a runtime such as Tokio for real network I/O, not this demonstration executor."
+    },
+    {
+      "id": "q7",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Unsafe Rust and FFI boundaries”?",
+      "options": [
+        "Rust bindings are immutable unless declared mut.",
+        "The programmer must uphold the safety invariant for an unsafe operation.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Cargo is the main tool for creating, building, and testing projects."
+      ],
+      "answer": "The programmer must uphold the safety invariant for an unsafe operation.",
+      "explanation": "The programmer must uphold the safety invariant for an unsafe operation.\nWhy: unsafe permits operations such as raw-pointer dereferencing and some foreign calls that the compiler cannot verify. It does not make code safe: document invariants, minimize the block, and provide a safe wrapper."
+    },
+    {
+      "id": "q8",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “no_std, embedded systems, and resource budgets”?",
+      "options": [
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Rust bindings are immutable unless declared mut.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "A no_std program needs a panic handler and platform-specific startup/linker setup."
+      ],
+      "answer": "A no_std program needs a panic handler and platform-specific startup/linker setup.",
+      "explanation": "A no_std program needs a panic handler and platform-specific startup/linker setup.\nWhy: Rust can use `no_std` for firmware that cannot rely on OS services from the standard library, while `core` and platform abstractions such as embedded-hal remain available. Measure heap, stack, flash, RAM, and interrupt latency for the actual chip and linker configuration. `no_std` alone guarantees neither real-time behavior nor hardware safety; review HALs, drivers, and unsafe boundaries."
+    },
+    {
+      "id": "q9",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Closures and iterator adapters”?",
+      "options": [
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "filter selects items, map transforms them, and collect creates a Vec.",
+        "Rust bindings are immutable unless declared mut."
+      ],
+      "answer": "filter selects items, map transforms them, and collect creates a Vec.",
+      "explanation": "filter selects items, map transforms them, and collect creates a Vec.\nWhy: A closure is an anonymous function that can capture values from its environment; `Fn`, `FnMut`, and `FnOnce` describe how it captures and can be called. Iterator adapters such as `map`, `filter`, and `take` build lazy pipelines, while `collect` and `fold` consume results. Lazy work begins at a terminal operation, so measure memory and performance for large streams."
+    },
+    {
+      "id": "q10",
+      "topicId": "rust_unit_advanced_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Unit, integration, and documentation tests”?",
+      "options": [
+        "Rust bindings are immutable unless declared mut.",
+        "cargo test runs both #[test] functions and eligible rustdoc examples.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Cargo is the main tool for creating, building, and testing projects."
+      ],
+      "answer": "cargo test runs both #[test] functions and eligible rustdoc examples.",
+      "explanation": "cargo test runs both #[test] functions and eligible rustdoc examples.\nWhy: Unit tests can check private module behavior; integration tests exercise a crate's public API as a consumer would. Documentation tests execute examples alongside docs and catch stale snippets. Test both successful and boundary/error cases; `cargo test` runs the suite."
+    }
+  ]
+}

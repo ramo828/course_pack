@@ -1,0 +1,146 @@
+{
+  "id": "python_quiz_web_tr",
+  "title": "Bölüm sınavı: Web geliştirme",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu dersteki 1. kod örneği tam olarak ne yazdırır?\n\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom threading import Thread\nfrom urllib.request import urlopen\n\nclass HealthHandler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(b'healthy')\n    def log_message(self, format, *args):\n        pass\n\nserver = ThreadingHTTPServer(('127.0.0.1', 0), HealthHandler)\nthread = Thread(target=server.serve_forever, daemon=True)\nthread.start()\ntry:\n    url = f'http://127.0.0.1:{server.server_port}/health'\n    with urlopen(url, timeout=2) as response:\n        print(response.status, response.read().decode())\nfinally:\n    server.shutdown()\n    thread.join()\n    server.server_close()",
+      "options": [
+        "200 HEALTHY",
+        "GET https://example.com/items",
+        "200 healthy",
+        "q=python+basics&page=2"
+      ],
+      "answer": "200 healthy",
+      "explanation": "SATIR SATIR AÇIKLAMA\n`from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`from threading import Thread` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`from urllib.request import urlopen` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`class HealthHandler(BaseHTTPRequestHandler):` — İlgili veri ve davranış için yeni tür tanımlar; sınıf olmadan aynı sözleşmeyle nesne oluşturulamaz.\n`def do_GET(self):` — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n`self.send_response(200)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`self.end_headers()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`self.wfile.write(b'healthy')` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`def log_message(self, format, *args):` — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n`pass` — Bu satır hesaplama veya akışı sürdürür; atlanırsa bu adım gerçekleşmez ve sonraki sonuç değişebilir.\n`server = ThreadingHTTPServer(('127.0.0.1', 0), HealthHandler)` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`thread = Thread(target=server.serve_forever, daemon=True)` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`thread.start()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`try:` — Hata olabilecek bölümü ayırır; işleyici olmazsa beklenen hata çağırana taşınabilir.\n`url = f'http://127.0.0.1:{server.server_port}/health'` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`with urlopen(url, timeout=2) as response:` — Kaynağı blok boyunca yönetir; bağlam yöneticisi olmazsa dosya veya bağlantı açık kalabilir.\n`print(response.status, response.read().decode())` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`finally:` — Bu satır hesaplama veya akışı sürdürür; atlanırsa bu adım gerçekleşmez ve sonraki sonuç değişebilir.\n`server.shutdown()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`thread.join()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`server.server_close()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    },
+    {
+      "id": "q2",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nGET /health",
+      "options": [
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "200 OK; JSON: {\"status\":\"ok\"}",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın."
+      ],
+      "answer": "200 OK; JSON: {\"status\":\"ok\"}",
+      "explanation": "Bu, `GET /health` isteğinin beklenen davranışıdır. 200 OK; JSON: {\"status\":\"ok\"}"
+    },
+    {
+      "id": "q3",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nGET /",
+      "options": [
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "200 OK; JSON: {\"message\":\"Merhaba, dünya!\",\"lesson\":\"İlk API\"}"
+      ],
+      "answer": "200 OK; JSON: {\"message\":\"Merhaba, dünya!\",\"lesson\":\"İlk API\"}",
+      "explanation": "Bu, `GET /` isteğinin beklenen davranışıdır. 200 OK; JSON: {\"message\":\"Merhaba, dünya!\",\"lesson\":\"İlk API\"}"
+    },
+    {
+      "id": "q4",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nGET /books/12?limit=5",
+      "options": [
+        "200 OK; JSON: {\"book_id\":12,\"limit\":5}",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin."
+      ],
+      "answer": "200 OK; JSON: {\"book_id\":12,\"limit\":5}",
+      "explanation": "Bu, `GET /books/12?limit=5` isteğinin beklenen davranışıdır. 200 OK; JSON: {\"book_id\":12,\"limit\":5}"
+    },
+    {
+      "id": "q5",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nPOST /users  body={\"email\":\"ada@example.com\",\"age\":20}",
+      "options": [
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "200 OK; JSON: {\"email\":\"ada@example.com\",\"age\":20}"
+      ],
+      "answer": "200 OK; JSON: {\"email\":\"ada@example.com\",\"age\":20}",
+      "explanation": "Bu, `POST /users  body={\"email\":\"ada@example.com\",\"age\":20}` isteğinin beklenen davranışıdır. 200 OK; JSON: {\"email\":\"ada@example.com\",\"age\":20}"
+    },
+    {
+      "id": "q6",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nPOST /items için geçerli gövde → 201; bulunamayan ID → 404; yanlış gövde türü → 422",
+      "options": [
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "Oluşturulan kaynak: 201; bulunmayan kaynak: 404; gövde doğrulaması: 422.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin."
+      ],
+      "answer": "Oluşturulan kaynak: 201; bulunmayan kaynak: 404; gövde doğrulaması: 422.",
+      "explanation": "Bu, `POST /items için geçerli gövde → 201; bulunamayan ID → 404; yanlış gövde türü → 422` isteğinin beklenen davranışıdır. Oluşturulan kaynak: 201; bulunmayan kaynak: 404; gövde doğrulaması: 422."
+    },
+    {
+      "id": "q7",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nGET /users/1",
+      "options": [
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "200 OK; yalnızca açık alanlar: {\"id\":1,\"name\":\"Ada\"}"
+      ],
+      "answer": "200 OK; yalnızca açık alanlar: {\"id\":1,\"name\":\"Ada\"}",
+      "explanation": "Bu, `GET /users/1` isteğinin beklenen davranışıdır. 200 OK; yalnızca açık alanlar: {\"id\":1,\"name\":\"Ada\"}"
+    },
+    {
+      "id": "q8",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nGET /profile  (dependency geçerli kullanıcıyı belirler)",
+      "options": [
+        "200 OK; uç nokta `Depends(get_current_user)` sonucunu kullanır.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin."
+      ],
+      "answer": "200 OK; uç nokta `Depends(get_current_user)` sonucunu kullanır.",
+      "explanation": "Bu, `GET /profile  (dependency geçerli kullanıcıyı belirler)` isteğinin beklenen davranışıdır. 200 OK; uç nokta `Depends(get_current_user)` sonucunu kullanır."
+    },
+    {
+      "id": "q9",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nGET /profile  Authorization: Bearer development-only-token",
+      "options": [
+        "Demo token ile 200 JSON; token yoksa 401 ve `WWW-Authenticate: Bearer` başlığı.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin."
+      ],
+      "answer": "Demo token ile 200 JSON; token yoksa 401 ve `WWW-Authenticate: Bearer` başlığı.",
+      "explanation": "Bu, `GET /profile  Authorization: Bearer development-only-token` isteğinin beklenen davranışıdır. Demo token ile 200 JSON; token yoksa 401 ve `WWW-Authenticate: Bearer` başlığı."
+    },
+    {
+      "id": "q10",
+      "topicId": "python_unit_web_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nTestClient GET /ping → status 200 ve {\"message\":\"pong\"}",
+      "options": [
+        "`GET /ping` 200 ve `{\"message\":\"pong\"}` döndürür; betik `route test passed` yazar.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin."
+      ],
+      "answer": "`GET /ping` 200 ve `{\"message\":\"pong\"}` döndürür; betik `route test passed` yazar.",
+      "explanation": "Bu, `TestClient GET /ping → status 200 ve {\"message\":\"pong\"}` isteğinin beklenen davranışıdır. `GET /ping` 200 ve `{\"message\":\"pong\"}` döndürür; betik `route test passed` yazar."
+    }
+  ]
+}

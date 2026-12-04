@@ -1,0 +1,146 @@
+{
+  "id": "rust_quiz_core_az",
+  "title": "Bölmə testi: Rust əsasları",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Ownership və köçürmə” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "String kimi `Copy` olmayan dəyərlər köçürülür; integer kimi `Copy` tiplər isə surətlənir. Heap-də yerləşmək təkbaşına bu davranışı müəyyən etmir."
+      ],
+      "answer": "String kimi `Copy` olmayan dəyərlər köçürülür; integer kimi `Copy` tiplər isə surətlənir. Heap-də yerləşmək təkbaşına bu davranışı müəyyən etmir.",
+      "explanation": "String kimi `Copy` olmayan dəyərlər köçürülür; integer kimi `Copy` tiplər isə surətlənir. Heap-də yerləşmək təkbaşına bu davranışı müəyyən etmir.\nİzah: Rust hər dəyər üçün sahib müəyyən edir; sahib scope-dan çıxanda resurs azad edilir. Bəzi tiplər move olur, Copy tipləri isə ucuz dəyər nüsxəsi kimi köçürülür.\n\nOwnership qaydası: hər dəyərin bir sahibi var; sahib scope-dan çıxanda resurs buraxılır. `let second = first` kimi String köçürüləndə `first` artıq istifadə edilmir. `Copy` tiplər (məsələn, i32) köçürülmək əvəzinə kopyalanır. Bu compile-time qaydadır və garbage collector tələb etmir."
+    },
+    {
+      "id": "q2",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Borrowing və lifetimes giriş” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Referans sahiblik vermədən borc götürülmüş dəyərə baxır.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir."
+      ],
+      "answer": "Referans sahiblik vermədən borc götürülmüş dəyərə baxır.",
+      "explanation": "Referans sahiblik vermədən borc götürülmüş dəyərə baxır.\nİzah: Referans dəyərə sahib olmadan ona baxmağa imkan verir. Borc qaydaları eyni vaxtda uyğun sayda dəyişən və ya yalnız oxunan referans olmasına nəzarət edir; lifetime annotasiyası əlaqəni izah edir, yaddaşı uzatmır.\n\nBorrowing dəyəri köçürmədən istinad verməyə imkan verir. İstənilən qədər immutable `&T` və ya eyni anda bir mutable `&mut T` ola bilər; mutable istinad aktivkən başqa istinadla eyni məlumatı oxumaq/yazmaq data race riskini önləmək üçün qadağandır. İstinad sahibindən uzun yaşamamalıdır."
+    },
+    {
+      "id": "q3",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Strings, UTF-8 və slices” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "`String` saxlayır, `&str` borc götürülmüş mətni göstərir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir."
+      ],
+      "answer": "`String` saxlayır, `&str` borc götürülmüş mətni göstərir.",
+      "explanation": "`String` saxlayır, `&str` borc götürülmüş mətni göstərir.\nİzah: Rust `String` dəyəri dəyişdirilə bilən, heap-də saxlanan UTF-8 mətn sahibidir; `&str` isə mətnə borc götürülmüş görünüşdür. UTF-8 simvolu bir neçə bayt tuta bildiyindən `text[0]` kimi indeksləmə yoxdur; `len()` bayt sayını verir, `chars()` Unicode scalar dəyərlərini gəzir. Slice mətnin və ya massivin bir hissəsini kopyalamadan göstərir, buna görə `&str` qəbul edən funksiya həm `String`, həm də string literal ilə işləyə bilər."
+    },
+    {
+      "id": "q4",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Struct, enum və Result” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Result<T, E> uğur və xəta alternativlərini tipdə göstərir."
+      ],
+      "answer": "Result<T, E> uğur və xəta alternativlərini tipdə göstərir.",
+      "explanation": "Result<T, E> uğur və xəta alternativlərini tipdə göstərir.\nİzah: struct əlaqəli sahələri, enum isə məhdud alternativləri modelləşdirir. Result<T, E> uğur və xətanı açıq göstərir; match, ? operatoru və çevirmə tətbiqin xəta siyasətini görünən edir."
+    },
+    {
+      "id": "q5",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Vec, String və HashMap” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "get mövcud indeks üçün Some, yoxdursa None qaytarır.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir."
+      ],
+      "answer": "get mövcud indeks üçün Some, yoxdursa None qaytarır.",
+      "explanation": "get mövcud indeks üçün Some, yoxdursa None qaytarır.\nİzah: Vec<T> dinamik massiv, String UTF-8 mətn, HashMap isə açar-dəyər kolleksiyasıdır. Məlumatı indeksləyərkən sərhəd və sahiblik qaydalarını nəzərə alın; iterasiya çox vaxt indeksdən daha aydın olur."
+    },
+    {
+      "id": "q6",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Option: dəyər var, yoxsa yoxdur?” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "`Some(7)` ilə `None` ayrı-ayrılıqda işlənir; `match` bütün variantları yoxlayır.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın."
+      ],
+      "answer": "`Some(7)` ilə `None` ayrı-ayrılıqda işlənir; `match` bütün variantları yoxlayır.",
+      "explanation": "`Some(7)` ilə `None` ayrı-ayrılıqda işlənir; `match` bütün variantları yoxlayır.\nİzah: Bəzən axtarılan məlumat olmur. Rust bunu gizli boş dəyər kimi deyil, `Option<T>` ilə açıq göstərir: `Some(value)` dəyər var, `None` isə yoxdur. `match` və ya `if let` hər iki halı düşünməyə kömək edir; bu, olmayan siyahı elementini və ya istifadəçi məlumatını təhlükəsiz idarə etmək üçündür."
+    },
+    {
+      "id": "q7",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Result, ? və xəta dizaynı” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "? uğursuz nəticəni çağırana ötürür, uğurlu dəyəri isə növbəti ifadəyə verir.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir."
+      ],
+      "answer": "? uğursuz nəticəni çağırana ötürür, uğurlu dəyəri isə növbəti ifadəyə verir.",
+      "explanation": "? uğursuz nəticəni çağırana ötürür, uğurlu dəyəri isə növbəti ifadəyə verir.\nİzah: Result<T, E> uğuru və uğursuzluğu tip səviyyəsində ifadə edir; `?` error-u uyğun qaytarma tipinə ötürərək çağırış zəncirini qısa saxlayır. Proqramın sərhədində konkret xətanı istifadəçi üçün anlaşılan mesaja çevirin, daxili layer-lərdə isə səbəb və konteksti qoruyun. `unwrap()` yalnız invariantın sübut olunduğu və çöküşün qəbul edildiyi kiçik nümunələrdə münasibdir.\n\n`Option<T>` təbii olaraq olmayan nəticəni (`None`), `Result<T, E>` isə izah edilə bilən uğur/xətanı göstərir. `?` xətanı çağırana ötürür və lazımsız panic yaratmır; `main -> Result` proqramın sərhədində xəta qaytarmağa imkan verir. `unwrap()` yalnız testdə və ya invariant sübut olunmuş yerdə məqsədli seçilməlidir."
+    },
+    {
+      "id": "q8",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Ownership və köçürmə” yanaşmasını real layihəyə tətbiq edərkən hansı addımı atmaq lazımdır?",
+      "options": [
+        "Move-dan sonra əvvəlki dəyişən həmin dəyərə sahib olmur; kompilyator bunu yoxlayır.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Dəyişənliyi yalnız həqiqətən lazım olduqda aktiv edin.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın."
+      ],
+      "answer": "Move-dan sonra əvvəlki dəyişən həmin dəyərə sahib olmur; kompilyator bunu yoxlayır.",
+      "explanation": "Move-dan sonra əvvəlki dəyişən həmin dəyərə sahib olmur; kompilyator bunu yoxlayır.\nİzah: Rust hər dəyər üçün sahib müəyyən edir; sahib scope-dan çıxanda resurs azad edilir. Bəzi tiplər move olur, Copy tipləri isə ucuz dəyər nüsxəsi kimi köçürülür.\n\nOwnership qaydası: hər dəyərin bir sahibi var; sahib scope-dan çıxanda resurs buraxılır. `let second = first` kimi String köçürüləndə `first` artıq istifadə edilmir. `Copy` tiplər (məsələn, i32) köçürülmək əvəzinə kopyalanır. Bu compile-time qaydadır və garbage collector tələb etmir."
+    },
+    {
+      "id": "q9",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Borrowing və lifetimes giriş” yanaşmasını real layihəyə tətbiq edərkən hansı addımı atmaq lazımdır?",
+      "options": [
+        "Əvvəl referanssız, sonra mümkün olduqda dəyişməyən referansla dizayn edin.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Dəyişənliyi yalnız həqiqətən lazım olduqda aktiv edin.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir."
+      ],
+      "answer": "Əvvəl referanssız, sonra mümkün olduqda dəyişməyən referansla dizayn edin.",
+      "explanation": "Əvvəl referanssız, sonra mümkün olduqda dəyişməyən referansla dizayn edin.\nİzah: Referans dəyərə sahib olmadan ona baxmağa imkan verir. Borc qaydaları eyni vaxtda uyğun sayda dəyişən və ya yalnız oxunan referans olmasına nəzarət edir; lifetime annotasiyası əlaqəni izah edir, yaddaşı uzatmır.\n\nBorrowing dəyəri köçürmədən istinad verməyə imkan verir. İstənilən qədər immutable `&T` və ya eyni anda bir mutable `&mut T` ola bilər; mutable istinad aktivkən başqa istinadla eyni məlumatı oxumaq/yazmaq data race riskini önləmək üçün qadağandır. İstinad sahibindən uzun yaşamamalıdır."
+    },
+    {
+      "id": "q10",
+      "topicId": "rust_unit_core_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Strings, UTF-8 və slices” yanaşmasını real layihəyə tətbiq edərkən hansı addımı atmaq lazımdır?",
+      "options": [
+        "`String` yalnız həqiqətən yeni və ya dəyişən mətn sahibi olmalıdır; funksiya sadəcə oxuyursa `&str` qəbul edin.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Dəyişənliyi yalnız həqiqətən lazım olduqda aktiv edin.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın."
+      ],
+      "answer": "`String` yalnız həqiqətən yeni və ya dəyişən mətn sahibi olmalıdır; funksiya sadəcə oxuyursa `&str` qəbul edin.",
+      "explanation": "`String` yalnız həqiqətən yeni və ya dəyişən mətn sahibi olmalıdır; funksiya sadəcə oxuyursa `&str` qəbul edin.\nİzah: Rust `String` dəyəri dəyişdirilə bilən, heap-də saxlanan UTF-8 mətn sahibidir; `&str` isə mətnə borc götürülmüş görünüşdür. UTF-8 simvolu bir neçə bayt tuta bildiyindən `text[0]` kimi indeksləmə yoxdur; `len()` bayt sayını verir, `chars()` Unicode scalar dəyərlərini gəzir. Slice mətnin və ya massivin bir hissəsini kopyalamadan göstərir, buna görə `&str` qəbul edən funksiya həm `String`, həm də string literal ilə işləyə bilər."
+    }
+  ]
+}

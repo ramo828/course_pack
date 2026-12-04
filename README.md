@@ -34,12 +34,17 @@ C, C++, Python, and SQL use GeeksforGeeks tutorial sections as a curriculum
 reference, while all lesson explanations, examples, and assessments are
 original. Their published paths cover basics, functions, data structures,
 object-oriented programming, file handling, databases, and advanced topics.
+Each major section ends with one project, one combined unit quiz, and exercises;
+each course ends with a course-wide final quiz.
 The C and C++ paths also put Make, CMake, compiler flags, optimization, and
 Windows/macOS/Linux toolchain setup at the end.
+The C++ advanced section includes CUDA kernels, thread blocks, device memory,
+performance, and synchronization, using GeeksforGeeks and NVIDIA documentation.
 
 GeeksforGeeks does not provide a complete Rust tutorial sequence comparable
 to its C, C++, Python, and SQL tutorials. Rust therefore follows the official
-Rust Book; embedded and networking lessons follow their vendor and standards
-references. Keep advanced topics beyond each tutorial's core sequence grouped
-at the end. These courses keep localized AZ/TR/EN/RU indexes and quizzes in
-sync with the root catalog.
+Rust Book, with its introduction additionally referencing the GFG Rust guide;
+embedded and networking lessons follow their vendor and standards references.
+Keep advanced topics beyond each tutorial's core sequence grouped at the end.
+These courses keep localized AZ/TR/EN/RU indexes and quizzes in sync with the
+root catalog.

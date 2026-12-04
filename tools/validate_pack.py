@@ -81,35 +81,39 @@ class Validator:
         index_topic_ids: dict[str, str] = {}
         for entry in topics:
             topic_id = entry.get("id", "")
-            test_id = entry.get("test", "")
+            test_id = entry.get("test") or None
             file_name = entry.get("file", "")
             topic_ids[topic_id] += 1
-            test_ids[test_id] += 1
-            if not topic_id or not test_id or not file_name:
-                self.error(f"index.xml: topic has missing id/file/test: {ET.tostring(entry, encoding='unicode')}")
+            if test_id is not None:
+                test_ids[test_id] += 1
+            if not topic_id or not file_name:
+                self.error(f"index.xml: topic has missing id/file: {ET.tostring(entry, encoding='unicode')}")
                 continue
 
             topic_path = self.root / file_name
-            test_path = self.root / "courses" / Path(file_name).parts[1] / Path(file_name).parts[2] / "tests" / f"{test_id}.json" if len(Path(file_name).parts) >= 4 else self.root / f"{test_id}.json"
             if not topic_path.is_file():
                 self.error(f"index.xml: missing topic file {file_name}")
                 continue
             referenced_topics.add(file_name)
             topic = self.topic_files.get(file_name)
+            index_topic_ids[topic_id] = file_name
+            if topic is None:
+                continue
+            if topic.get("id") != topic_id:
+                self.error(f"{file_name}: topic id {topic.get('id')!r} != index id {topic_id!r}")
+            if topic.get("testId") != test_id:
+                self.error(f"{file_name}: testId {topic.get('testId')!r} != index test {test_id!r}")
+            if test_id is None:
+                continue
+            test_path = self.root / "courses" / Path(file_name).parts[1] / Path(file_name).parts[2] / "tests" / f"{test_id}.json" if len(Path(file_name).parts) >= 4 else self.root / f"{test_id}.json"
             if not test_path.is_file():
                 self.error(f"index.xml: missing test file {test_path.relative_to(self.root)}")
                 continue
             test_file_name = test_path.relative_to(self.root).as_posix()
             referenced_tests.add(test_file_name)
             test = self.test_files.get(test_file_name)
-            if topic is None or test is None:
+            if test is None:
                 continue
-
-            index_topic_ids[topic_id] = file_name
-            if topic.get("id") != topic_id:
-                self.error(f"{file_name}: topic id {topic.get('id')!r} != index id {topic_id!r}")
-            if topic.get("testId") != test_id:
-                self.error(f"{file_name}: testId {topic.get('testId')!r} != index test {test_id!r}")
             if test.get("id") != test_id:
                 self.error(f"{test_file_name}: id {test.get('id')!r} != index test {test_id!r}")
 
@@ -220,7 +224,7 @@ class Validator:
                                 continue
                             if (
                                 xml_entry.get("file") != topic.get("file")
-                                or xml_entry.get("test") != topic.get("testId")
+                                or (xml_entry.get("test") or None) != topic.get("testId")
                             ):
                                 self.error(
                                     f"{index_path}: topic {topic_id!r} file/test differs from index.xml"
@@ -292,7 +296,7 @@ class Validator:
                 self.error(f"{label}: topicId {question.get('topicId')!r} != {topic_id!r}")
 
     def validate_topic(self, path: str, topic: dict[str, Any]) -> None:
-        required = ("id", "title", "difficulty", "testId", "sources", "estimatedMinutes", "spans")
+        required = ("id", "title", "difficulty", "sources", "estimatedMinutes", "spans")
         missing = [key for key in required if key not in topic]
         if missing:
             self.error(f"{path}: missing required topic fields {missing}")

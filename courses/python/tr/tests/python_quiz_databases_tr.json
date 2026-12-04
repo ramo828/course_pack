@@ -1,0 +1,146 @@
+{
+  "id": "python_quiz_databases_tr",
+  "title": "Bölüm sınavı: Veritabanları",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu örnek çalıştırıldığında hangi gözlemlenebilir sonuç oluşur?\n\nimport sqlite3\n\nwith sqlite3.connect('app.db') as db:\n    db.execute('CREATE TABLE IF NOT EXISTS notes (text TEXT)')\n    db.execute('INSERT INTO notes VALUES (?)', ('Merhaba',))",
+      "options": [
+        "No console output; restored is {'active': True, 'count': 3}.",
+        "No console output; creates the table if needed and inserts one row.",
+        "1",
+        "('Ada', 10)"
+      ],
+      "answer": "No console output; creates the table if needed and inserts one row.",
+      "explanation": "SATIR SATIR AÇIKLAMA\n`import sqlite3` — Modül işlevini getirir; satır olmazsa ad kullanılamaz ve NameError oluşabilir.\n`with sqlite3.connect('app.db') as db:` — Kaynağı blok boyunca yönetir; bağlam yöneticisi olmazsa dosya veya bağlantı açık kalabilir.\n`db.execute('CREATE TABLE IF NOT EXISTS notes (text TEXT)')` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`db.execute('INSERT INTO notes VALUES (?)', ('Merhaba',))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    },
+    {
+      "id": "q2",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu dersteki 1. kod örneği tam olarak ne yazdırır?\n\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Device(Base):\n    __tablename__ = 'devices'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n\nengine = create_engine('sqlite+pysqlite:///:memory:')\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add(Device(name='sensor-1'))\n    session.commit()\n    names = session.scalars(select(Device.name)).all()\n    print(names)",
+      "options": [
+        "[]",
+        "['b']",
+        "safe",
+        "['sensor-1']"
+      ],
+      "answer": "['sensor-1']",
+      "explanation": "SATIR SATIR AÇIKLAMA\n`from sqlalchemy import create_engine, select` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`class Base(DeclarativeBase):` — İlgili veri ve davranış için yeni tür tanımlar; sınıf olmadan aynı sözleşmeyle nesne oluşturulamaz.\n`pass` — Bu satır hesaplama veya akışı sürdürür; atlanırsa bu adım gerçekleşmez ve sonraki sonuç değişebilir.\n`class Device(Base):` — İlgili veri ve davranış için yeni tür tanımlar; sınıf olmadan aynı sözleşmeyle nesne oluşturulamaz.\n`__tablename__ = 'devices'` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`id: Mapped[int] = mapped_column(primary_key=True)` — Değeri ada bağlar; tür açıklaması okuyucuya ve statik araca bilgi verir, ancak çalışma zamanı denetimi değildir.\n`name: Mapped[str]` — Değeri ada bağlar; tür açıklaması okuyucuya ve statik araca bilgi verir, ancak çalışma zamanı denetimi değildir.\n`engine = create_engine('sqlite+pysqlite:///:memory:')` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`Base.metadata.create_all(engine)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`with Session(engine) as session:` — Kaynağı blok boyunca yönetir; bağlam yöneticisi olmazsa dosya veya bağlantı açık kalabilir.\n`session.add(Device(name='sensor-1'))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`session.commit()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`names = session.scalars(select(Device.name)).all()` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`print(names)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    },
+    {
+      "id": "q3",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu gerçek HTTP isteğine API nasıl yanıt vermelidir?\nPOST /users  body={\"name\":\"Ada\"}; sonra GET /users/1",
+      "options": [
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "İlk çağrı 200 JSON `{id:1,name:Ada}` döndürür; SQLite dosyasına yazılır ve sonraki istekte okunur."
+      ],
+      "answer": "İlk çağrı 200 JSON `{id:1,name:Ada}` döndürür; SQLite dosyasına yazılır ve sonraki istekte okunur.",
+      "explanation": "Bu, `POST /users  body={\"name\":\"Ada\"}; sonra GET /users/1` isteğinin beklenen davranışıdır. İlk çağrı 200 JSON `{id:1,name:Ada}` döndürür; SQLite dosyasına yazılır ve sonraki istekte okunur."
+    },
+    {
+      "id": "q4",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu dersteki 2. kod örneği tam olarak ne yazdırır?\n\nimport sqlite3\nconnection = sqlite3.connect(':memory:')\nconnection.execute('CREATE TABLE scores (name TEXT, value INTEGER)')\nconnection.execute('INSERT INTO scores VALUES (?, ?)', ('Ada', 10))\nprint(connection.execute('SELECT name, value FROM scores').fetchone())\nconnection.close()",
+      "options": [
+        "('Ada', 10)",
+        "No console output; creates the table if needed and inserts one row.",
+        "('Ada',)",
+        "1"
+      ],
+      "answer": "('Ada', 10)",
+      "explanation": "SATIR SATIR AÇIKLAMA\n`import sqlite3` — Modül işlevini getirir; satır olmazsa ad kullanılamaz ve NameError oluşabilir.\n`connection = sqlite3.connect(':memory:')` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`connection.execute('CREATE TABLE scores (name TEXT, value INTEGER)')` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`connection.execute('INSERT INTO scores VALUES (?, ?)', ('Ada', 10))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`print(connection.execute('SELECT name, value FROM scores').fetchone())` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`connection.close()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    },
+    {
+      "id": "q5",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu dersteki 2. kod örneği tam olarak ne yazdırır?\n\nfrom sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Device(Base):\n    __tablename__ = 'devices'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n\nengine = create_engine('sqlite+pysqlite:///:memory:')\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add_all([Device(name='a'), Device(name='b')])\n    session.commit()\n    names = session.scalars(select(Device.name).where(Device.name == 'b')).all()\n    print(names)",
+      "options": [
+        "[]",
+        "['sensor-1']",
+        "['b']",
+        "safe"
+      ],
+      "answer": "['b']",
+      "explanation": "SATIR SATIR AÇIKLAMA\n`from sqlalchemy import create_engine, select` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`class Base(DeclarativeBase):` — İlgili veri ve davranış için yeni tür tanımlar; sınıf olmadan aynı sözleşmeyle nesne oluşturulamaz.\n`pass` — Bu satır hesaplama veya akışı sürdürür; atlanırsa bu adım gerçekleşmez ve sonraki sonuç değişebilir.\n`class Device(Base):` — İlgili veri ve davranış için yeni tür tanımlar; sınıf olmadan aynı sözleşmeyle nesne oluşturulamaz.\n`__tablename__ = 'devices'` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`id: Mapped[int] = mapped_column(primary_key=True)` — Değeri ada bağlar; tür açıklaması okuyucuya ve statik araca bilgi verir, ancak çalışma zamanı denetimi değildir.\n`name: Mapped[str]` — Değeri ada bağlar; tür açıklaması okuyucuya ve statik araca bilgi verir, ancak çalışma zamanı denetimi değildir.\n`engine = create_engine('sqlite+pysqlite:///:memory:')` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`Base.metadata.create_all(engine)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`with Session(engine) as session:` — Kaynağı blok boyunca yönetir; bağlam yöneticisi olmazsa dosya veya bağlantı açık kalabilir.\n`session.add_all([Device(name='a'), Device(name='b')])` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`session.commit()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`names = session.scalars(select(Device.name).where(Device.name == 'b')).all()` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`print(names)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    },
+    {
+      "id": "q6",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu konuda hangi tasarım ilkesi doğrudur?",
+      "options": [
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın.",
+        "İsteğe özel SQLAlchemy oturumu sorguları ve işlemleri yönetir; bağımlılık oturumu uç noktaya sağlar.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin."
+      ],
+      "answer": "İsteğe özel SQLAlchemy oturumu sorguları ve işlemleri yönetir; bağımlılık oturumu uç noktaya sağlar.",
+      "explanation": "İsteğe özel SQLAlchemy oturumu sorguları ve işlemleri yönetir; bağımlılık oturumu uç noktaya sağlar. SQLite öğrenme ve küçük yerel uygulamalar için uygundur; yoğun yazma ve çok sunuculu sistemlerde ayrı DB sunucusu ve migration aracı seçin."
+    },
+    {
+      "id": "q7",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu dersteki 3. kod örneği tam olarak ne yazdırır?\n\nimport sqlite3\nwith sqlite3.connect(':memory:') as connection:\n    connection.execute('CREATE TABLE item (name TEXT)')\n    connection.execute('INSERT INTO item VALUES (?)', ('book',))\n    print(connection.execute('SELECT COUNT(*) FROM item').fetchone()[0])",
+      "options": [
+        "1",
+        "('Ada', 10)",
+        "No console output; creates the table if needed and inserts one row.",
+        "2"
+      ],
+      "answer": "1",
+      "explanation": "SATIR SATIR AÇIKLAMA\n`import sqlite3` — Modül işlevini getirir; satır olmazsa ad kullanılamaz ve NameError oluşabilir.\n`with sqlite3.connect(':memory:') as connection:` — Kaynağı blok boyunca yönetir; bağlam yöneticisi olmazsa dosya veya bağlantı açık kalabilir.\n`connection.execute('CREATE TABLE item (name TEXT)')` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`connection.execute('INSERT INTO item VALUES (?)', ('book',))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`print(connection.execute('SELECT COUNT(*) FROM item').fetchone()[0])` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    },
+    {
+      "id": "q8",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Bu dersteki 3. kod örneği tam olarak ne yazdırır?\n\nfrom sqlalchemy import create_engine, text\n\nengine = create_engine('sqlite+pysqlite:///:memory:')\nwith engine.connect() as connection:\n    value = connection.execute(\n        text('select :value'), {'value': 'safe'}\n    ).scalar_one()\n    print(value)",
+      "options": [
+        "SAFE",
+        "['b']",
+        "['sensor-1']",
+        "safe"
+      ],
+      "answer": "safe",
+      "explanation": "SATIR SATIR AÇIKLAMA\n`from sqlalchemy import create_engine, text` — Modülden belirli adları getirir; satır olmazsa içe aktarılan ad kullanılamaz.\n`engine = create_engine('sqlite+pysqlite:///:memory:')` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`with engine.connect() as connection:` — Kaynağı blok boyunca yönetir; bağlam yöneticisi olmazsa dosya veya bağlantı açık kalabilir.\n`value = connection.execute(` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`text('select :value'), {'value': 'safe'}` — Bu satır hesaplama veya akışı sürdürür; atlanırsa bu adım gerçekleşmez ve sonraki sonuç değişebilir.\n`).scalar_one()` — Bu satır hesaplama veya akışı sürdürür; atlanırsa bu adım gerçekleşmez ve sonraki sonuç değişebilir.\n`print(value)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    },
+    {
+      "id": "q9",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "Derste gösterilen önemli bölüm çıkarılırsa ne değişir?",
+      "options": [
+        "HTTP durum kodlarını yok sayıp hatayı başarılı yanıt gibi gösterin.",
+        "Kalıcı saklama olmazsa sunucu yeniden başlatıldığında bellekteki veri kaybolur; ORM sorgu sonuçlarını yönetilebilir nesnelere dönüştürür.",
+        "Veriyi denetlemeden her isteğe aynı yanıtı verin.",
+        "Tüm durumu global değişkende tutup kimlik doğrulamayı atlayın."
+      ],
+      "answer": "Kalıcı saklama olmazsa sunucu yeniden başlatıldığında bellekteki veri kaybolur; ORM sorgu sonuçlarını yönetilebilir nesnelere dönüştürür.",
+      "explanation": "Kalıcı saklama olmazsa sunucu yeniden başlatıldığında bellekteki veri kaybolur; ORM sorgu sonuçlarını yönetilebilir nesnelere dönüştürür. SQLAlchemy ORM, Python nesnelerini SQL tablolarına bağlar. Bu örnek SQLAlchemy 2.x eşzamanlı API'si ve yerel SQLite kullanır: model tabloyu tanımlar, oturum işlemi yönetir, bağımlılık her istek için oturumu açıp kapatır. Önce `pip install fastapi uvicorn httpx sqlalchemy` kurun."
+    },
+    {
+      "id": "q10",
+      "topicId": "python_unit_databases_quiz_tr",
+      "type": "multiple_choice",
+      "prompt": "“SQLite ile yerel veriler” konusunu doğru tanımlayan ifade hangisidir?",
+      "options": [
+        "SQLite, küçük uygulamalarda veriyi SQL tablolarında saklar; sorgu parametreleri kullanıcı değerini SQL kodundan ayırır.",
+        "HTTP isteğinde durum kodu, yanıt başlıkları ve gövdeyi ayrı denetleyin.",
+        "Dosya yollarını platformadan bağımsız biçimde pathlib ile kurun.",
+        "JSON iç içe nesneler ve listeler, CSV ise tablo verileri için uygundur."
+      ],
+      "answer": "SQLite, küçük uygulamalarda veriyi SQL tablolarında saklar; sorgu parametreleri kullanıcı değerini SQL kodundan ayırır.",
+      "explanation": "SQLite, küçük uygulamalarda veriyi SQL tablolarında saklar; sorgu parametreleri kullanıcı değerini SQL kodundan ayırır.\n\nSATIR SATIR AÇIKLAMA\n`import sqlite3` — Modül işlevini getirir; satır olmazsa ad kullanılamaz ve NameError oluşabilir.\n`connection = sqlite3.connect(':memory:')` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`connection.execute('CREATE TABLE scores (name TEXT, value INTEGER)')` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`connection.execute('INSERT INTO scores VALUES (?, ?)', ('Ada', 10))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`print(connection.execute('SELECT name, value FROM scores').fetchone())` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`connection.close()` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz."
+    }
+  ]
+}

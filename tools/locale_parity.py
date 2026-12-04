@@ -98,7 +98,9 @@ def main() -> int:
                     if topic.get("id") != topic_id:
                         errors.append(f"{course_id}/{locale}: topic id mismatch in {entry['file']}")
 
-                test_id = entry.get("testId", "")
+                test_id = entry.get("testId")
+                if not test_id:
+                    continue
                 test_names.add(f"{test_id}.json")
                 test_stems.add(test_id.removesuffix(f"_{locale}"))
                 test_path = root / "courses" / course_id / locale / "tests" / f"{test_id}.json"

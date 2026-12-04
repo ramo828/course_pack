@@ -1,0 +1,118 @@
+{
+  "id": "c_quiz_errors_en",
+  "title": "Unit quiz: Error Handling",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Why clear `errno` before calling `strtol`?",
+      "options": [
+        "To erase all digits before conversion",
+        "To stop the next `strtol` call automatically",
+        "To distinguish a prior error from an error in this call",
+        "To store the pointer in decimal form"
+      ],
+      "answer": "To distinguish a prior error from an error in this call",
+      "explanation": "`errno` may contain a value left by an earlier function, so clearing it lets the caller identify a range error from this conversion."
+    },
+    {
+      "id": "q2",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "What does `assert` do if `NDEBUG` is defined before the header is included?",
+      "options": [
+        "It always stops the program",
+        "It does nothing",
+        "It stores an error code in `errno`",
+        "It makes every condition true"
+      ],
+      "answer": "It does nothing",
+      "explanation": "When `NDEBUG` is defined, the `assert` macro expands to an operation that does not evaluate the condition."
+    },
+    {
+      "id": "q3",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which check detects that `strtol` converted no digits?",
+      "options": [
+        "`end == text`",
+        "`errno == 0`",
+        "`value == LONG_MAX`",
+        "`*end == '\\0'`"
+      ],
+      "answer": "`end == text`",
+      "explanation": "When no character is converted, the end pointer remains equal to the original input pointer."
+    },
+    {
+      "id": "q4",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Why should an assertion not contain a function call with side effects?",
+      "options": [
+        "Because `assert` works only with `float`",
+        "Because every function call clears `errno`",
+        "Because assertion conditions are never compiled",
+        "Because the call may not run when `NDEBUG` disables the check"
+      ],
+      "answer": "Because the call may not run when `NDEBUG` disables the check",
+      "explanation": "The macro may discard its argument entirely, so program correctness must not depend on that side effect."
+    },
+    {
+      "id": "q5",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "What indicates that the converted value is outside the `long` range?",
+      "options": [
+        "`errno == EDOM`",
+        "`end == NULL`",
+        "`value < 0`",
+        "`errno == ERANGE`"
+      ],
+      "answer": "`errno == ERANGE`",
+      "explanation": "`strtol` sets `errno` to `ERANGE` for a range error; its returned boundary value alone is not a success signal."
+    },
+    {
+      "id": "q6",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should invalid user input be handled?",
+      "options": [
+        "With explicit validation and an error or status result",
+        "Only with `assert`",
+        "By silently replacing the value with zero",
+        "By interpreting it as a pointer without checking"
+      ],
+      "answer": "With explicit validation and an error or status result",
+      "explanation": "A production build may disable assertions with `NDEBUG`, so external input needs ordinary error handling."
+    },
+    {
+      "id": "q7",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "When does the example write to `*out_value`?",
+      "options": [
+        "Immediately when the function starts",
+        "Only after input, conversion, and range checks succeed",
+        "Only when `strtol` returns zero",
+        "On every call, whether conversion succeeds or not"
+      ],
+      "answer": "Only after input, conversion, and range checks succeed",
+      "explanation": "Writing the value last prevents a failed call from leaving a partial result in the output parameter."
+    },
+    {
+      "id": "q8",
+      "topicId": "c_unit_errors_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "What happens when an active `assert` condition is zero?",
+      "options": [
+        "The macro reports success and continues",
+        "Only `errno` changes",
+        "A diagnostic is emitted and the program terminates",
+        "The condition is automatically corrected"
+      ],
+      "answer": "A diagnostic is emitted and the program terminates",
+      "explanation": "An active assertion reports the failed condition and terminates through `abort`."
+    }
+  ]
+}

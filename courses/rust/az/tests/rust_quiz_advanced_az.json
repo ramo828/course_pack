@@ -1,0 +1,146 @@
+{
+  "id": "rust_quiz_advanced_az",
+  "title": "Bölmə testi: İrəli Rust",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Lifetime-lar, elision və struktur invariantları” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Eyni `'a` hər iki girişin və nəticənin ən azı ortaq etibarlı müddətə malik olduğunu ifadə edir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir."
+      ],
+      "answer": "Eyni `'a` hər iki girişin və nəticənin ən azı ortaq etibarlı müddətə malik olduğunu ifadə edir.",
+      "explanation": "Eyni `'a` hər iki girişin və nəticənin ən azı ortaq etibarlı müddətə malik olduğunu ifadə edir.\nİzah: Lifetime anotasiya referansların bir-biri ilə əlaqəsini bildirir və kompilyatora hansı borcun digərindən uzun yaşaya bilmədiyini göstərir; yaddaşı saxlamır və ömrü uzatmır. Funksiya iki referans qəbul edib birini qaytarırsa, nəticənin hansı girişlə bağlı olduğunu bəzən açıq lifetime ilə göstərmək lazımdır. Referans saxlayan struct üçün `'a` sahənin istifadə edilə biləcəyi müddəti məhdudlaşdırır; mümkün olduqda sahiblik edən String kimi tip ömür əlaqəsini sadələşdirir.\n\nLifetime anotasiya istinadın nə qədər yaşadıldığını uzatmır; hansı scope-ların bir-birinə bağlı olduğunu göstərir. `longest<'a>` nəticənin həm giriş istinadlarının etibarlı olduğu ortaq müddətdən uzun yaşamadığını bildirir. Compiler elision sadə hallarda lifetime-u gizlədir; yalnız əlaqəni ifadə etmək lazım olanda yazın."
+    },
+    {
+      "id": "q2",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Generics və trait-lər” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Trait ortaq metod davranışını elan edir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir."
+      ],
+      "answer": "Trait ortaq metod davranışını elan edir.",
+      "explanation": "Trait ortaq metod davranışını elan edir.\nİzah: Generics tip parametri ilə təkrar istifadə olunan funksiyalar yaradır. Trait ümumi davranışı təsvir edir; məhdudiyyətlər `T: Trait` kimi konkret imkanları tələb edir və monomorphization çox vaxt statik dispatch yaradır."
+    },
+    {
+      "id": "q3",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Generics və trait bounds” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Display trait bound funksiyanın formatlana bilən istənilən tipdə işləməsinə imkan verir."
+      ],
+      "answer": "Display trait bound funksiyanın formatlana bilən istənilən tipdə işləməsinə imkan verir.",
+      "explanation": "Display trait bound funksiyanın formatlana bilən istənilən tipdə işləməsinə imkan verir.\nİzah: Generics eyni algoritmi birden çox tipdə yazmağa imkan verir; monomorphization compile time-da konkret tiplər üçün kod yarada bilər. Trait ortaq davranış müqaviləsidir, `T: Display` kimi bound generic funksiyanın hansı əməliyyata güvəndiyini bildirir. Trait object ilə dinamik dispatch çeviklik verir, amma runtime xərcini və obyekt təhlükəsizliyi məhdudiyyətlərini nəzərə almaq lazımdır."
+    },
+    {
+      "id": "q4",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Smart pointer-lar: Box, Rc, Arc və Mutex” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Arc paylaşımı thread-lərarası edir, Mutex isə kritik hissədə mutable girişi növbələyir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın."
+      ],
+      "answer": "Arc paylaşımı thread-lərarası edir, Mutex isə kritik hissədə mutable girişi növbələyir.",
+      "explanation": "Arc paylaşımı thread-lərarası edir, Mutex isə kritik hissədə mutable girişi növbələyir.\nİzah: Box<T> dəyəri heap-də saxlayır və recursive strukturlara sabit ölçülü pointer verir. Rc<T> bir thread daxilində reference count ilə paylaşım, Arc<T> isə atomik sayğacla thread-lərarası paylaşım üçündür; bunlar avtomatik mutable paylaşımı təhlükəsiz etmir. Dəyişən ortaq vəziyyət üçün Mutex/RwLock kimi sinxronizasiya və aydın lock scope tələb olunur."
+    },
+    {
+      "id": "q5",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Thread-lər və paylaşılmış vəziyyət” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Mutex paylaşılmış dəyərə eyni vaxtda girişi qoruyur.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir."
+      ],
+      "answer": "Mutex paylaşılmış dəyərə eyni vaxtda girişi qoruyur.",
+      "explanation": "Mutex paylaşılmış dəyərə eyni vaxtda girişi qoruyur.\nİzah: Rust thread-ləri və mesaj ötürməni standart kitabxana ilə təmin edir. Paylaşılan vəziyyətdə Send/Sync qaydalarını, Mutex qorumasını və kilid scope-unu anlayın; əvvəlcə sadə mesajlaşmanı üstün tutun.\n\n`Send` sahibliklə thread-lər arasında ötürülə bilən tipi, `Sync` isə `&T` istinadının thread-lər arasında təhlükəsiz paylaşılmasını ifadə edir. Compiler bu trait-ləri avtomatik hesablayır; `Rc<T>` thread-safe deyil, `Arc<T>` atomik reference count verir, amma paylaşılmış mutable vəziyyət üçün `Mutex`/`RwLock` lazımdır. `Arc` öz-özlüyündə daxili məlumatı təhlükəsiz etmir. Tokio `spawn` üçün Future adətən `Send + 'static` olmalıdır."
+    },
+    {
+      "id": "q6",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Async/await, Future və executor” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "Runtime Future-ları planlayır, amma HTTP client kimi kitabxana da runtime-ın async ekosistemi ilə uyğun olmalıdır.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir."
+      ],
+      "answer": "Runtime Future-ları planlayır, amma HTTP client kimi kitabxana da runtime-ın async ekosistemi ilə uyğun olmalıdır.",
+      "explanation": "Runtime Future-ları planlayır, amma HTTP client kimi kitabxana da runtime-ın async ekosistemi ilə uyğun olmalıdır.\nİzah: Rust async funksiyası işi dərhal icra etmək əvəzinə Future qaytarır; executor bu Future-ları poll edib hazır olduqda davam etdirir. `await` gözləyən task-ın idarəni buraxmasına imkan verir, buna görə şəbəkə və disk I/O kimi gözləmə yönümlü işlərdə faydalı ola bilər. Rust standart kitabxanası ümumi executor vermir; layihələr adətən Tokio kimi runtime və ona uyğun async kitabxanalar seçir.\n\nBu kiçik host nümunəsi yalnız dərhal Ready olan Future-u poll edir; real network I/O üçün Tokio kimi executor seçin, bu nümunəni istehsal executor-u kimi istifadə etməyin."
+    },
+    {
+      "id": "q7",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Unsafe Rust və FFI sərhədləri” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "unsafe əməliyyat üçün təhlükəsizlik invariantini proqramçı təmin etməlidir.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın."
+      ],
+      "answer": "unsafe əməliyyat üçün təhlükəsizlik invariantini proqramçı təmin etməlidir.",
+      "explanation": "unsafe əməliyyat üçün təhlükəsizlik invariantini proqramçı təmin etməlidir.\nİzah: unsafe blokunda raw pointer dereference, bəzi xarici interfeyslər və başqa yoxlanılmayan əməliyyatlar mümkündür. Bu açar sözü təhlükəsiz etmir; invariantləri yazın, təhlükəli hissəni kiçik saxlayın və təhlükəsiz wrapper təqdim edin."
+    },
+    {
+      "id": "q8",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“no_std, embedded və resurs büdcəsi” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "no_std tətbiqdə panic handler tələb olunur və platformaya uyğun startup/linker quruluşu da lazımdır."
+      ],
+      "answer": "no_std tətbiqdə panic handler tələb olunur və platformaya uyğun startup/linker quruluşu da lazımdır.",
+      "explanation": "no_std tətbiqdə panic handler tələb olunur və platformaya uyğun startup/linker quruluşu da lazımdır.\nİzah: Rust embedded proqramlarında `no_std` ilə standart kitabxananın əməliyyat sistemi tələb edən hissələri olmadan işləyə bilər; `core` və platformaya uyğun `embedded-hal` abstraksiyaları qalır. Firmware-də heap, stack, flash, RAM və interrupt latency büdcəsini target chip və linker konfiqurasiyasına görə ölçmək lazımdır. `no_std` təkbaşına real-time zəmanəti və ya hardware təhlükəsizliyi vermir; HAL, driver və unsafe sərhədləri ayrıca nəzərdən keçirilməlidir."
+    },
+    {
+      "id": "q9",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Closures və iterator adaptor-ları” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir.",
+        "filter elementləri seçir, map isə seçilmiş dəyərləri çevrir; collect Vec yaradır.",
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın."
+      ],
+      "answer": "filter elementləri seçir, map isə seçilmiş dəyərləri çevrir; collect Vec yaradır.",
+      "explanation": "filter elementləri seçir, map isə seçilmiş dəyərləri çevrir; collect Vec yaradır.\nİzah: Closure ətraf scope-dan dəyər tuta bilən anonim funksiyadır; `Fn`, `FnMut` və `FnOnce` capture və çağırılma qaydasını təsvir edir. Iterator `map`, `filter`, `take` kimi adaptor-larla tənbəl çevrilmə zənciri yaradır, `collect` və `fold` isə nəticəni materiallaşdırır və ya yığır. Tənbəl zəncir yalnız terminal əməliyyatı işə düşəndə hesablanır; böyük axında yaddaş və performans fərqini ölçün."
+    },
+    {
+      "id": "q10",
+      "topicId": "rust_unit_advanced_quiz_az",
+      "type": "multiple_choice",
+      "prompt": "“Unit test, integration test və documentation test” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "options": [
+        "Quraşdırıcını yalnız rust-lang.org-dan açın; əlavə native komponentləri tələb olunan hədəfə görə quraşdırın.",
+        "cargo test həm #[test] funksiyalarını, həm də uyğun rustdoc nümunələrini yoxlayır.",
+        "Rust dəyişənləri mut yazılmayınca dəyişməzdir.",
+        "Cargo layihə yaratmaq, build və test üçün əsas vasitədir."
+      ],
+      "answer": "cargo test həm #[test] funksiyalarını, həm də uyğun rustdoc nümunələrini yoxlayır.",
+      "explanation": "cargo test həm #[test] funksiyalarını, həm də uyğun rustdoc nümunələrini yoxlayır.\nİzah: Unit test-lər modul daxilində private davranışı yoxlaya bilər; integration test-lər crate-in public API-sini istifadəçi kimi yoxlayır. Documentation test-lər kod nümunələrini sənədlə birlikdə icra edərək nümunənin köhnəlməsinin qarşısını alır. Test yalnız happy path-i deyil, səhv nəticələri və sərhəd dəyərlərini də yoxlamalıdır; `cargo test` testləri işə salır."
+    }
+  ]
+}

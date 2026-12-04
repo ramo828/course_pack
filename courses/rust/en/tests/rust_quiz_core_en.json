@@ -1,0 +1,146 @@
+{
+  "id": "rust_quiz_core_en",
+  "title": "Unit quiz: Core Rust Concepts",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Ownership and moves”?",
+      "options": [
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Rust bindings are immutable unless declared mut.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Non-`Copy` values such as String move, while `Copy` types such as integers are copied. Heap allocation alone does not determine which behavior applies."
+      ],
+      "answer": "Non-`Copy` values such as String move, while `Copy` types such as integers are copied. Heap allocation alone does not determine which behavior applies.",
+      "explanation": "Non-`Copy` values such as String move, while `Copy` types such as integers are copied. Heap allocation alone does not determine which behavior applies.\nWhy: Rust gives each value an owner, and resources are released when the owner leaves scope. Some values move; Copy values are duplicated cheaply.\n\nOwnership means each value has one owner and its resource is released when that owner leaves scope. Moving a String with `let second = first` makes `first` unusable; `Copy` values such as i32 are copied instead. The compiler checks this without a garbage collector."
+    },
+    {
+      "id": "q2",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Borrowing and lifetime basics”?",
+      "options": [
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "A reference accesses a borrowed value without taking ownership.",
+        "Rust bindings are immutable unless declared mut."
+      ],
+      "answer": "A reference accesses a borrowed value without taking ownership.",
+      "explanation": "A reference accesses a borrowed value without taking ownership.\nWhy: References let code access a value without taking ownership. Borrowing rules constrain simultaneous mutable and shared references; lifetime annotations describe relationships, not extend storage.\n\nBorrowing provides references without moving ownership. You may have many immutable `&T` references or one active mutable `&mut T`; conflicting access is rejected to prevent data races. A reference cannot outlive its owner."
+    },
+    {
+      "id": "q3",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Strings, UTF-8, and slices”?",
+      "options": [
+        "`String` owns the text; `&str` borrows a view.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Rust bindings are immutable unless declared mut.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need."
+      ],
+      "answer": "`String` owns the text; `&str` borrows a view.",
+      "explanation": "`String` owns the text; `&str` borrows a view.\nWhy: A Rust `String` owns growable UTF-8 text on the heap; `&str` is a borrowed view. UTF-8 characters can use multiple bytes, so `text[0]` indexing is unavailable: `len()` counts bytes, while `chars()` iterates Unicode scalar values. A slice views part of text or an array without copying it; a function accepting `&str` can work with both a `String` and a string literal."
+    },
+    {
+      "id": "q4",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Structs, enums, and Result”?",
+      "options": [
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Rust bindings are immutable unless declared mut.",
+        "Result<T, E> encodes success and failure in the type."
+      ],
+      "answer": "Result<T, E> encodes success and failure in the type.",
+      "explanation": "Result<T, E> encodes success and failure in the type.\nWhy: A struct groups related fields; an enum models alternatives. Result<T, E> represents success or failure explicitly; match and ? make error flow visible."
+    },
+    {
+      "id": "q5",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Vec, String, and HashMap”?",
+      "options": [
+        "get returns Some for a valid index and None otherwise.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Rust bindings are immutable unless declared mut.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need."
+      ],
+      "answer": "get returns Some for a valid index and None otherwise.",
+      "explanation": "get returns Some for a valid index and None otherwise.\nWhy: Vec<T> is a growable array, String stores UTF-8 text, and HashMap stores key-value pairs. Consider bounds and ownership; iteration is often clearer than indexing."
+    },
+    {
+      "id": "q6",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Option: a value or no value”?",
+      "options": [
+        "Rust bindings are immutable unless declared mut.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "`Some(7)` and `None` take different branches; `match` checks every case.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need."
+      ],
+      "answer": "`Some(7)` and `None` take different branches; `match` checks every case.",
+      "explanation": "`Some(7)` and `None` take different branches; `match` checks every case.\nWhy: Sometimes a value is missing. Rust represents that openly with `Option<T>`: `Some(value)` means present and `None` means absent. `match` or `if let` makes you handle both cases, which is useful for a missing list item or optional user input."
+    },
+    {
+      "id": "q7",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "Which statement gives the core rule for “Result, ?, and error design”?",
+      "options": [
+        "`?` returns an error to the caller and passes the success value onward.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Rust bindings are immutable unless declared mut."
+      ],
+      "answer": "`?` returns an error to the caller and passes the success value onward.",
+      "explanation": "`?` returns an error to the caller and passes the success value onward.\nWhy: Result<T, E> represents success or failure in the type system; `?` propagates compatible errors through a call chain. Translate concrete errors into useful messages at application boundaries while preserving causes and context in internal layers. Reserve `unwrap()` for small examples or proven invariants where a panic is acceptable.\n\n`Option<T>` represents an expected absence (`None`); `Result<T, E>` represents success or a reportable failure. `?` propagates errors instead of introducing an unnecessary panic, and `main -> Result` can report a top-level failure. Reserve `unwrap()` for tests or proven invariants."
+    },
+    {
+      "id": "q8",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "When applying “Ownership and moves” in a project, which action is recommended?",
+      "options": [
+        "After a move, the previous binding no longer owns the value; the compiler checks this.",
+        "Enable mutability only where it is needed.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need."
+      ],
+      "answer": "After a move, the previous binding no longer owns the value; the compiler checks this.",
+      "explanation": "After a move, the previous binding no longer owns the value; the compiler checks this.\nWhy: Rust gives each value an owner, and resources are released when the owner leaves scope. Some values move; Copy values are duplicated cheaply.\n\nOwnership means each value has one owner and its resource is released when that owner leaves scope. Moving a String with `let second = first` makes `first` unusable; `Copy` values such as i32 are copied instead. The compiler checks this without a garbage collector."
+    },
+    {
+      "id": "q9",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "When applying “Borrowing and lifetime basics” in a project, which action is recommended?",
+      "options": [
+        "Prefer simple ownership, then shared references when appropriate.",
+        "Cargo is the main tool for creating, building, and testing projects.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Enable mutability only where it is needed."
+      ],
+      "answer": "Prefer simple ownership, then shared references when appropriate.",
+      "explanation": "Prefer simple ownership, then shared references when appropriate.\nWhy: References let code access a value without taking ownership. Borrowing rules constrain simultaneous mutable and shared references; lifetime annotations describe relationships, not extend storage.\n\nBorrowing provides references without moving ownership. You may have many immutable `&T` references or one active mutable `&mut T`; conflicting access is rejected to prevent data races. A reference cannot outlive its owner."
+    },
+    {
+      "id": "q10",
+      "topicId": "rust_unit_core_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "When applying “Strings, UTF-8, and slices” in a project, which action is recommended?",
+      "options": [
+        "Use `String` when text must be owned or changed; accept `&str` when a function only needs to read it.",
+        "Obtain the installer from rust-lang.org and install native prerequisites only for the target you need.",
+        "Enable mutability only where it is needed.",
+        "Cargo is the main tool for creating, building, and testing projects."
+      ],
+      "answer": "Use `String` when text must be owned or changed; accept `&str` when a function only needs to read it.",
+      "explanation": "Use `String` when text must be owned or changed; accept `&str` when a function only needs to read it.\nWhy: A Rust `String` owns growable UTF-8 text on the heap; `&str` is a borrowed view. UTF-8 characters can use multiple bytes, so `text[0]` indexing is unavailable: `len()` counts bytes, while `chars()` iterates Unicode scalar values. A slice views part of text or an array without copying it; a function accepting `&str` can work with both a `String` and a string literal."
+    }
+  ]
+}

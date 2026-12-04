@@ -1,0 +1,146 @@
+{
+  "id": "python_quiz_web_en",
+  "title": "Unit quiz: Web Development",
+  "questions": [
+    {
+      "id": "q1",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "What exact output does code example 1 in this lesson produce?\n\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom threading import Thread\nfrom urllib.request import urlopen\n\nclass HealthHandler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(b'healthy')\n    def log_message(self, format, *args):\n        pass\n\nserver = ThreadingHTTPServer(('127.0.0.1', 0), HealthHandler)\nthread = Thread(target=server.serve_forever, daemon=True)\nthread.start()\ntry:\n    url = f'http://127.0.0.1:{server.server_port}/health'\n    with urlopen(url, timeout=2) as response:\n        print(response.status, response.read().decode())\nfinally:\n    server.shutdown()\n    thread.join()\n    server.server_close()",
+      "options": [
+        "200 HEALTHY",
+        "GET https://example.com/items",
+        "200 healthy",
+        "q=python+basics&page=2"
+      ],
+      "answer": "200 healthy",
+      "explanation": "LINE-BY-LINE WALKTHROUGH\n`from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer` — Imports specific names from a module; without it, those names are unavailable.\n`from threading import Thread` — Imports specific names from a module; without it, those names are unavailable.\n`from urllib.request import urlopen` — Imports specific names from a module; without it, those names are unavailable.\n`class HealthHandler(BaseHTTPRequestHandler):` — Defines a type that groups related data and behavior; without it, objects cannot follow this class contract.\n`def do_GET(self):` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`self.send_response(200)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`self.end_headers()` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`self.wfile.write(b'healthy')` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`def log_message(self, format, *args):` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`pass` — This line continues the calculation or control flow; omitting it removes that step and may change later results.\n`server = ThreadingHTTPServer(('127.0.0.1', 0), HealthHandler)` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`thread = Thread(target=server.serve_forever, daemon=True)` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`thread.start()` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`try:` — Marks operations that may fail; without a handler, an expected error can stop the caller.\n`url = f'http://127.0.0.1:{server.server_port}/health'` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`with urlopen(url, timeout=2) as response:` — Manages a resource for the block; without the context manager, a file or connection may remain open.\n`print(response.status, response.read().decode())` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`finally:` — This line continues the calculation or control flow; omitting it removes that step and may change later results.\n`server.shutdown()` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`thread.join()` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`server.server_close()` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur."
+    },
+    {
+      "id": "q2",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nGET /health",
+      "options": [
+        "Keep all state in a global variable and skip authentication.",
+        "200 OK; JSON: {\"status\":\"ok\"}",
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Return the same response to every request without checking its data."
+      ],
+      "answer": "200 OK; JSON: {\"status\":\"ok\"}",
+      "explanation": "This is the expected behavior for `GET /health`. 200 OK; JSON: {\"status\":\"ok\"}"
+    },
+    {
+      "id": "q3",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nGET /",
+      "options": [
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Return the same response to every request without checking its data.",
+        "Keep all state in a global variable and skip authentication.",
+        "200 OK; JSON: {\"message\":\"Hello, dünya!\",\"lesson\":\"First API\"}"
+      ],
+      "answer": "200 OK; JSON: {\"message\":\"Hello, dünya!\",\"lesson\":\"First API\"}",
+      "explanation": "This is the expected behavior for `GET /`. 200 OK; JSON: {\"message\":\"Hello, dünya!\",\"lesson\":\"First API\"}"
+    },
+    {
+      "id": "q4",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nGET /books/12?limit=5",
+      "options": [
+        "200 OK; JSON: {\"book_id\":12,\"limit\":5}",
+        "Keep all state in a global variable and skip authentication.",
+        "Return the same response to every request without checking its data.",
+        "Ignore HTTP status codes and present failures as successful responses."
+      ],
+      "answer": "200 OK; JSON: {\"book_id\":12,\"limit\":5}",
+      "explanation": "This is the expected behavior for `GET /books/12?limit=5`. 200 OK; JSON: {\"book_id\":12,\"limit\":5}"
+    },
+    {
+      "id": "q5",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nPOST /users  body={\"email\":\"ada@example.com\",\"age\":20}",
+      "options": [
+        "Keep all state in a global variable and skip authentication.",
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Return the same response to every request without checking its data.",
+        "200 OK; JSON: {\"email\":\"ada@example.com\",\"age\":20}"
+      ],
+      "answer": "200 OK; JSON: {\"email\":\"ada@example.com\",\"age\":20}",
+      "explanation": "This is the expected behavior for `POST /users  body={\"email\":\"ada@example.com\",\"age\":20}`. 200 OK; JSON: {\"email\":\"ada@example.com\",\"age\":20}"
+    },
+    {
+      "id": "q6",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nPOST /items with a valid body → 201; missing ID → 404; invalid body type → 422",
+      "options": [
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Created resource: 201; missing resource: 404; body validation failure: 422.",
+        "Keep all state in a global variable and skip authentication.",
+        "Return the same response to every request without checking its data."
+      ],
+      "answer": "Created resource: 201; missing resource: 404; body validation failure: 422.",
+      "explanation": "This is the expected behavior for `POST /items with a valid body → 201; missing ID → 404; invalid body type → 422`. Created resource: 201; missing resource: 404; body validation failure: 422."
+    },
+    {
+      "id": "q7",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nGET /users/1",
+      "options": [
+        "Return the same response to every request without checking its data.",
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Keep all state in a global variable and skip authentication.",
+        "200 OK; public fields only: {\"id\":1,\"name\":\"Ada\"}"
+      ],
+      "answer": "200 OK; public fields only: {\"id\":1,\"name\":\"Ada\"}",
+      "explanation": "This is the expected behavior for `GET /users/1`. 200 OK; public fields only: {\"id\":1,\"name\":\"Ada\"}"
+    },
+    {
+      "id": "q8",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nGET /profile  (dependency dependency resolves the current user)",
+      "options": [
+        "200 OK; the endpoint receives the result of `Depends(get_current_user)`.",
+        "Return the same response to every request without checking its data.",
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Keep all state in a global variable and skip authentication."
+      ],
+      "answer": "200 OK; the endpoint receives the result of `Depends(get_current_user)`.",
+      "explanation": "This is the expected behavior for `GET /profile  (dependency dependency resolves the current user)`. 200 OK; the endpoint receives the result of `Depends(get_current_user)`."
+    },
+    {
+      "id": "q9",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nGET /profile  Authorization: Bearer development-only-token",
+      "options": [
+        "Demo token returns 200 JSON; a missing token returns 401 with `WWW-Authenticate: Bearer`.",
+        "Return the same response to every request without checking its data.",
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Keep all state in a global variable and skip authentication."
+      ],
+      "answer": "Demo token returns 200 JSON; a missing token returns 401 with `WWW-Authenticate: Bearer`.",
+      "explanation": "This is the expected behavior for `GET /profile  Authorization: Bearer development-only-token`. Demo token returns 200 JSON; a missing token returns 401 with `WWW-Authenticate: Bearer`."
+    },
+    {
+      "id": "q10",
+      "topicId": "python_unit_web_quiz_en",
+      "type": "multiple_choice",
+      "prompt": "How should the API respond to this practical HTTP request?\nTestClient GET /ping → status 200 and {\"message\":\"pong\"}",
+      "options": [
+        "`GET /ping` returns 200 and `{\"message\":\"pong\"}`; the script prints `route test passed`.",
+        "Ignore HTTP status codes and present failures as successful responses.",
+        "Return the same response to every request without checking its data.",
+        "Keep all state in a global variable and skip authentication."
+      ],
+      "answer": "`GET /ping` returns 200 and `{\"message\":\"pong\"}`; the script prints `route test passed`.",
+      "explanation": "This is the expected behavior for `TestClient GET /ping → status 200 and {\"message\":\"pong\"}`. `GET /ping` returns 200 and `{\"message\":\"pong\"}`; the script prints `route test passed`."
+    }
+  ]
+}
