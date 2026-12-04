@@ -1,0 +1,70 @@
+{
+  "id": "cpp_multithreading_az",
+  "title": "std::thread ilə çox axınlı proqramlaşdırma",
+  "difficulty": "medium",
+  "testId": "cpp_test_multithreading_az",
+  "sources": [
+    "https://www.geeksforgeeks.org/cpp/c-plus-plus/",
+    "https://en.cppreference.com/w/cpp/thread/thread",
+    "https://en.cppreference.com/w/cpp/thread/thread/join"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Ayrı iş axını başladın və əsas proqramın davam etməzdən əvvəl onun bitməsini gözləyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ KOD\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <thread>\n\nint main() {\n    std::thread worker([] {\n        std::cout << \"worker done\\n\";\n    });\n    worker.join();\n    std::cout << \"main done\\n\";\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "worker done\nmain done",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Yeni terminlər",
+      "text": "`std::thread` yeni iş axını başladır; verilən funksiya və ya lambda həmin axında işləyir. `join()` çağıran axını işçi axını bitənədək gözlədir. Buna görə nümunənin çap sırası müəyyənlidir. Axınlar ortaq dəyişəni eyni vaxtda dəyişirsə, data race yaranmaması üçün sinxronizasiya lazımdır."
+    },
+    {
+      "type": "warning",
+      "title": "Təhlükəsizlik qeydi",
+      "text": "İşçi axını bitməzdən əvvəl `join()` və ya uyğun başqa idarəetmə tətbiq olunmalıdır. Ortaq məlumatı mutex kimi sinxronizasiya olmadan oxuyub-yazmaq data race yarada bilər."
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\n`std::thread` paralel işə başlamağa, `join()` isə onun bitməsini gözləməyə imkan verir. Hər işçi axınının ömrünü idarə edin və ortaq məlumatı qoruyun.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA VƏ İŞƏ SALMA\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread threads.cpp -o threads && ./threads",
+      "showCopyButton": true
+    }
+  ]
+}

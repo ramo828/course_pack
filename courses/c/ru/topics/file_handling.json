@@ -1,0 +1,70 @@
+{
+  "id": "c_file_handling_ru",
+  "title": "Работа с файлами в C",
+  "difficulty": "medium",
+  "testId": "c_test_file_handling_ru",
+  "sources": [
+    "https://www.geeksforgeeks.org/c/c-programming-language/",
+    "https://en.cppreference.com/w/c/io/fopen",
+    "https://en.cppreference.com/w/c/io/fclose"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Научитесь открывать файл, записывать и читать текст, а также проверять результат каждой операции.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР КОДА\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *file = fopen(\"sample.txt\", \"w\");\n    if (file == NULL) return 1;\n    if (fputs(\"Saved line\\n\", file) == EOF) {\n        fclose(file);\n        return 1;\n    }\n    if (fclose(file) != 0) return 1;\n\n    file = fopen(\"sample.txt\", \"r\");\n    if (file == NULL) return 1;\n    char line[64];\n    if (fgets(line, sizeof line, file) == NULL) {\n        fclose(file);\n        return 1;\n    }\n    printf(\"%s\", line);\n    if (fclose(file) != 0) return 1;\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Saved line",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Новые термины",
+      "text": "`FILE` представляет файловый поток в стандартной библиотеке C. `fopen` открывает файл: режим `\"w\"` создаёт его для записи и заменяет прежнее содержимое, а `\"r\"` открывает существующий файл для чтения. При ошибке функция возвращает `NULL`.\n`fputs` записывает текст и возвращает `EOF` при ошибке. `fclose` закрывает поток и позволяет обнаружить ошибки записи. `fgets` читает строку, не выходя за размер буфера."
+    },
+    {
+      "type": "warning",
+      "title": "Важно",
+      "text": "После каждого успешного открытия закрывайте поток вызовом `fclose`. Режим `\"w\"` очищает существующий файл, поэтому выбирайте путь внимательно, чтобы не перезаписать важные данные."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\nПрограмма записывает строку в `sample.txt`, закрывает файл, открывает его снова и выводит прочитанный текст. Проверка результатов операций помогает рано обнаружить ошибки.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "СБОРКА И ЗАПУСК\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic file_handling.c -o file_handling && ./file_handling",
+      "showCopyButton": true
+    }
+  ]
+}

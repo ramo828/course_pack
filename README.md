@@ -30,9 +30,16 @@ specific advanced topics.
 The first C and C++ lessons introduce each language's history, original goals,
 impact, and current standards in Azerbaijani, Turkish, English, and Russian.
 
-Python follows a W3Schools-style beginner progression, with installation and
-basic syntax first; web frameworks, asynchronous programming, database work,
-and other topics outside that path are grouped at the end. Rust fundamentals
-come before advanced lifetimes, traits, concurrency, macros, and embedded
-development. These four courses keep localized AZ/TR/EN/RU indexes and quizzes
-in sync with the root catalog.
+C, C++, Python, and SQL use GeeksforGeeks tutorial sections as a curriculum
+reference, while all lesson explanations, examples, and assessments are
+original. Their published paths cover basics, functions, data structures,
+object-oriented programming, file handling, databases, and advanced topics.
+The C and C++ paths also put Make, CMake, compiler flags, optimization, and
+Windows/macOS/Linux toolchain setup at the end.
+
+GeeksforGeeks does not provide a complete Rust tutorial sequence comparable
+to its C, C++, Python, and SQL tutorials. Rust therefore follows the official
+Rust Book; embedded and networking lessons follow their vendor and standards
+references. Keep advanced topics beyond each tutorial's core sequence grouped
+at the end. These courses keep localized AZ/TR/EN/RU indexes and quizzes in
+sync with the root catalog.

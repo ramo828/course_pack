@@ -1,0 +1,70 @@
+{
+  "id": "cpp_file_handling_en",
+  "title": "File streams in C++",
+  "difficulty": "medium",
+  "testId": "cpp_test_file_handling_en",
+  "sources": [
+    "https://www.geeksforgeeks.org/cpp/c-plus-plus/",
+    "https://en.cppreference.com/w/cpp/io/basic_ofstream",
+    "https://en.cppreference.com/w/cpp/io/basic_ifstream"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Write text to a file with C++ streams, read it back, and check for I/O errors.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE CODE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <fstream>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::ofstream out(\"sample.txt\");\n    if (!out) return 1;\n    out << \"Read from file\\n\";\n    out.close();\n    if (!out) return 1;\n\n    std::ifstream in(\"sample.txt\");\n    if (!in) return 1;\n    std::string line;\n    if (!std::getline(in, line)) return 1;\n    std::cout << line << '\\n';\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Read from file",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "New terms",
+      "text": "`std::ofstream` creates a stream for writing to a file; its default mode replaces existing contents. `std::ifstream` opens an existing file for reading. `std::getline` reads the next line into a `std::string`. `out.close()` closes the file stream and completes buffered writes. Check `if (!out)` and `if (!in)` for open failures; check the output stream again after closing to detect write errors."
+    },
+    {
+      "type": "warning",
+      "title": "Remember",
+      "text": "This example creates or replaces `sample.txt` in the program's current working directory. Do not point practice code at important files."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\nFile streams handle text input and output for files. Checking open and write results, then closing streams, makes file operations more reliable.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD AND RUN\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic file_handling.cpp -o file_handling && ./file_handling",
+      "showCopyButton": true
+    }
+  ]
+}

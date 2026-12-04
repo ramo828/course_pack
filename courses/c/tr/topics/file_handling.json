@@ -1,0 +1,70 @@
+{
+  "id": "c_file_handling_tr",
+  "title": "C'de dosya işlemleri",
+  "difficulty": "medium",
+  "testId": "c_test_file_handling_tr",
+  "sources": [
+    "https://www.geeksforgeeks.org/c/c-programming-language/",
+    "https://en.cppreference.com/w/c/io/fopen",
+    "https://en.cppreference.com/w/c/io/fclose"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Dosya açmayı, metin yazıp okumayı ve her işlemin sonucunu denetlemeyi öğrenin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK KOD\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *file = fopen(\"sample.txt\", \"w\");\n    if (file == NULL) return 1;\n    if (fputs(\"Saved line\\n\", file) == EOF) {\n        fclose(file);\n        return 1;\n    }\n    if (fclose(file) != 0) return 1;\n\n    file = fopen(\"sample.txt\", \"r\");\n    if (file == NULL) return 1;\n    char line[64];\n    if (fgets(line, sizeof line, file) == NULL) {\n        fclose(file);\n        return 1;\n    }\n    printf(\"%s\", line);\n    if (fclose(file) != 0) return 1;\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Saved line",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Yeni terimler",
+      "text": "`FILE`, C standart kitaplığındaki dosya akışını temsil eder. `fopen` dosyayı açar: `\"w\"` yazmak için dosya oluşturur ve varsa eski içeriği siler; `\"r\"` var olan dosyayı okumak için açar. Açma başarısız olursa `NULL` döner.\n`fputs` metin yazar ve hata durumunda `EOF` döndürür. `fclose` akışı kapatır ve yazma hatalarını denetlemeyi sağlar. `fgets`, belirtilen arabellek boyutunu aşmadan satır okur."
+    },
+    {
+      "type": "warning",
+      "title": "Unutmayın",
+      "text": "Her başarılı `fopen` çağrısından sonra akışı `fclose` ile kapatın. `\"w\"` kipi var olan dosyayı sıfırlar; önemli verilerin üzerine yazmamak için dosya adını dikkatle seçin."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\nProgram `sample.txt` dosyasına bir satır yazar, dosyayı kapatır, yeniden açar ve okunan metni yazdırır. Dosya işlemlerinin dönüş değerlerini denetlemek hataları erken bulur.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLE VE ÇALIŞTIR\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic file_handling.c -o file_handling && ./file_handling",
+      "showCopyButton": true
+    }
+  ]
+}

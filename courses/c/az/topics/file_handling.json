@@ -1,0 +1,70 @@
+{
+  "id": "c_file_handling_az",
+  "title": "C-də fayllarla iş",
+  "difficulty": "medium",
+  "testId": "c_test_file_handling_az",
+  "sources": [
+    "https://www.geeksforgeeks.org/c/c-programming-language/",
+    "https://en.cppreference.com/w/c/io/fopen",
+    "https://en.cppreference.com/w/c/io/fclose"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DƏRSİN MƏQSƏDİ\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Faylı açmağı, mətn yazıb oxumağı və hər əməliyyatın nəticəsini yoxlamağı öyrənin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "NÜMUNƏ KOD\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *file = fopen(\"sample.txt\", \"w\");\n    if (file == NULL) return 1;\n    if (fputs(\"Saved line\\n\", file) == EOF) {\n        fclose(file);\n        return 1;\n    }\n    if (fclose(file) != 0) return 1;\n\n    file = fopen(\"sample.txt\", \"r\");\n    if (file == NULL) return 1;\n    char line[64];\n    if (fgets(line, sizeof line, file) == NULL) {\n        fclose(file);\n        return 1;\n    }\n    printf(\"%s\", line);\n    if (fclose(file) != 0) return 1;\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "NƏTİCƏ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Saved line",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Yeni terminlər",
+      "text": "`FILE` C standart kitabxanasının fayl axınını təmsil edir. `fopen` faylı açır: `\"w\"` yazmaq üçün fayl yaradır və varsa əvvəlki məzmunu silir, `\"r\"` isə mövcud faylı oxumaq üçün açır. Açılış uğursuz olarsa `NULL` qaytarılır.\n`fputs` mətn yazır və uğursuzluqda `EOF` qaytarır. `fclose` axını bağlayır və yazı xətalarını yoxlamağa imkan verir. `fgets` verilmiş bufer ölçüsünü aşmadan sətir oxuyur."
+    },
+    {
+      "type": "warning",
+      "title": "Yadda saxla",
+      "text": "Hər `fopen` uğurundan sonra axını `fclose` ilə bağla. `\"w\"` rejimi mövcud faylı sıfırlayır; vacib məlumatın üzərinə yazmamaq üçün fayl adını diqqətlə seç."
+    },
+    {
+      "type": "text",
+      "text": "YEKUN\nProqram `sample.txt` faylına sətir yazır, faylı bağlayır, yenidən açır və oxunan mətni çap edir. Fayl əməliyyatlarının nəticəsini yoxlamaq xətaları vaxtında aşkar edir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "QURMA VƏ İŞƏ SALMA\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic file_handling.c -o file_handling && ./file_handling",
+      "showCopyButton": true
+    }
+  ]
+}

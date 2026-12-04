@@ -1,0 +1,70 @@
+{
+  "id": "cpp_multithreading_en",
+  "title": "Basic multithreading with std::thread",
+  "difficulty": "medium",
+  "testId": "cpp_test_multithreading_en",
+  "sources": [
+    "https://www.geeksforgeeks.org/cpp/c-plus-plus/",
+    "https://en.cppreference.com/w/cpp/thread/thread",
+    "https://en.cppreference.com/w/cpp/thread/thread/join"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "LESSON GOAL\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Start a separate thread and wait for it to finish before the main program continues.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "EXAMPLE CODE\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <thread>\n\nint main() {\n    std::thread worker([] {\n        std::cout << \"worker done\\n\";\n    });\n    worker.join();\n    std::cout << \"main done\\n\";\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "OUTPUT\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "worker done\nmain done",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "New terms",
+      "text": "`std::thread` starts a new thread; the supplied function or lambda runs there. `join()` makes the calling thread wait until the worker finishes, so this example has a predictable print order. If threads change the same shared variable at the same time, synchronization is needed to prevent a data race."
+    },
+    {
+      "type": "warning",
+      "title": "Safety note",
+      "text": "Call `join()` or use another suitable lifetime-management approach before a worker finishes. Reading or writing shared data without synchronization such as a mutex can cause a data race."
+    },
+    {
+      "type": "text",
+      "text": "SUMMARY\n`std::thread` starts concurrent work, and `join()` waits for it to finish. Manage each thread's lifetime and protect shared data.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "BUILD AND RUN\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread threads.cpp -o threads && ./threads",
+      "showCopyButton": true
+    }
+  ]
+}

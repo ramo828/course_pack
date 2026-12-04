@@ -1,0 +1,70 @@
+{
+  "id": "cpp_multithreading_ru",
+  "title": "Основы многопоточности с std::thread",
+  "difficulty": "medium",
+  "testId": "cpp_test_multithreading_ru",
+  "sources": [
+    "https://www.geeksforgeeks.org/cpp/c-plus-plus/",
+    "https://en.cppreference.com/w/cpp/thread/thread",
+    "https://en.cppreference.com/w/cpp/thread/thread/join"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "ЦЕЛЬ УРОКА\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Запустите отдельный поток и дождитесь его завершения, прежде чем продолжать основную программу.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ПРИМЕР КОДА\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <thread>\n\nint main() {\n    std::thread worker([] {\n        std::cout << \"worker done\\n\";\n    });\n    worker.join();\n    std::cout << \"main done\\n\";\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "РЕЗУЛЬТАТ\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "worker done\nmain done",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Новые термины",
+      "text": "`std::thread` запускает новый поток; переданная функция или лямбда выполняется в нём. `join()` заставляет вызывающий поток ждать завершения рабочего потока, поэтому порядок вывода здесь предсказуем. Если потоки одновременно изменяют одну общую переменную, нужна синхронизация, чтобы избежать гонки данных."
+    },
+    {
+      "type": "warning",
+      "title": "Важно",
+      "text": "До завершения рабочего потока вызовите `join()` или примените другой подходящий способ управления временем жизни. Чтение или запись общих данных без синхронизации, например mutex, может привести к гонке данных."
+    },
+    {
+      "type": "text",
+      "text": "ИТОГ\n`std::thread` запускает параллельную работу, а `join()` ждёт её завершения. Управляйте временем жизни каждого потока и защищайте общие данные.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "СБОРКА И ЗАПУСК\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread threads.cpp -o threads && ./threads",
+      "showCopyButton": true
+    }
+  ]
+}

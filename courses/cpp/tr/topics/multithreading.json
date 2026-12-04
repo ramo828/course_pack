@@ -1,0 +1,70 @@
+{
+  "id": "cpp_multithreading_tr",
+  "title": "std::thread ile çok iş parçacıklı programlama",
+  "difficulty": "medium",
+  "testId": "cpp_test_multithreading_tr",
+  "sources": [
+    "https://www.geeksforgeeks.org/cpp/c-plus-plus/",
+    "https://en.cppreference.com/w/cpp/thread/thread",
+    "https://en.cppreference.com/w/cpp/thread/thread/join"
+  ],
+  "estimatedMinutes": 12,
+  "spans": [
+    {
+      "type": "text",
+      "text": "DERSİN AMACI\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Ayrı bir iş parçacığı başlatın ve ana program devam etmeden önce bitmesini bekleyin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "ÖRNEK KOD\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <thread>\n\nint main() {\n    std::thread worker([] {\n        std::cout << \"worker done\\n\";\n    });\n    worker.join();\n    std::cout << \"main done\\n\";\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "ÇIKTI\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "worker done\nmain done",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Yeni terimler",
+      "text": "`std::thread` yeni bir iş parçacığı başlatır; verilen işlev veya lambda bu parçacıkta çalışır. `join()` çağıran parçacığı, çalışan parçacık bitene kadar bekletir. Bu yüzden örneğin çıktı sırası belirlidir. Parçacıklar ortak bir değişkeni aynı anda değiştirirse veri yarışını önlemek için eşzamanlama gerekir."
+    },
+    {
+      "type": "warning",
+      "title": "Güvenlik notu",
+      "text": "Çalışan parçacık bitmeden `join()` veya uygun başka bir yönetim uygulanmalıdır. Ortak veriyi mutex gibi eşzamanlama olmadan okumak ya da yazmak veri yarışına yol açabilir."
+    },
+    {
+      "type": "text",
+      "text": "ÖZET\n`std::thread` paralel iş başlatır, `join()` ise tamamlanmasını bekler. Her iş parçacığının yaşam süresini yönetin ve ortak veriyi koruyun.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "DERLE VE ÇALIŞTIR\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread threads.cpp -o threads && ./threads",
+      "showCopyButton": true
+    }
+  ]
+}
