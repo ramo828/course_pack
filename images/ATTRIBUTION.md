@@ -23,6 +23,28 @@ Turkish, English, and Russian.
 
 The networking lesson diagrams are original CodeSprout graphics with labels
 localized into Azerbaijani, Turkish, English, and Russian.
+
+## Microsoft Fluent Emoji illustrations
+
+The following unmodified 3D illustrations are included in the course-entry
+lessons:
+
+| File | Subject | Lesson group |
+| --- | --- | --- |
+| `fluent_c_desktop_3d.png` | Desktop computer | C |
+| `fluent_cpp_gear_3d.png` | Gear | C++ |
+| `fluent_python_laptop_3d.png` | Laptop | Python |
+| `fluent_rust_books_3d.png` | Books | Rust |
+| `fluent_embedded_robot_3d.png` | Robot | Embedded systems |
+| `fluent_sql_floppy_3d.png` | Floppy disk | SQL |
+| `fluent_networking_globe_3d.png` | Globe with meridians | Networking |
+
+- Creator: Microsoft.
+- Source: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji).
+- License: MIT; the complete license notice is in
+  [`LICENSES/Fluent-UI-Emoji-MIT.txt`](./LICENSES/Fluent-UI-Emoji-MIT.txt).
+- Individual source paths are under `assets/<emoji>/3D/` in the upstream
+  repository. The files are distributed unchanged.
 ## Original history and Arduino IDE illustrations
 
 - Files: `course_story_{c,cpp,python,rust,arduino,networking,sql}_{az,tr,en,ru}.png` and `arduino_ide_setup_{az,tr,en,ru}.png`.
