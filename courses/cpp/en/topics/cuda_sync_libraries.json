@@ -1,22 +1,131 @@
 {
   "id": "cpp_cuda_sync_libraries_en",
-  "title": "Synchronization and atomics",
+  "title": "Synchronization, atomics, and libraries",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 38,
   "spans": [
     {
       "type": "text",
-      "text": "Lesson goal\n",
+      "text": "Recognize a race\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Threads updating the same value can race. `atomicAdd` protects a suitable shared update; `__syncthreads()` synchronizes only threads in one block. Check existing libraries and profiling first.\n\n"
+      "text": "If several threads update the same address at once, the result can depend on execution order: a data race. In a histogram, many threads may increment one bin, so plain `bins[bin]++` is unsafe. `atomicAdd` makes that update atomic, though contention can reduce performance. Initialize every bin to zero before launching the kernel; otherwise the counts start with unspecified values.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Understand synchronization scope\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The `__syncthreads()` from the previous lesson waits only for threads in one block; it is not a grid-wide barrier. To exchange results across blocks, separate kernel phases, use an appropriate atomic operation, or synchronize the device. Avoid unnecessary global waits.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Queue work with a stream\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A CUDA stream is an ordered queue of operations. Copies, kernels, and result copies in one stream execute in order, while the host can do other work during asynchronous operations. Do not modify host buffers before their transfer completes. Pinned host memory is needed for reliable copy/compute overlap; ordinary unlocked pageable host buffers may be staged or cause blocking. Actual overlap between streams depends on hardware and resources.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Prefer established libraries\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Libraries such as cuBLAS for linear algebra, cuFFT for Fourier transforms, and Thrust for parallel C++ algorithms provide tuned operations. Before writing a custom kernel, check data formats, precision, and performance: a library can be both safer and faster.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_atomic_stream_flow",
+      "caption": "An atomic operation protects a shared counter; a stream preserves the order of copies and kernels."
+    },
+    {
+      "type": "text",
+      "text": "Safe histogram and stream\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "__global__ void histogram(const int* input, unsigned int* bins, int count) {\n    const int index = blockIdx.x * blockDim.x + threadIdx.x;\n    if (index < count) {\n        const int bin = input[index];\n        if (0 <= bin && bin < 16) {\n            atomicAdd(&bins[bin], 1U);\n        }\n    }\n}\n\n// A single stream can order transfers and a kernel.\ncudaStream_t stream{};\ncudaStreamCreate(&stream);\ncudaMemcpyAsync(deviceInput, hostInput, bytes,\n                cudaMemcpyHostToDevice, stream);\nkernel<<<grid, block, 0, stream>>>(deviceInput, deviceOutput, count);\ncudaMemcpyAsync(hostOutput, deviceOutput, bytes,\n                cudaMemcpyDeviceToHost, stream);\ncudaStreamSynchronize(stream);\ncudaStreamDestroy(stream);",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "This is a teaching example: check every CUDA call and release all resources on every error path in production code."
+    },
+    {
+      "type": "text",
+      "text": "Important commands / terms introduced for the first time in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `atomicAdd` — Atomically increments a value, preventing a lost-update race for that operation. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: `atomicAdd(&bins[bin], 1U);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA stream` — An ordered CUDA work queue; copies and kernels in one stream retain their order. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: `cudaStream_t stream{};`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaMemcpyAsync` — Queues a stream-associated memory copy without immediately blocking the host; overlap depends on buffers and hardware. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: `cudaMemcpyAsync(dst, src, bytes, kind, stream)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStreamSynchronize` — Blocks the host until earlier work in the specified stream completes. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: `cudaStreamSynchronize(stream)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA-optimized library` — Provides tested, hardware-tuned operations such as cuBLAS, cuFFT, and Thrust. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: `cublasSgemm(...)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `pinned host memory` — Host memory whose RAM pages are kept resident so the OS does not move them during transfer; it enables asynchronous copies and can support copy/compute overlap. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: pinned host buffers used with `cudaMemcpyAsync`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `data race` — A condition where unsynchronized threads access or update shared data and the result depends on execution order. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: Two threads increment the same `bins[0]` counter\n"
+    },
+    {
+      "type": "text",
+      "text": "- `pageable host memory` — Ordinary host RAM whose pages the OS may move; CUDA may need an extra staging step, which can block the operation. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: an ordinary unlocked host buffer\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStreamCreate` — Creates a stream for ordering CUDA operations. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: `cudaStreamCreate(&stream);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStreamDestroy` — Releases a stream object after its work has completed. This lesson uses the concept in its “Synchronization, atomics, and libraries” example. Example: `cudaStreamDestroy(stream);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStream_t` — The handle type that represents a CUDA stream and is used to order operations. This lesson uses it in an example. Example: `cudaStream_t stream{};`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-atomic-add",
+    "cuda-stream",
+    "cuda-memcpy-async",
+    "cuda-stream-sync",
+    "cuda-library",
+    "cuda-pinned-host-memory",
+    "cuda-data-race",
+    "cuda-pageable-host-memory",
+    "cuda-stream-create",
+    "cuda-stream-destroy",
+    "cuda-stream-type"
   ]
 }

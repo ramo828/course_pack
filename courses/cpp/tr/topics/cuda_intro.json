@@ -1,22 +1,106 @@
 {
   "id": "cpp_cuda_intro_tr",
-  "title": "CUDA ve GPU hesaplama",
+  "title": "CUDA ve GPU hesaplamaya giriş",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 28,
   "spans": [
     {
       "type": "text",
-      "text": "Dersin amacı\n",
+      "text": "CUDA nedir?\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "CUDA, NVIDIA GPU’larında paralel hesaplama platformasıdır. CPU genel akışı, GPU çok sayıdaki benzer işlemi paralel yürütür. Veri aktarım maliyetini de hesaba kat. Uyumlu NVIDIA GPU ve CUDA Toolkit gerekir.\n\n"
+      "text": "CUDA, NVIDIA GPU’larında genel amaçlı paralel hesaplamayı sağlayan bir programlama platformu ve modelidir. C++’a GPU kodu yazmak için uzantılar, kitaplıklar ve araçlar ekler. Amaç her programı GPU’ya taşımak değildir: çok sayıda bağımsız, benzer işi olan problemler daha uygundur.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "CPU, host, GPU ve device\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Uygulama genellikle CPU’da başlar. CUDA terminolojisinde CPU ve belleği host, GPU ve belleği device olarak adlandırılır. Host işi hazırlar ve veriyi aktarır; device kernel işlevini çok sayıda thread ile yürütür. Bu iki bellek alanı aynı değildir: gereken veriyi aktarmak ve sonucu geri almak planın parçasıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İş yükünü seç\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "GPU hızı yalnız thread sayısından gelmez. Küçük işlerde kernel başlatmak ve veri aktarmak hesaplamanın kendisinden uzun sürebilir. Önce doğru bir CPU çözümü kurup ölç; sonra yeterince paralel işi olan ve sonucu doğrulanmış bölümü hızlandır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Kurulumu denetle\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CUDA Toolkit için uyumlu NVIDIA GPU, sürücü ve Toolkit gerekir. Linux ve Windows desteklenir; güncel CUDA Toolkit macOS’ta desteklenmez. `nvidia-smi` GPU/sürücü bilgisini, `nvcc --version` CUDA derleyicisinin kurulu olduğunu gösterir. Toolkit sürümünü GPU ve sürücü desteğiyle karşılaştır.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_host_device_flow",
+      "caption": "CPU/host işi hazırlar ve veriyi aktarır; GPU/device kernel’i paralel çalıştırır, sonuç host’a döner."
+    },
+    {
+      "type": "text",
+      "text": "Araçları doğrula\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "nvidia-smi\nnvcc --version",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "Bu bir öğretim örneğidir: gerçek uygulamada her CUDA çağrısının durumunu denetle ve hata durumlarında da tüm kaynakları temizle."
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA platformu` — NVIDIA GPU’larında paralel hesaplamayı programlamak ve yönetmek için model ve araçlar bütünüdür. Bu derste bu kavram “CUDA ve GPU hesaplamaya giriş” örneğinde kullanılır. Örnek: `CUDA Toolkit`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA host` — CPU ve CPU tarafındaki program/bellek bölümüdür. Bu derste bu kavram “CUDA ve GPU hesaplamaya giriş” örneğinde kullanılır. Örnek: `hostValues[]`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA device` — CUDA işini yürüten NVIDIA GPU ve belleğidir. Bu derste bu kavram “CUDA ve GPU hesaplamaya giriş” örneğinde kullanılır. Örnek: `deviceValues`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA kernel’i` — GPU’da çok sayıda CUDA thread’iyle yürütülen işlevdir. Bu derste bu kavram “CUDA ve GPU hesaplamaya giriş” örneğinde kullanılır. Örnek: `__global__ void addOne(...)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `nvcc` — CUDA C++ kaynak dosyalarını uygun host derleyicisi ve CUDA araçlarıyla derler. Bu derste bu kavram “CUDA ve GPU hesaplamaya giriş” konusunda kullanılır. Örnek: `nvcc --version`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `nvidia-smi` — NVIDIA GPU, sürücü ve mevcut kullanım durumu hakkında bilgi veren terminal komutudur. Bu derste bu kavram “CUDA ve GPU hesaplamaya giriş” konusunda kullanılır. Örnek: `nvidia-smi`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-platform",
+    "cuda-host",
+    "cuda-device",
+    "cuda-kernel",
+    "cuda-nvcc",
+    "cuda-nvidia-smi"
   ]
 }

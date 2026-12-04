@@ -1,22 +1,106 @@
 {
   "id": "cpp_cuda_intro_en",
-  "title": "CUDA and GPU computing",
+  "title": "Introduction to CUDA and GPU computing",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 28,
   "spans": [
     {
       "type": "text",
-      "text": "Lesson goal\n",
+      "text": "What is CUDA?\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "CUDA is NVIDIA’s platform and programming model for parallel computing on NVIDIA GPUs. CPUs handle general control flow while GPUs run many similar operations in parallel. Data-transfer cost matters. A supported NVIDIA GPU and the CUDA Toolkit are required.\n\n"
+      "text": "CUDA is NVIDIA’s programming platform and model for general-purpose parallel work on its GPUs. It adds C++ language extensions, libraries, and tools for GPU code. The goal is not to move every program to a GPU: workloads with many independent, similar operations are the best candidates.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "CPU, host, GPU, and device\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "An application usually starts on the CPU. CUDA calls the CPU and its memory the host, and the GPU and its memory the device. The host prepares work and transfers data; the device runs a kernel using many threads. These are separate memory spaces, so transfers and returning results are part of the design.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Choose a suitable workload\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A GPU is not automatically faster just because it has many threads. For a small task, launching a kernel and transferring data may take longer than the computation. Start with a correct CPU baseline, measure it, and accelerate only a sufficiently parallel part whose result you can verify.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Check the installation\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "The CUDA Toolkit requires a supported NVIDIA GPU, compatible driver, and Toolkit. Linux and Windows are supported; current CUDA Toolkit releases do not support macOS. `nvidia-smi` reports GPU/driver details and `nvcc --version` checks the CUDA compiler. Match Toolkit, GPU, and driver support.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_host_device_flow",
+      "caption": "The CPU/host prepares and transfers data; the GPU/device runs the kernel in parallel, then returns results."
+    },
+    {
+      "type": "text",
+      "text": "Verify the tools\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "nvidia-smi\nnvcc --version",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "This is a teaching example: check every CUDA call and release all resources on every error path in production code."
+    },
+    {
+      "type": "text",
+      "text": "Important commands / terms introduced for the first time in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA platform` — NVIDIA's model and toolchain for programming and managing parallel work on its GPUs. This lesson uses the concept in its “Introduction to CUDA and GPU computing” example. Example: `CUDA Toolkit`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA host` — The CPU side of a CUDA application, including its code and memory. This lesson uses the concept in its “Introduction to CUDA and GPU computing” example. Example: `hostValues[]`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA device` — The NVIDIA GPU that executes CUDA work and its memory. This lesson uses the concept in its “Introduction to CUDA and GPU computing” example. Example: `deviceValues`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA kernel` — A function executed by many CUDA threads on a GPU. This lesson uses the concept in its “Introduction to CUDA and GPU computing” example. Example: `__global__ void addOne(...)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `nvcc` — Compiles CUDA C++ source with the CUDA tools and a compatible host compiler. This lesson uses the concept in its “Introduction to CUDA and GPU computing” example. Example: `nvcc --version`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `nvidia-smi` — A terminal command that reports NVIDIA GPU, driver, and current utilization details. This lesson uses the concept in its “Introduction to CUDA and GPU computing” example. Example: `nvidia-smi`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-platform",
+    "cuda-host",
+    "cuda-device",
+    "cuda-kernel",
+    "cuda-nvcc",
+    "cuda-nvidia-smi"
   ]
 }

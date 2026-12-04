@@ -1,22 +1,101 @@
 {
   "id": "cpp_cuda_threads_memory_tr",
-  "title": "Thread blokları ve bellek",
+  "title": "Thread hiyerarşisi ve bellek",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 38,
   "spans": [
     {
       "type": "text",
-      "text": "Dersin amacı\n",
+      "text": "Grid, blok ve thread\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Thread’ler bloklarda, bloklar grid içinde gruplanır. `blockIdx`, `blockDim` ve `threadIdx` indeks hesablar. CPU belleği host, GPU belleği device olarak adlandırılır; veriyi aktar ve sınırları denetle.\n\n"
+      "text": "CUDA işi üç düzeyde gruplar: grid bloklardan, blok thread’lerden oluşur. `gridDim` grid boyutunu bildirir. 2B dizide `row = blockIdx.y * blockDim.y + threadIdx.y` ve `col = blockIdx.x * blockDim.x + threadIdx.x` hesaplanır. Grid ve blok boyutu host’tan başlatma sırasında verilir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Global ve shared bellek\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`cudaMalloc` ile ayrılan global bellek kernel çağrıları arasında kalır ve tüm grid tarafından görülür. `__shared__` bellek yalnızca bir blokun thread’leri arasında paylaşılır; daha hızlıdır ama boyutu sınırlıdır. Blok thread’leri shared belleği birlikte doldurup tekrar kullanabilir; sınır denetimi yine gerekir. Reduction örneği `tile[256]` boyutuna uyması için blok başına tam 256 thread varsayar; launch boyutunu bu sınırda tutun veya tile boyutunu uygun biçimde ayarlayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Blok içinde eşzamanlama\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`__syncthreads()` aynı bloktaki tüm thread’leri bariyerde bekletir. Tüm thread’ler shared belleğe yazdıktan sonra okumadan önce bariyer koy; döngüde paylaşılan veri her adımda değişiyorsa her adımdan sonra da bariyer gerekir. Bu çağrı farklı blokları eşzamanlamaz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Host/device işlevlerini seçme\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`__host__` işlevin CPU’da, `__device__` ise GPU’da çağrılabileceğini belirtir. Basit bir yardımcı işlevin iki tarafta da kullanılabilmesi için `__host__ __device__` birlikte yazılır. Normal C++ işlevi kendiliğinden GPU’da çalışmaz.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_thread_memory_hierarchy",
+      "caption": "Grid → bloklar → thread’ler; shared bellek yalnızca bir blokun thread’leri arasında ortaktır."
+    },
+    {
+      "type": "text",
+      "text": "Bir blokta shared-memory toplamı\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "__global__ void blockSums(const int* input, int* partial, int count) {\n    __shared__ int tile[256];\n    const int lane = threadIdx.x;\n    const int index = blockIdx.x * blockDim.x + lane;\n    tile[lane] = index < count ? input[index] : 0;\n    __syncthreads();\n\n    for (int stride = blockDim.x / 2; stride > 0; stride /= 2) {\n        if (lane < stride) {\n            tile[lane] += tile[lane + stride];\n        }\n        __syncthreads();\n    }\n    if (lane == 0) {\n        partial[blockIdx.x] = tile[0];\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "Bu bir öğretim örneğidir: gerçek uygulamada her CUDA çağrısının durumunu denetle ve hata durumlarında da tüm kaynakları temizle."
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `gridDim` — Grid’in her boyuttaki blok sayısını bildirir. Bu derste bu kavram “Thread hiyerarşisi ve bellek” örneğinde kullanılır. Örnek: `gridDim.x`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__shared__` — Aynı bloktaki thread’lerin paylaştığı, ömrü blokla sınırlı hızlı belleği bildirir. Bu derste bu kavram “Thread hiyerarşisi ve bellek” örneğinde kullanılır. Örnek: `__shared__ int tile[256];`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__syncthreads()` — Geçerli bloktaki tüm thread’leri bariyerde bekletir; grid genelinde bir bariyer değildir. Bu derste bu kavram “Thread hiyerarşisi ve bellek” örneğinde kullanılır. Örnek: `__syncthreads();`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__host__` — İşlevin CPU tarafından çağrılabilen sürümünü işaretler. Bu derste bu kavram “Thread hiyerarşisi ve bellek” örneğinde kullanılır. Örnek: `__host__ __device__ int index2D(...)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__device__` — İşlevin GPU device kodundan çağrılabilen sürümünü işaretler. Bu derste bu kavram “Thread hiyerarşisi ve bellek” örneğinde kullanılır. Örnek: `__device__ int helper(...)`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-griddim",
+    "cuda-shared-qualifier",
+    "cuda-syncthreads",
+    "cuda-host-qualifier",
+    "cuda-device-qualifier"
   ]
 }

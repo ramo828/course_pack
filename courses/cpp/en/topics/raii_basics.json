@@ -116,6 +116,48 @@
       "language": "bash",
       "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
       "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "`std::unique_ptr` has one owner; `std::shared_ptr` uses a reference count for shared ownership. Prefer the simpler unique owner unless multiple owners are genuinely needed.\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <memory>\n\nauto unique = std::make_unique<int>(7);\nauto shared = std::make_shared<int>(7);\nauto anotherOwner = shared;\n",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Important commands / terms introduced for the first time in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `RAII` — A technique that ties resource acquisition and release to the lifetime of an owning object. This lesson uses the concept in its “RAII: manage resources by lifetime” example. Example: `std::vector<int> values{1, 2, 3};`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `std::shared_ptr` — Uses a reference count to share ownership of one dynamic object; ownership cycles can leak. This lesson uses the concept in its “RAII: manage resources by lifetime” example. Example: `auto shared = std::make_shared<int>(7);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `std::make_shared` — Efficiently creates an object and its control block, returning a `std::shared_ptr`. This lesson uses the concept in its “RAII: manage resources by lifetime” example. Example: `auto p = std::make_shared<int>(7);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `std::out_of_range` — A standard exception type used when a value or index is outside the permitted range. This lesson uses it in an example. Example: `values.at(index);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `std::vector::operator[]` — Accesses an element by index without checking bounds; the index must already be valid. This lesson uses it in an example. Example: `values[index]`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cpp-raii",
+    "cpp-shared-pointer",
+    "cpp-make-shared",
+    "cpp-out-of-range",
+    "cpp-vector-subscript"
   ]
 }

@@ -1,22 +1,126 @@
 {
   "id": "cpp_cuda_performance_az",
-  "title": "Performansı ölç və optimallaşdır",
+  "title": "CUDA performansını ölçmək və yaxşılaşdırmaq",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 35,
   "spans": [
     {
       "type": "text",
-      "text": "Dərsin məqsədi\n",
+      "text": "Əvvəl ölç, sonra optimallaşdır\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Əvvəlcə CPU həllini ölç, sonra GPU ilə müqayisə et. Kiçik işlərdə məlumat köçürməsi hesablamadan baha ola bilər. Yanaşı thread-lərin yanaşı ünvanlara müraciəti daha səmərəlidir. Profiling apar.\n\n"
+      "text": "Eyni giriş və eyni nəticə ilə CPU və GPU variantlarını müqayisə et. GPU vaxtına host-device köçürməsini də daxil edib-etmədiyini açıq yaz. Kiçik massivlərdə köçürmə və launch xərci qazancı silə bilər. Kernel-i bir dəfə işə salmaqla qərar vermə: isinmə, təkrarlar və sabit ölçmə apar.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Yaddaş oxunuşunu uyğunlaşdır\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Warp adətən 32 thread-dən ibarət icra qrupudur. Eyni warp-dakı thread-lər ardıcıl global yaddaş ünvanlarını oxuyanda əməliyyat bir neçə daha səmərəli köçürməyə birləşə bilər; buna coalescing deyilir. Sətir-sütun indekslərini elə qur ki, yanaşı thread-lər yanaşı elementlərə müraciət etsin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Occupancy kompromisdir\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Occupancy aktiv warp-ların multiprocessor üçün mümkün maksimuma nisbətidir. Daha yüksək occupancy həmişə daha sürətli kernel demək deyil. Registr istifadəsi, shared yaddaş, blok ölçüsü və hardware limitləri eyni anda resident ola bilən blok və warp sayını məhdudlaşdırır. Əvvəl profiler ilə bottleneck-i tap; yalnız ölçülmüş səbəbə görə dəyişiklik et.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "CUDA event ilə vaxt ölç\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CPU saatı ilə asinxron kernel launch vaxtını ölçsən, əsasən yalnız növbəyə qoyma vaxtını görərsən. CUDA event-ləri GPU zaman xəttində başlanğıc və son nöqtələri qeyd edir. Aşağıdakı nümunə isinmədən sonra 100 eyni kernel launch-ının orta vaxtını çıxarır; allocation və köçürmə ölçmədən kənardadır.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_performance_flow",
+      "caption": "Eyni işi müqayisə et; event GPU vaxtını ölçür, profiler isə darboğazı göstərir."
+    },
+    {
+      "type": "text",
+      "text": "CUDA event ilə GPU vaxtını ölç\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "cudaEvent_t start{};\ncudaEvent_t stop{};\ncudaEventCreate(&start);\ncudaEventCreate(&stop);\n\n// Warm up first; do not include allocation or host-device copies in this timing.\nkernel<<<grid, block>>>(deviceInput, deviceOutput, count);\ncudaDeviceSynchronize();\ncudaEventRecord(start);\nfor (int repeat = 0; repeat < 100; ++repeat) {\n    kernel<<<grid, block>>>(deviceInput, deviceOutput, count);\n}\ncudaEventRecord(stop);\ncudaEventSynchronize(stop);\n\nfloat milliseconds = 0.0F;\ncudaEventElapsedTime(&milliseconds, start, stop);\nstd::cout << milliseconds / 100.0F << \" ms per launch\\n\";\ncudaEventDestroy(start);\ncudaEventDestroy(stop);",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "Öyrənmə nümunəsidir: praktik tətbiqdə hər CUDA çağırışının statusunu yoxla və bütün resursları səhv baş verəndə də təmizlə."
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə ilk dəfə rast gəlinən vacib komutlar / terminlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `warp` — GPU-da adətən eyni təlimatı birlikdə icra edib planlanan 32 thread qrupudur. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” nümunəsində istifadə olunur. Nümunə: `32 threads per warp (NVIDIA)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `coalesced yaddaş müraciəti` — Eyni warp-dakı thread-lərin yaxın ünvanlara müraciətlərinin az sayda yaddaş tranzaksiyasında birləşməsidir. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” nümunəsində istifadə olunur. Nümunə: `lane 0→data[0], lane 1→data[1]`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `occupancy` — Multiprocessor-da aktiv warp-ların mümkün maksimum warp-lara nisbətidir; daha yüksək dəyər həmişə daha sürətli nəticə vermir. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” nümunəsində istifadə olunur. Nümunə: `registers + shared memory limit active blocks`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA event` — GPU zaman xəttində nöqtə qeyd edib kernel vaxtını ölçməyə imkan verən CUDA obyektidir. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” nümunəsində istifadə olunur. Nümunə: `cudaEventRecord(start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEvent_t` — GPU zaman xəttində hadisə nöqtəsini saxlayan CUDA event tutacağıdır. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” mövzusunda istifadə olunur. Nümunə: `cudaEvent_t start{};`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventCreate` — GPU vaxt xəttində istifadə ediləcək event obyekti yaradır. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” mövzusunda istifadə olunur. Nümunə: `cudaEventCreate(&start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventRecord` — Event markerini göstərilən CUDA stream-in növbəsinə əlavə edir. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” mövzusunda istifadə olunur. Nümunə: `cudaEventRecord(start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventSynchronize` — Host-u göstərilən event tamamlanana qədər gözlədir. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” mövzusunda istifadə olunur. Nümunə: `cudaEventSynchronize(stop);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventElapsedTime` — İki tamamlanmış CUDA event arasındakı vaxtı millisaniyə ilə qaytarır. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” mövzusunda istifadə olunur. Nümunə: `cudaEventElapsedTime(&ms, start, stop);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventDestroy` — Artıq lazım olmayan CUDA event resursunu azad edir. Bu dərsdə bu anlayış “CUDA performansını ölçmək və yaxşılaşdırmaq” mövzusunda istifadə olunur. Nümunə: `cudaEventDestroy(start);`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-warp",
+    "cuda-coalescing",
+    "cuda-occupancy",
+    "cuda-event",
+    "cuda-event-type",
+    "cuda-event-create",
+    "cuda-event-record",
+    "cuda-event-synchronize",
+    "cuda-event-elapsed-time",
+    "cuda-event-destroy"
   ]
 }

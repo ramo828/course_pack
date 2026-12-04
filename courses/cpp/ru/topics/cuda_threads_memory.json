@@ -1,22 +1,101 @@
 {
   "id": "cpp_cuda_threads_memory_ru",
-  "title": "Блоки потоков и память",
+  "title": "Иерархия потоков и память",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 38,
   "spans": [
     {
       "type": "text",
-      "text": "Цель урока\n",
+      "text": "Сетка, блок и поток\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Потоки объединяются в блоки, блоки — в сетку. `blockIdx`, `blockDim` и `threadIdx` помогают вычислять индексы. Память CPU — host, GPU — device; передавайте данные и проверяйте границы.\n\n"
+      "text": "CUDA группирует работу в сетку блоков, а потоки находятся внутри блока. `gridDim` описывает размеры сетки. Для двумерного массива вычисляют `row = blockIdx.y * blockDim.y + threadIdx.y` и `col = blockIdx.x * blockDim.x + threadIdx.x`. Размеры сетки и блока задаются host при запуске.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Глобальная и разделяемая память\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Глобальная память, выделенная через `cudaMalloc`, доступна сетке и сохраняется между запусками ядра. Память `__shared__` разделяется только потоками одного блока; она быстрее, но ограничена по размеру. Потоки блока могут совместно загрузить и повторно использовать фрагмент, продолжая проверять границы. Пример редукции предполагает ровно 256 потоков в блоке, чтобы соответствовать `tile[256]`; ограничьте размер запуска или измените размер массива.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Синхронизация внутри блока\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`__syncthreads()` заставляет все потоки блока ждать на барьере. Используйте его перед чтением данных, которые все потоки записали в shared-память; если данные меняются на каждом шаге цикла, ставьте барьер после каждого шага. Вызов не синхронизирует разные блоки.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Выбор функций host/device\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`__host__` отмечает функцию, вызываемую на CPU, а `__device__` — на GPU. Оба атрибута используют вместе для простой функции, доступной с обеих сторон. Обычная функция C++ автоматически не становится доступной на GPU.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_thread_memory_hierarchy",
+      "caption": "Сетка → блоки → потоки; shared-память общая только для потоков одного блока."
+    },
+    {
+      "type": "text",
+      "text": "Суммирование в shared-памяти блока\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "__global__ void blockSums(const int* input, int* partial, int count) {\n    __shared__ int tile[256];\n    const int lane = threadIdx.x;\n    const int index = blockIdx.x * blockDim.x + lane;\n    tile[lane] = index < count ? input[index] : 0;\n    __syncthreads();\n\n    for (int stride = blockDim.x / 2; stride > 0; stride /= 2) {\n        if (lane < stride) {\n            tile[lane] += tile[lane + stride];\n        }\n        __syncthreads();\n    }\n    if (lane == 0) {\n        partial[blockIdx.x] = tile[0];\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "Это учебный пример: в реальном приложении проверяйте каждый вызов CUDA и освобождайте ресурсы на всех путях ошибки."
+    },
+    {
+      "type": "text",
+      "text": "Новые важные команды и термины этого урока\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `gridDim` — Задаёт число блоков сетки по каждому измерению. В этом уроке понятие используется в примере «Иерархия потоков и память». Пример: `gridDim.x`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__shared__` — Объявляет быструю память, общую для потоков блока и существующую в пределах его выполнения. В этом уроке понятие используется в примере «Иерархия потоков и память». Пример: `__shared__ int tile[256];`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__syncthreads()` — Ожидает все потоки текущего блока; это не барьер для всей сетки. В этом уроке понятие используется в примере «Иерархия потоков и память». Пример: `__syncthreads();`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__host__` — Помечает вариант функции, вызываемый из кода host. В этом уроке понятие используется в примере «Иерархия потоков и память». Пример: `__host__ __device__ int index2D(...)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__device__` — Помечает вариант функции, вызываемый из кода GPU device. В этом уроке понятие используется в примере «Иерархия потоков и память». Пример: `__device__ int helper(...)`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-griddim",
+    "cuda-shared-qualifier",
+    "cuda-syncthreads",
+    "cuda-host-qualifier",
+    "cuda-device-qualifier"
   ]
 }

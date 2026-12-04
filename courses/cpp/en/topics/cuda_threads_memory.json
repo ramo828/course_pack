@@ -1,22 +1,101 @@
 {
   "id": "cpp_cuda_threads_memory_en",
-  "title": "Thread blocks and memory",
+  "title": "Thread hierarchy and memory",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 38,
   "spans": [
     {
       "type": "text",
-      "text": "Lesson goal\n",
+      "text": "Grid, block, and thread\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Threads are grouped into blocks and blocks into a grid. `blockIdx`, `blockDim`, and `threadIdx` help compute indices. CPU memory is host memory and GPU memory is device memory; transfer data and guard bounds.\n\n"
+      "text": "CUDA groups work into a grid of blocks, with threads inside each block. `gridDim` describes the grid dimensions. For a 2D array, compute `row = blockIdx.y * blockDim.y + threadIdx.y` and `col = blockIdx.x * blockDim.x + threadIdx.x`. The host supplies grid and block dimensions at launch.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Global and shared memory\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Global memory allocated by `cudaMalloc` persists across kernel launches and is visible to the grid. `__shared__` memory is shared only by threads in one block; it is faster but limited in size. Threads can cooperatively load and reuse a tile, while still checking bounds. The reduction example assumes exactly 256 threads per block to match `tile[256]`; keep the launch size within that bound or size the tile accordingly.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Synchronize within a block\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`__syncthreads()` makes all threads in that block wait at a barrier. Place it before reading values that every thread has written to shared memory; if shared data changes each loop step, synchronize after each step. It does not synchronize different blocks.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Select host/device functions\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`__host__` marks a function callable on the CPU; `__device__` marks one callable on the GPU. Use both on a simple helper when it must run on either side. An ordinary C++ function is not automatically callable on the GPU.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_thread_memory_hierarchy",
+      "caption": "Grid → blocks → threads; shared memory is shared only within one block."
+    },
+    {
+      "type": "text",
+      "text": "Block-local shared-memory reduction\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "__global__ void blockSums(const int* input, int* partial, int count) {\n    __shared__ int tile[256];\n    const int lane = threadIdx.x;\n    const int index = blockIdx.x * blockDim.x + lane;\n    tile[lane] = index < count ? input[index] : 0;\n    __syncthreads();\n\n    for (int stride = blockDim.x / 2; stride > 0; stride /= 2) {\n        if (lane < stride) {\n            tile[lane] += tile[lane + stride];\n        }\n        __syncthreads();\n    }\n    if (lane == 0) {\n        partial[blockIdx.x] = tile[0];\n    }\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "This is a teaching example: check every CUDA call and release all resources on every error path in production code."
+    },
+    {
+      "type": "text",
+      "text": "Important commands / terms introduced for the first time in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `gridDim` — Reports the number of blocks in each grid dimension. This lesson uses the concept in its “Thread hierarchy and memory” example. Example: `gridDim.x`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__shared__` — Declares fast memory shared by threads in one block and limited to that block's lifetime. This lesson uses the concept in its “Thread hierarchy and memory” example. Example: `__shared__ int tile[256];`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__syncthreads()` — Waits for all threads in the current block; it is not a grid-wide barrier. This lesson uses the concept in its “Thread hierarchy and memory” example. Example: `__syncthreads();`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__host__` — Marks a function version callable from host code. This lesson uses the concept in its “Thread hierarchy and memory” example. Example: `__host__ __device__ int index2D(...)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `__device__` — Marks a function version callable from GPU device code. This lesson uses the concept in its “Thread hierarchy and memory” example. Example: `__device__ int helper(...)`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-griddim",
+    "cuda-shared-qualifier",
+    "cuda-syncthreads",
+    "cuda-host-qualifier",
+    "cuda-device-qualifier"
   ]
 }

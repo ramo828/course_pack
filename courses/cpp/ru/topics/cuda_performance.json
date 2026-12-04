@@ -1,22 +1,126 @@
 {
   "id": "cpp_cuda_performance_ru",
-  "title": "Измерение и оптимизация",
+  "title": "Измерение и повышение производительности CUDA",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 35,
   "spans": [
     {
       "type": "text",
-      "text": "Цель урока\n",
+      "text": "Сначала измеряйте\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Сначала измерьте решение на CPU, затем сравните с GPU. Для небольших задач передача данных может стоить дороже вычислений. Соседние потоки с соседними адресами повышают эффективность. Профилируйте.\n\n"
+      "text": "Сравнивайте версии CPU и GPU на одинаковых входных данных и проверяйте результат. Уточняйте, включает ли измерение передачу host-device. Для небольших массивов передачи и запуск могут свести выигрыш на нет. Не судите по одному запуску: прогрейте и измерьте несколько повторов.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Улучшайте доступ к памяти\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Warp обычно представляет группу из 32 потоков, планируемых вместе. Если соседние потоки warp обращаются к соседним адресам global-памяти, обращения объединяются в более эффективные транзакции — это coalescing. Расположите индексы так, чтобы соседние потоки читали соседние элементы.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Occupancy — компромисс\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Occupancy — отношение активных warp к максимально возможному числу на multiprocessor. Высокое occupancy не всегда означает более быстрое ядро. Регистры, shared-память, размер блока и ограничения оборудования ограничивают число одновременно размещённых блоков и warp. Сначала найдите узкое место профилировщиком.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Измеряйте время событиями CUDA\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Измерение асинхронного запуска часами CPU часто показывает только время постановки в очередь. События CUDA отмечают начало и конец на временной шкале GPU. Пример измеряет среднее для 100 запусков после прогрева; выделение памяти и передачи не входят в интервал.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_performance_flow",
+      "caption": "Сравнивайте одинаковую работу; event измеряет время GPU, profiler находит узкое место."
+    },
+    {
+      "type": "text",
+      "text": "Измерение времени GPU событиями CUDA\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "cudaEvent_t start{};\ncudaEvent_t stop{};\ncudaEventCreate(&start);\ncudaEventCreate(&stop);\n\n// Warm up first; do not include allocation or host-device copies in this timing.\nkernel<<<grid, block>>>(deviceInput, deviceOutput, count);\ncudaDeviceSynchronize();\ncudaEventRecord(start);\nfor (int repeat = 0; repeat < 100; ++repeat) {\n    kernel<<<grid, block>>>(deviceInput, deviceOutput, count);\n}\ncudaEventRecord(stop);\ncudaEventSynchronize(stop);\n\nfloat milliseconds = 0.0F;\ncudaEventElapsedTime(&milliseconds, start, stop);\nstd::cout << milliseconds / 100.0F << \" ms per launch\\n\";\ncudaEventDestroy(start);\ncudaEventDestroy(stop);",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "Это учебный пример: в реальном приложении проверяйте каждый вызов CUDA и освобождайте ресурсы на всех путях ошибки."
+    },
+    {
+      "type": "text",
+      "text": "Новые важные команды и термины этого урока\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `warp` — Группа обычно из 32 потоков GPU, планируемых вместе для выполнения инструкций. В этом уроке понятие используется в примере «Измерение и повышение производительности CUDA». Пример: `32 threads per warp (NVIDIA)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `объединённый доступ к памяти` — Объединение обращений соседних потоков warp к близким адресам в меньшее число транзакций памяти. В этом уроке понятие используется в примере «Измерение и повышение производительности CUDA». Пример: `lane 0→data[0], lane 1→data[1]`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `occupancy` — Отношение активных warp к максимально поддерживаемому числу на multiprocessor; большее значение не всегда означает ускорение. В этом уроке понятие используется в примере «Измерение и повышение производительности CUDA». Пример: `registers + shared memory limit active blocks`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `событие CUDA` — Объект CUDA, отмечающий точки временной шкалы GPU для измерения работы устройства. В этом уроке понятие используется в примере «Измерение и повышение производительности CUDA». Пример: `cudaEventRecord(start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEvent_t` — Дескриптор события CUDA, отмечающего точку на временной шкале GPU. В этом уроке понятие используется в теме «Измерение и повышение производительности CUDA». Пример: `cudaEvent_t start{};`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventCreate` — Создаёт объект события для использования на временной шкале GPU. В этом уроке понятие используется в теме «Измерение и повышение производительности CUDA». Пример: `cudaEventCreate(&start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventRecord` — Добавляет отметку события в очередь указанного потока CUDA. В этом уроке понятие используется в теме «Измерение и повышение производительности CUDA». Пример: `cudaEventRecord(start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventSynchronize` — Блокирует host до завершения указанного события. В этом уроке понятие используется в теме «Измерение и повышение производительности CUDA». Пример: `cudaEventSynchronize(stop);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventElapsedTime` — Возвращает время в миллисекундах между двумя завершёнными событиями CUDA. В этом уроке понятие используется в теме «Измерение и повышение производительности CUDA». Пример: `cudaEventElapsedTime(&ms, start, stop);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventDestroy` — Освобождает больше не нужный ресурс события CUDA. В этом уроке понятие используется в теме «Измерение и повышение производительности CUDA». Пример: `cudaEventDestroy(start);`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-warp",
+    "cuda-coalescing",
+    "cuda-occupancy",
+    "cuda-event",
+    "cuda-event-type",
+    "cuda-event-create",
+    "cuda-event-record",
+    "cuda-event-synchronize",
+    "cuda-event-elapsed-time",
+    "cuda-event-destroy"
   ]
 }

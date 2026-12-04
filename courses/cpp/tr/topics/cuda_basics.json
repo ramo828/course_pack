@@ -1,33 +1,157 @@
 {
   "id": "cpp_cuda_basics_tr",
-  "title": "Kernel ve CUDA C++ sözdizimi",
+  "title": "CUDA kernel’i ve ilk program",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 40,
   "spans": [
     {
       "type": "text",
-      "text": "Dersin amacı\n",
+      "text": "Kernel’i anla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Kernel, GPU’da çalışan bir işlevdir. `__global__` kernel’i bildirir; CPU onu `<<<grid, block>>>` sözdizimiyle başlatır. Her thread’e indeks ver ve dizi sınırlarını denetle.\n\n"
+      "text": "Kernel, GPU’da çalışan bir işlevdir. `__global__`, host’tan başlatılan kernel’i bildirir. `kernel<<<grid, block>>>(...)` sözdizimi grid’deki blok sayısını ve her bloktaki thread sayısını belirtir. Başlatma eşzamansızdır: CPU çağrıyı sıraya koyar, GPU işi sonra yürütür.\n\n"
     },
     {
       "type": "text",
-      "text": "Örnek\n",
+      "text": "Her thread’e indeks ver\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Tek boyutlu örnekte global indeks `blockIdx.x * blockDim.x + threadIdx.x` formülüdür. `threadIdx.x` blok içindeki thread’i, `blockIdx.x` bloğu, `blockDim.x` blok boyutunu gösterir. Grid ve blok boyutlarını yuvarlarken son blokta fazla thread oluşabilir; bu nedenle kernel içinde `i < count` sınır denetimi gerekir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Host ve device belleği arasında aktar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`cudaMalloc` device belleğinde yer ayırır. `cudaMemcpy` boyut ve yön alır: `cudaMemcpyHostToDevice` host’tan device’a, `cudaMemcpyDeviceToHost` ters yönde kopyalar. Kernel başlatma hatasını `cudaGetLastError`, eşzamansız yürütme hatasını `cudaDeviceSynchronize` sonucu ile denetle. İş bitince device belleğini `cudaFree` ile bırak.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Örneği çalıştır\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Dosyayı `.cu` olarak kaydet ve CUDA derleyicisi (`nvcc`) ile derle. Kod dört elemanı bir artırır; beklenen çıktı `3 5 7 9` olur. Gerçek uygulamada her CUDA çağrısının durumunu denetle ve ayrılan belleği hata yollarında da temizle.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_launch_memory_flow",
+      "caption": "Host belleğinden device belleğine aktarım → kernel başlatma → eşzamanlama ve hata denetimi → sonucu geri aktarma."
+    },
+    {
+      "type": "text",
+      "text": "Tam vektör örneği\n",
       "bold": true
     },
     {
       "type": "code",
       "language": "cuda",
-      "code": "__global__ void addOne(int* values, int count) {\\n    int i = blockIdx.x * blockDim.x + threadIdx.x;\\n    if (i < count) values[i] += 1;\\n}",
+      "code": "#include <cuda_runtime.h>\n#include <iostream>\n\n__global__ void addOne(int* values, int count) {\n    const int i = blockIdx.x * blockDim.x + threadIdx.x;\n    if (i < count) {\n        values[i] += 1;\n    }\n}\n\nint main() {\n    int hostValues[4] = {2, 4, 6, 8};\n    int* deviceValues = nullptr;\n\n    if (cudaMalloc(reinterpret_cast<void**>(&deviceValues), sizeof(hostValues)) != cudaSuccess) {\n        return 1;\n    }\n    if (cudaMemcpy(deviceValues, hostValues, sizeof(hostValues),\n                   cudaMemcpyHostToDevice) != cudaSuccess) {\n        cudaFree(deviceValues);\n        return 1;\n    }\n\n    addOne<<<1, 4>>>(deviceValues, 4);\n    const bool launchOk = cudaGetLastError() == cudaSuccess;\n    const bool runOk = cudaDeviceSynchronize() == cudaSuccess;\n\n    bool copyOk = false;\n    if (launchOk && runOk) {\n        copyOk = cudaMemcpy(hostValues, deviceValues, sizeof(hostValues),\n                            cudaMemcpyDeviceToHost) == cudaSuccess;\n    }\n    cudaFree(deviceValues);\n    if (!launchOk || !runOk || !copyOk) {\n        std::cerr << \"CUDA operation failed\\n\";\n        return 1;\n    }\n    for (int value : hostValues) {\n        std::cout << value << ' ';\n    }\n    std::cout << '\\n';\n}",
       "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Derle ve çalıştır\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "nvcc -std=c++17 -O2 vector_add.cu -o vector_add\n./vector_add",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "Bu bir öğretim örneğidir: gerçek uygulamada her CUDA çağrısının durumunu denetle ve hata durumlarında da tüm kaynakları temizle."
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `__global__` — Host’tan başlatılan ve GPU’da çalışan CUDA kernel işlevini bildirir. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `__global__ void addOne(int* p, int n)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `kernel başlatma sözdizimi` — `<<<grid, block>>>` GPU’da kaç blok ve her blokta kaç thread çalışacağını belirler. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `kernel<<<grid, block>>>(args);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `threadIdx` — Geçerli thread’in kendi bloğundaki indeksini verir. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `threadIdx.x`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `blockIdx` — Geçerli bloğun grid içindeki indeksini verir. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `blockIdx.x`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `blockDim` — Bloğun x/y/z eksenlerindeki thread boyutunu bildirir. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `blockDim.x`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaMalloc` — GPU device belleğinde bayt cinsinden yer ayırır. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `cudaMalloc(reinterpret_cast<void**>(&ptr), bytes)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaMemcpy` — Baytları belirtilen yönde host ve device belleği arasında kopyalar. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `cudaMemcpy(dst, src, bytes, cudaMemcpyHostToDevice)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaMemcpyHostToDevice` — `cudaMemcpy` için host belleğinden GPU device belleğine kopyalama yönüdür. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `cudaMemcpyHostToDevice`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaMemcpyDeviceToHost` — `cudaMemcpy` için GPU device belleğinden host belleğine kopyalama yönüdür. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `cudaMemcpyDeviceToHost`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaFree` — Daha önce `cudaMalloc` ile ayrılan device belleğini serbest bırakır. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `cudaFree(devicePtr)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaDeviceSynchronize` — Host’u bloke eder; önceden sıraya alınmış device işlerinin bitmesini bekler ve yürütme hatası döndürebilir. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `cudaDeviceSynchronize()`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaGetLastError` — En son CUDA başlatma hatasını döndürür ve thread’e özgü hata durumunu sıfırlar. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `cudaGetLastError() == cudaSuccess`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaSuccess` — CUDA işleminin başarılı olduğunu belirten durum değeridir. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `status == cudaSuccess`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `reinterpret_cast` — İlişkisiz pointer türünü açıkça dönüştürür; yalnız API’nin gerektirdiği uyumlu dönüşümde dikkatle kullanılmalıdır. Bu derste bu kavram “CUDA kernel’i ve ilk program” örneğinde kullanılır. Örnek: `reinterpret_cast<void**>(&devicePtr)`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-global",
+    "cuda-launch",
+    "cuda-threadidx",
+    "cuda-blockidx",
+    "cuda-blockdim",
+    "cuda-malloc",
+    "cuda-memcpy",
+    "cuda-memcpy-h2d",
+    "cuda-memcpy-d2h",
+    "cuda-free",
+    "cuda-device-sync",
+    "cuda-get-last-error",
+    "cuda-success",
+    "cpp-reinterpret-cast"
   ]
 }

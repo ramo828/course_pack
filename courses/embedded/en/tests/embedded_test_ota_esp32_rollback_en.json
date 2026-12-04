@@ -14,7 +14,7 @@
         "For safer ESP32 updates, flash can hold the running application and another app slot."
       ],
       "answer": "For safer ESP32 updates, flash can hold the running application and another app slot.",
-      "explanation": "For safer ESP32 updates, flash can hold the running application and another app slot."
+      "explanation": "Why: If it cannot start correctly, the bootloader can return to the previous working slot."
     },
     {
       "id": "q2",
@@ -28,7 +28,7 @@
         "The first setup still needs USB: install a sketch with Wi-Fi and OTA support over the cable, then later uploads can use the network."
       ],
       "answer": "The new image is written to the inactive slot",
-      "explanation": "The new image is written to the inactive slot"
+      "explanation": "Why: `esp_ota_get_running_partition()` finds the active slot; `ESP_OTA_IMG_PENDING_VERIFY` means the new image is still on trial."
     },
     {
       "id": "q3",
@@ -42,7 +42,7 @@
         "OTA makes remote maintenance easier, but the device needs a safe recovery path if power or connectivity fails."
       ],
       "answer": "after reboot, the device performs basic health checks.",
-      "explanation": "after reboot, the device performs basic health checks."
+      "explanation": "Why: Call `confirmPendingImage(true)` only after essential health checks pass; `false` requests rollback and reboot."
     },
     {
       "id": "q4",
@@ -56,7 +56,7 @@
         "The key difference is how firmware reaches the board: USB/serial needs a computer and cable nearby"
       ],
       "answer": "If they pass, the new image is confirmed.",
-      "explanation": "If they pass, the new image is confirmed."
+      "explanation": "Why: The new image is written to the inactive slot; after reboot, the device performs basic health checks."
     }
   ]
 }

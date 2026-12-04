@@ -1,22 +1,131 @@
 {
   "id": "cpp_cuda_sync_libraries_az",
-  "title": "Sinxronizasiya və atomik əməliyyatlar",
+  "title": "Sinxronizasiya, atomik əməliyyatlar və kitabxanalar",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 38,
   "spans": [
     {
       "type": "text",
-      "text": "Dərsin məqsədi\n",
+      "text": "Yarış şəraitini tanı\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Thread-lər eyni dəyəri dəyişəndə yarış yarana bilər. `atomicAdd` ortaq yeniləməni qoruyur; `__syncthreads()` yalnız eyni blokdakı thread-ləri sinxronlaşdırır. Hazır kitabxanaları və profiling nəticələrini yoxla.\n\n"
+      "text": "Bir neçə thread eyni yaddaş ünvanını eyni vaxtda yeniləyirsə, nəticə icra sırasından asılı ola bilər. Bu, data race-dir. Histogramda çox thread eyni sayğacı artıra bildiyinə görə sadə `bins[bin]++` təhlükəsiz deyil; `atomicAdd` həmin yaddaş yeniləməsini atomik edir. Atomik əməliyyatlar toqquşanda ləngiyə bilər. Kernel-i başlatmazdan əvvəl bütün sayğacları sıfırlayın; əks halda nəticələr müəyyən edilməmiş başlanğıc dəyərlərindən asılı olacaq.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Sinxronizasiyanın sərhədini anla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Əvvəlki dərsdəki `__syncthreads()` yalnız eyni blokun thread-lərini gözlədir. Bütün grid üçün hər yerdə istifadə edilə bilən ümumi baryer deyil. Bloklar arasında nəticə ötürmək üçün kernel mərhələlərini ayır, uyğun atomik əməliyyat seç və ya device-wide sinxronizasiya et; lazımsız qlobal gözləmələrdən qaç.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stream ilə işi növbəyə qoy\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "CUDA stream-i ardıcıllığı qorunan əməliyyatlar növbəsidir. Eyni stream-də köçürmə, kernel və nəticə köçürməsi verilən sıra ilə gedir; host isə asinxron əməliyyat bitənə qədər başqa iş görə bilər. Host buffer-larının əməliyyat bitənədək dəyişdirilməməsi vacibdir. Köçürmə və hesablama işlərinin etibarlı üst-üstə düşməsi üçün page-locked (pinned) host yaddaşı lazımdır; adi, kilidlənməmiş pageable host buffer-lər müvəqqəti köçürülə və ya əməliyyatı bloklaya bilər. Stream-lər arasında real paralellik hardware və resurslardan asılıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Əvvəl kitabxanaya bax\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Matrix hasilı üçün cuBLAS, Fourier çevrilməsi üçün cuFFT, ümumi C++ parallel alqoritmləri üçün Thrust kimi kitabxanalar optimallaşdırılmış hazır əməliyyatlar verir. Xüsusi kernel yazmaqdan əvvəl giriş-çıxış formatını, dəqiqliyi və performansı ölç; hazır kitabxana həm daha etibarlı, həm də daha sürətli ola bilər.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_atomic_stream_flow",
+      "caption": "Atomik əməliyyat eyni sayğacın yenilənməsini qoruyur; stream köçürmə və kernel ardıcıllığını saxlayır."
+    },
+    {
+      "type": "text",
+      "text": "Təhlükəsiz histogram və stream\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "__global__ void histogram(const int* input, unsigned int* bins, int count) {\n    const int index = blockIdx.x * blockDim.x + threadIdx.x;\n    if (index < count) {\n        const int bin = input[index];\n        if (0 <= bin && bin < 16) {\n            atomicAdd(&bins[bin], 1U);\n        }\n    }\n}\n\n// A single stream can order transfers and a kernel.\ncudaStream_t stream{};\ncudaStreamCreate(&stream);\ncudaMemcpyAsync(deviceInput, hostInput, bytes,\n                cudaMemcpyHostToDevice, stream);\nkernel<<<grid, block, 0, stream>>>(deviceInput, deviceOutput, count);\ncudaMemcpyAsync(hostOutput, deviceOutput, bytes,\n                cudaMemcpyDeviceToHost, stream);\ncudaStreamSynchronize(stream);\ncudaStreamDestroy(stream);",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "Öyrənmə nümunəsidir: praktik tətbiqdə hər CUDA çağırışının statusunu yoxla və bütün resursları səhv baş verəndə də təmizlə."
+    },
+    {
+      "type": "text",
+      "text": "Bu dərsdə ilk dəfə rast gəlinən vacib komutlar / terminlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `atomicAdd` — Dəyəri bölünməz atomik addımla artırır və uyğun ortaq yazı yarışının qarşısını alır. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” nümunəsində istifadə olunur. Nümunə: `atomicAdd(&bins[bin], 1U);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA stream` — Əməliyyatların ardıcıllığını qoruyan CUDA növbəsidir; eyni stream-də köçürmə və kernel sırası saxlanır. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” nümunəsində istifadə olunur. Nümunə: `cudaStream_t stream{};`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaMemcpyAsync` — Axınla əlaqəli yaddaş köçürməsini host-u dərhal gözlətmədən növbəyə qoyur; üst-üstə düşmə buffer və hardware şərtlərindən asılıdır. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” nümunəsində istifadə olunur. Nümunə: `cudaMemcpyAsync(dst, src, bytes, kind, stream)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStreamSynchronize` — Host-u göstərilən stream-dəki əvvəlki işlər tamamlanana qədər gözlədir. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” nümunəsində istifadə olunur. Nümunə: `cudaStreamSynchronize(stream)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA optimallaşdırılmış kitabxanası` — cuBLAS, cuFFT və Thrust kimi yoxlanmış, hardware üçün optimallaşdırılmış hazır əməliyyatlar təqdim edir. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” nümunəsində istifadə olunur. Nümunə: `cublasSgemm(...)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `pinned host yaddaşı` — Əməliyyat sisteminin RAM səhifələrini başqa yerə köçürməsinə mane olan host yaddaşıdır; asinxron köçürməni və kopyalama ilə GPU hesablamasının üst-üstə düşməsini dəstəkləyir. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” nümunəsində istifadə olunur. Nümunə: `cudaMemcpyAsync` üçün ayrılmış pinned host buffer-ları\n"
+    },
+    {
+      "type": "text",
+      "text": "- `data race` — Bir neçə thread eyni yaddaşı sinxronizasiya olmadan dəyişəndə nəticənin icra sırasından asılı qalmasıdır. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” mövzusunda istifadə olunur. Nümunə: İki thread eyni `bins[0]` sayğacını artırır\n"
+    },
+    {
+      "type": "text",
+      "text": "- `pageable host yaddaşı` — Əməliyyat sisteminin köçürə biləcəyi adi host RAM yaddaşıdır; CUDA onu əlavə mərhələdə sabitləyə bilər və bu, əməliyyatı bloklaya bilər. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” mövzusunda istifadə olunur. Nümunə: adi, kilidlənməmiş host buffer-i\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStreamCreate` — CUDA əməliyyatlarını ardıcıllıqla növbəyə qoymaq üçün stream yaradır. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” mövzusunda istifadə olunur. Nümunə: `cudaStreamCreate(&stream);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStreamDestroy` — İş tamamlandıqdan sonra stream obyektini azad edir. Bu dərsdə bu anlayış “Sinxronizasiya, atomik əməliyyatlar və kitabxanalar” mövzusunda istifadə olunur. Nümunə: `cudaStreamDestroy(stream);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaStream_t` — CUDA stream-i təmsil edən və əməliyyatların sırasını qorumaq üçün istifadə olunan tutacaq tipidir. Bu dərsdə nümunədə istifadə olunur. Nümunə: `cudaStream_t stream{};`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-atomic-add",
+    "cuda-stream",
+    "cuda-memcpy-async",
+    "cuda-stream-sync",
+    "cuda-library",
+    "cuda-pinned-host-memory",
+    "cuda-data-race",
+    "cuda-pageable-host-memory",
+    "cuda-stream-create",
+    "cuda-stream-destroy",
+    "cuda-stream-type"
   ]
 }

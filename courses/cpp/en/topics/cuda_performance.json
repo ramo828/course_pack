@@ -1,22 +1,126 @@
 {
   "id": "cpp_cuda_performance_en",
-  "title": "Measure and optimize performance",
+  "title": "Measure and improve CUDA performance",
   "difficulty": "advanced",
   "testId": null,
   "sources": [
     "https://www.geeksforgeeks.org/cpp/cuda-tutorial/",
-    "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html"
   ],
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 35,
   "spans": [
     {
       "type": "text",
-      "text": "Lesson goal\n",
+      "text": "Measure before optimizing\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Measure a CPU baseline, then compare the GPU version. For small jobs, transfers can cost more than computation. Neighboring threads accessing neighboring addresses can improve memory access. Profile first.\n\n"
+      "text": "Compare CPU and GPU versions using the same input and verified result. State whether timing includes host-device transfers. For small arrays, transfers and launch overhead can erase any gain. Do not judge from one run: warm up and measure repeated launches.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Improve memory access\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A warp is usually a group of 32 threads scheduled together. When neighboring threads in a warp access neighboring global-memory addresses, accesses can be combined into more efficient transactions; this is coalescing. Arrange indices so adjacent threads touch adjacent elements.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Occupancy is a trade-off\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Occupancy is the ratio of active warps to the maximum supported on a multiprocessor. Higher occupancy does not always mean a faster kernel. Register use, shared memory, block size, and hardware limits constrain resident blocks and warps. Profile the bottleneck before changing launch settings.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Time work with CUDA events\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Timing an asynchronous launch with a CPU clock often measures only enqueue time. CUDA events mark start and stop points on the GPU timeline. The example measures the average of 100 launches after warm-up; allocation and transfers are intentionally outside the timed interval.\n\n"
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_cuda_performance_flow",
+      "caption": "Compare equivalent work; events measure GPU time and a profiler reveals the bottleneck."
+    },
+    {
+      "type": "text",
+      "text": "Measure GPU time with CUDA events\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cuda",
+      "code": "cudaEvent_t start{};\ncudaEvent_t stop{};\ncudaEventCreate(&start);\ncudaEventCreate(&stop);\n\n// Warm up first; do not include allocation or host-device copies in this timing.\nkernel<<<grid, block>>>(deviceInput, deviceOutput, count);\ncudaDeviceSynchronize();\ncudaEventRecord(start);\nfor (int repeat = 0; repeat < 100; ++repeat) {\n    kernel<<<grid, block>>>(deviceInput, deviceOutput, count);\n}\ncudaEventRecord(stop);\ncudaEventSynchronize(stop);\n\nfloat milliseconds = 0.0F;\ncudaEventElapsedTime(&milliseconds, start, stop);\nstd::cout << milliseconds / 100.0F << \" ms per launch\\n\";\ncudaEventDestroy(start);\ncudaEventDestroy(stop);",
+      "showCopyButton": true
+    },
+    {
+      "type": "tip",
+      "text": "This is a teaching example: check every CUDA call and release all resources on every error path in production code."
+    },
+    {
+      "type": "text",
+      "text": "Important commands / terms introduced for the first time in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "- `warp` — A group of usually 32 GPU threads scheduled together to execute instructions. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `32 threads per warp (NVIDIA)`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `coalesced memory access` — Combines nearby memory accesses from threads in a warp into fewer memory transactions. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `lane 0→data[0], lane 1→data[1]`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `occupancy` — The ratio of active warps to the maximum supported on a multiprocessor; higher is not automatically faster. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `registers + shared memory limit active blocks`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `CUDA event` — A CUDA object that marks points on the GPU timeline for measuring device work. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `cudaEventRecord(start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEvent_t` — A CUDA event handle used to mark a point on the GPU timeline. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `cudaEvent_t start{};`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventCreate` — Creates an event object that can be used on the GPU timeline. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `cudaEventCreate(&start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventRecord` — Queues an event marker in the specified CUDA stream. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `cudaEventRecord(start);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventSynchronize` — Blocks the host until the specified event has completed. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `cudaEventSynchronize(stop);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventElapsedTime` — Returns the elapsed time in milliseconds between two completed CUDA events. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `cudaEventElapsedTime(&ms, start, stop);`\n"
+    },
+    {
+      "type": "text",
+      "text": "- `cudaEventDestroy` — Releases a CUDA event resource that is no longer needed. This lesson uses the concept in its “Measure and improve CUDA performance” example. Example: `cudaEventDestroy(start);`\n"
     }
+  ],
+  "firstUseTerms": [
+    "cuda-warp",
+    "cuda-coalescing",
+    "cuda-occupancy",
+    "cuda-event",
+    "cuda-event-type",
+    "cuda-event-create",
+    "cuda-event-record",
+    "cuda-event-synchronize",
+    "cuda-event-elapsed-time",
+    "cuda-event-destroy"
   ]
 }
