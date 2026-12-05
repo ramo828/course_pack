@@ -26,6 +26,10 @@ localized into Azerbaijani, Turkish, English, and Russian.
 
 ## Course-history photographs
 
+- `course_photo_guido_van_rossum.jpg`: Daniel Stroud, [Wikimedia
+  Commons](https://commons.wikimedia.org/wiki/File:Guido-portrait-2014.jpg),
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The image is
+  unchanged.
 - `course_photo_eniac.jpg`: U.S. Army (`USGov-Military-Army`), [Wikimedia
   Commons](https://commons.wikimedia.org/wiki/File:Eniac_Aberdeen.jpg),
   public domain as a U.S. federal government work. The image is unchanged.
@@ -41,6 +45,17 @@ localized into Azerbaijani, Turkish, English, and Russian.
 The corresponding C and C++ history lessons retain the creator, license, and
 source link alongside each image.
 
+## Networking-history map
+
+- File: `arpanet_geographic_map_may_1977.png`
+- Source: [Wikimedia Commons — ARPANET geographic map, May 1977](https://commons.wikimedia.org/wiki/File:Arpanet-geographic-map-may-1977-diagram.png)
+- Creator: Defense Advanced Research Projects Agency (DARPA)
+- License: Public domain as a U.S. federal government work.
+- Changes: None; distributed as a 1000 × 700 pixel PNG.
+
+The networking history lesson includes the source and public-domain status in
+its image span.
+
 ## Electronics-components photograph
 
 - File: `electronics_components_ivan2010.jpg`
@@ -53,8 +68,7 @@ The lesson image span includes the creator, license, and source URL.
 
 ## Microsoft Fluent Emoji illustrations
 
-The following unmodified 3D illustrations are included in the course-entry
-lessons:
+The following unmodified 3D illustrations remain bundled with the course pack:
 
 | File | Subject | Lesson group |
 | --- | --- | --- |
@@ -71,10 +85,36 @@ lessons:
 - License: MIT; the complete license notice is in
   [`LICENSES/Fluent-UI-Emoji-MIT.txt`](./LICENSES/Fluent-UI-Emoji-MIT.txt).
 - Individual source paths are under `assets/<emoji>/3D/` in the upstream
-  repository. The files are distributed unchanged.
+  repository. The files are distributed unchanged. They are no longer used as
+  substitutes for lesson-specific imagery in the active course entries.
 ## Original history and Arduino IDE illustrations
 
 - Files: `course_story_{c,cpp,python,rust,arduino,networking,sql}_{az,tr,en,ru}.png` and `arduino_ide_setup_{az,tr,en,ru}.png`.
 - Creator: CodeSprout course materials team; generated specifically for these lessons on 2026-12-04.
 - License: original educational diagrams; no third-party photographs or artwork are embedded.
-- Text facts are sourced in the corresponding localized lesson JSON files.
+- The localized course-history diagrams are used across every catalog-indexed
+  topic as historical context. Text facts and external sources are recorded in
+  the corresponding localized lesson JSON files.
+
+## Topic-specific lesson diagrams
+
+- Files: `lesson_visual_<course>_<topic-hash>_<locale>.png`.
+- Coverage: every published lesson that did not already contain an image or
+  diagram now has a localized, topic-specific schematic. The diagrams use
+  original shapes and labels to explain concepts such as data flow, memory,
+  collections, functions, branching, classes, files, and parallel work.
+- Creator: CodeSprout course materials team.
+- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Source: [CodeSprout project](https://github.com/ramo828/CodeSprout).
+- No third-party artwork or photographs are embedded in these diagrams.
+
+All lesson image spans include descriptive alt text and captions. Their
+creator, license, license URL, and source URL are recorded in the lesson JSON
+so the app can display the attribution beside the image.
+
+## Existing original educational diagrams
+
+The original CodeSprout illustrations `course_visual_*.png` and
+`python_name_binding.png` are also licensed under CC BY 4.0 and attributed to
+the CodeSprout course materials team in each lesson. Microsoft Fluent Emoji
+files remain unchanged and retain their upstream MIT license and source link.
