@@ -11,6 +11,14 @@ field in `meta.json` points to this JSON file; entries include an ISO-formatted
 release date and localized titles, summaries, and change lists for display
 during course updates and on the app's About screen.
 
+Before publishing a pack update, run
+`python3 tools/generate_delta_manifest.py` from this repository. It validates
+the pack version and channel, then writes a SHA-256 and size manifest for every
+tracked or non-ignored content file. The app uses that manifest to transfer
+only changed files; do not edit the generated `delta-manifest.json` by hand.
+The first install and branches without this manifest continue to use the full
+GitHub archive.
+
 The catalog is the source of truth for published courses. Arduino, ESP32,
 FreeRTOS, and IoT material is organized as one embedded-systems curriculum;
 the separate top-level course directories are legacy content and are not

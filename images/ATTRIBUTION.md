@@ -41,8 +41,16 @@ localized into Azerbaijani, Turkish, English, and Russian.
   Commons](https://commons.wikimedia.org/wiki/File:Bjarne-stroustrup.jpg),
   [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). The image is
   unchanged.
+- `course_photo_massimo_banzi.jpg`: liftconferencephotos (photograph by Ivo
+  Näpflin), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Massimo_Banzi_(8457266089).jpg),
+  [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The image is
+  unchanged.
+- `course_photo_don_chamberlin.jpg`: Dicklyon, [Wikimedia
+  Commons](https://commons.wikimedia.org/wiki/File:Don_Chamberlin.jpg),
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The image
+  is unchanged.
 
-The corresponding C and C++ history lessons retain the creator, license, and
+The C, C++, Arduino, and SQL introductions retain the creator, license, and
 source link alongside each image.
 
 ## Networking-history map
