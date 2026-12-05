@@ -1,172 +1,103 @@
 {
   "id": "embedded_arduino_arduino_analog_pwm_ru",
-  "title": "ADC, PWM и аналоговый ввод",
+  "title": "ADC и PWM: от показания датчика к яркости LED",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_arduino_analog_pwm_ru",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/"
   ],
-  "estimatedMinutes": 18,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Ситуация: ADC и PWM: от показания датчика к яркости LED\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Цель урока — применить тему «ADC, PWM и аналоговый ввод» в программе или устройстве. Основной принцип: Коэффициент заполнения PWM задаёт долю времени высокого уровня. В проекте следуйте рекомендации: Используйте диапазон ADC из документации платы и калибруйте показания.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ВОПРОС: Что сделает этот пример? Сначала предположите результат.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР КОДА\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int sensorPin = A0;\nconst int ledPin = LED_BUILTIN;\nvoid setup() { pinMode(ledPin, OUTPUT); }\nvoid loop() {\n    int raw = analogRead(sensorPin);\n    int level = map(raw, 0, 1023, 0, 255);\n    analogWrite(ledPin, constrain(level, 0, 255));\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Яркость PWM зависит от показания A0; диапазон ADC и поведение PWM зависят от платы.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "ОСНОВНОЕ ОБЪЯСНЕНИЕ\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ADC преобразует напряжение в число с диапазоном и точностью, зависящими от MCU. PWM модулирует цифровой выход, но не всегда является настоящим DAC.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "РАЗБОР ВАЖНЫХ СТРОК\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Ключевая строка: `int raw = analogRead(sensorPin);`\nЧто она делает: Коэффициент заполнения PWM задаёт долю времени высокого уровня.\nЗачем она нужна: Используйте диапазон ADC из документации платы и калибруйте показания.\nЕсли пропустить или изменить: Не подключайте 5 В напрямую ко входу ADC 3,3 В; проверьте пределы платы.\n\n",
-      "size": 16
+      "text": "Датчик света выдаёт низкое значение в темноте и высокое на свету; этим значением нужно управлять яркостью LED. Измерение входа и управление выходом — разные преобразования: ADC оцифровывает напряжение, а PWM меняет длительность уровня HIGH на цифровом выводе.\n\n"
     },
     {
       "type": "detail",
-      "title": "Типичная ошибка",
-      "text": "Не подключайте 5 В напрямую ко входу ADC 3,3 В; проверьте пределы платы."
-    },
-    {
-      "type": "text",
-      "text": "ЗАПОМНИТЕ\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Коэффициент заполнения PWM задаёт долю времени высокого уровня.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Полезный совет",
-      "text": "Используйте диапазон ADC из документации платы и калибруйте показания."
-    },
-    {
-      "type": "text",
-      "text": "ВТОРОЙ ПРАКТИЧЕСКИЙ ПРИМЕР\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int pin = LED_BUILTIN;\nvoid setup() { pinMode(pin, OUTPUT); }\nvoid loop() { analogWrite(pin, 128); delay(500); analogWrite(pin, 0); delay(500); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "РЕЗУЛЬТАТ ВТОРОГО ПРИМЕРА\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Яркость PWM зависит от аналогового входа; разрешение ADC, выводы PWM и диапазон зависят от платы.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Важная деталь",
-      "text": "PWM модулирует цифровой выход, но не всегда является настоящим DAC."
-    },
-    {
-      "type": "warning",
-      "title": "Внимание",
-      "text": "Не подключайте 5 В напрямую ко входу ADC 3,3 В; проверьте пределы платы."
+      "title": "Ментальная модель",
+      "text": "PWM может не создавать настоящее аналоговое напряжение: вывод быстро переключается между HIGH и LOW. Duty cycle — доля периода, в течение которой сигнал HIGH. LED реагирует на среднюю энергию; диапазоны и выводы ADC/PWM зависят от платы."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Данные датчика обрабатываются в MCU и при необходимости передаются шлюзу и сетевому сервису.",
-      "alt": "Данные датчика обрабатываются в MCU и при необходимости передаются шлюзу и сетевому сервису."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "arduino_arduino_analog_pwm_model_ru",
+      "caption": "датчик → analogRead (0…1023) → сопоставление (0…255) → duty cycle PWM → яркость LED.",
+      "alt": "датчик → analogRead (0…1023) → сопоставление (0…255) → duty cycle PWM → яркость LED."
     },
     {
       "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Этап 1: сопоставь диапазоны\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconst int ledPin = 9; // PWM вывод UNO\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const int duty = map(raw, 0, 1023, 0, 255);\n  analogWrite(ledPin, duty);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Сначала считай ADC, затем линейно сопоставь диапазон UNO 0–1023 с PWM 0–255. Это сопоставление не является физической единицей, оно лишь связывает две числовые шкалы.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: ограничь выход\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconst int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const int bounded = constrain(raw, 0, 1023);\n  const int duty = map(bounded, 0, 1023, 0, 255);\n  analogWrite(ledPin, duty);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "В примере для UNO управляй поддерживающим PWM выводом D9 через `analogWrite()`. Низкое показание даёт меньший duty cycle, высокое — более длительный уровень HIGH. На ESP32 и других платах канал, частота и диапазон PWM могут отличаться.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Подключай LED через последовательный резистор. Не путай PWM с DAC: осциллограф покажет импульсы; другой схеме может понадобиться фильтр, чтобы получить среднее напряжение."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Если период PWM равен 1 мс, а уровень HIGH длится 250 мкс, чему равен duty cycle? Какое это примерно значение на шкале UNO analogWrite 0–255?"
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Подключай LED через последовательный резистор. Не путай PWM с DAC: осциллограф покажет импульсы; другой схеме может понадобиться фильтр, чтобы получить среднее напряжение."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "1. Считывай ADC в пределах, указанных для платы.\n2. Явно сопоставляй сырую шкалу ADC с диапазоном PWM.\n3. Используй вывод с поддержкой PWM на целевой плате.\n4. Помни: PWM — последовательность импульсов, а не напряжение DAC.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM (широтно-импульсная модуляция) — Способ управления цифровым выходом через изменение длительности HIGH и LOW в периоде.\nDuty cycle — Процент периода PWM, в течение которого сигнал находится в HIGH.\nDAC — Цифро-аналоговый преобразователь, переводящий код в аналоговое напряжение.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
-  "firstUseTerms": []
+  "visual_description": "датчик → analogRead (0…1023) → сопоставление (0…255) → duty cycle PWM → яркость LED.",
+  "firstUseTerms": [
+    "embedded-pwm",
+    "embedded-duty-cycle",
+    "embedded-dac"
+  ]
 }

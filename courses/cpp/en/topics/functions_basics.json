@@ -6,159 +6,105 @@
   "sources": [
     "https://en.cppreference.com/w/cpp/language/functions",
     "https://en.cppreference.com/w/cpp/language/overload_resolution",
-    "https://eel.is/c++draft/",
-    "https://www.stroustrup.com/bs_faq.html#history"
+    "https://eel.is/c++draft/dcl.fct.default",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rf-in"
   ],
-  "estimatedMinutes": 20,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "detail",
-      "title": "Bridge from the previous unit",
-      "text": "We just covered “C++ Basics”. Now we move to “Functions” because functions let you reuse operations instead of repeating them."
+      "title": "Scenario",
+      "text": "A sensor report calculates areas and records a new peak reading. Repeating formulas invites inconsistent fixes; a function gives each operation one contract and makes any caller-visible change explicit."
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "A function call passes arguments to parameters and receives a return value. Overload resolution chooses among same-named functions using the argument types and conversions; a default argument only supplies an omitted parameter. A reference parameter aliases the caller's object: `const T&` permits reading without copying, while `T&` can mutate it."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_cpp_functions",
+      "caption": "argument types → overload resolution → selected function\ncaller object ── reference parameter ──→ visible mutation",
+      "alt": "argument types → overload resolution → selected function\ncaller object ── reference parameter ──→ visible mutation"
     },
     {
       "type": "text",
-      "text": "LESSON GOAL\n",
+      "text": "Stage 1 · Let types select the operation\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Learn C++ overloads, default arguments, and reference parameters.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "EXPLANATION\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "A function defines a call contract through its parameter and return types. Overloading uses one name with different parameter lists; the argument types select an overload. A default argument supplies an omitted parameter. A reference parameter lets a function modify the caller’s object.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Predict the output.\n"
+      "text": "Start with two related area operations. `area(3)` is an exact match for the integer overload; `area(3.0)` selects the floating-point overload. Its default height is used only when the second argument is omitted.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) { return width * height; }\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << '\\n';\n}",
+      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) {\n    return width * height;\n}\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << ' '\n              << area(3.0, 2.0) << '\\n';\n}",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "OUTPUT\n",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "9 3",
+      "code": "9 3 6",
       "showCopyButton": false
     },
     {
       "type": "text",
-      "text": "Argument types select an overload; a reference parameter can change the caller’s value.\n\n"
-    },
-    {
-      "type": "diagram",
-      "id": "cpp_functions_basics_diagram",
-      "caption": "Argument type → overload selection → result",
-      "alt": "Argument type → overload selection → result"
-    },
-    {
-      "type": "detail",
-      "title": "Common mistake",
-      "text": "`area(3)` selects the integer overload, while `area(3.0)` selects the double overload. A default argument is applied after a viable overload is selected."
-    },
-    {
-      "type": "tip",
-      "title": "Remember",
-      "text": "Keep overloads distinguishable and account for reference-parameter side effects."
+      "text": "Stage 2 · Make mutation explicit\n",
+      "bold": true
     },
     {
       "type": "text",
-      "text": "SECOND EXAMPLE\n",
-      "bold": true
+      "text": "Now make the read-only input and the changed output visible in the function signature. The reading binds to `const int&`; `peak` binds to `int&`, so the function updates the caller's existing variable rather than a copy.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n\nvoid increment(int& value) { ++value; }\n\nint main() {\n    int value = 7;\n    increment(value);\n    std::cout << value << '\\n';\n}",
+      "code": "#include <iostream>\n\nvoid record_peak(const int& reading, int& peak) {\n    if (reading > peak) {\n        peak = reading;\n    }\n}\n\nint main() {\n    int peak = 18;\n    const int reading = 21;\n    record_peak(reading, peak);\n    std::cout << peak << '\\n';\n}",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "OUTPUT\n",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "8",
+      "code": "21",
       "showCopyButton": false
     },
     {
       "type": "warning",
-      "title": "Safety note",
-      "text": "Accept large objects that should not change through `const` references; make mutation explicit with a non-const reference. Never return a reference to a local object."
+      "title": "Edge case and common mistake",
+      "text": "`int&` must bind to a modifiable lvalue, so `record_peak(reading, 0)` is invalid for the second parameter. Do not return a reference to a local variable: that object is destroyed when the function exits. For small scalar inputs, pass-by-value is usually simpler than a reference."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Predict the three `area` results before compiling. Then change `peak` to a by-value parameter: does the printed caller variable still change? Explain the difference using the function signature."
     },
     {
       "type": "text",
-      "text": "SUMMARY\nUse overloads for related forms of one operation. Reference parameters can change caller state, so make that side effect clear in the API.\n"
-    },
-    {
-      "type": "text",
-      "text": "BUILD COMMAND\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic functions.cpp -o functions && ./functions",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "`inline` allows a function definition in a header included by multiple source files. It does not force call-site substitution; it permits the matching definitions under the One Definition Rule.\n"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "inline int twice(int value) { return 2 * value; }\n",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_cpp_en.png",
-      "alt": "History and purpose of the CPP course",
-      "caption": "Development timeline for CPP",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Practical rules\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `C++ function overloading` — The mechanism for using one function name with different parameter lists. Used here: The `int area(int); double area(double);` line shows the role of `C++ function overloading` in the “Functions, overloads, and reference parameters” example. Example:`int area(int); double area(double);`.\n- `inline function` — Allows a small function definition to appear in a header included by multiple translation units; it does not force the compiler to inline a call. Used here: The `inline int twice(int n) { return 2 * n; }` line shows the role of `inline function` in the “Functions, overloads, and reference parameters” example. Example:`inline int twice(int n) { return 2 * n; }`.\n- `default argument` — Supplies a parameter value when the caller omits that argument. Used here: Learn C++ overloads, default arguments, and reference parameters. Example: “Learn C++ overloads, default arguments, and reference parameters.”.\n- `C++ reference` — Another name for an existing object; unlike a pointer, a reference must be bound when created. Used here: The `int& ref = value;` line shows the role of `C++ reference` in the “Functions, overloads, and reference parameters” example. Example:`int& ref = value;`.\n",
-      "size": 16
+      "text": "1. Use distinct overloads only for related operations with clear type-based selection.\n2. A default argument is not a separate overload.\n3. Prefer `const T&` for large read-only objects.\n4. Use `T&` only when changing the caller's object is intentional.\n5. Never return a reference to a local object.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Function overload` — Same-named functions with different parameter lists. The argument type selects the area operation. Example: `int area(int); double area(double, double = 1.0);`.\n`Overload resolution` — The compiler ranks viable overloads and selects the best match for a call. `area(3)` prefers the exact integer match over a conversion. Example: `area(3)`.\n`Default argument` — A value used when a caller omits a corresponding argument. The height defaults to 1.0 only for the two-parameter overload. Example: `area(3.0)`.\n`Reference parameter` — A parameter bound to an existing caller object rather than a separate copy. `peak` changes in the caller because it is passed as `int&`. Example: `void update(int& value)`.\n`Const reference parameter` — A reference that avoids copying while preventing mutation through that parameter. The sensor reading is read-only inside `record_peak`. Example: `const int& reading`.\n"
     }
   ],
   "firstUseTerms": [
     "cpp-function-overload",
-    "cpp-inline",
+    "cpp-overload-resolution",
     "cpp-default-argument",
-    "reference-cpp"
+    "cpp-reference-parameter",
+    "cpp-const-reference-parameter"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "argument types → overload resolution → selected function\ncaller object ── reference parameter ──→ visible mutation"
 }

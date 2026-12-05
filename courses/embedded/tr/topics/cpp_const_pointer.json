@@ -1,66 +1,103 @@
 {
   "id": "embedded_cpp_const_pointer_tr",
-  "title": "const ve constexpr: değişmez değerler ve işaretçiler",
+  "title": "const ve constexpr: değişmez erişim ve işaretçiler",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/language/cv.html",
-    "https://en.cppreference.com/w/cpp/language/constexpr.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/language/constexpr.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`const`, o erişim yolu üzerinden değerin değiştirilmesini kısıtlar; hedef nesnenin kendisini mutlaka değişmez yapmaz. `const int* p` başka bir adrese atanabilir, ancak değer `p` üzerinden değiştirilemez. Hedef nesnenin kendisi `const` değilse başka bir const olmayan erişim yolu üzerinden değiştirilebilir. `int* const p` için adres sabittir; hedef nesne `const` değilse `p` üzerinden değeri değiştirilebilir. `const int* const p` ile bu iki işlem de `p` üzerinden yapılamaz. Bir `constexpr` değişken sabit ifade ile başlatılmalı ve sabit ifade gereken yerlerde kullanılabilir.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Arduino.h>\n\nint reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 600;\n  Serial.println(*fixedReadOnly);\n}\n\nvoid loop() {}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Önemli not",
-      "text": "Yıldızın (`*`) hangi tarafında `const` olduğuna dikkat edin. İşaretçi hedef nesnenin ömründen uzun yaşamamalıdır; sabit değeri işaretçi üzerinden değiştirmeyin."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Temel adımlar: const ve constexpr: değişmez değerler ve işaretçiler",
-      "nodes": [
-        "Nesne",
-        "İşaretçi",
-        "const kuralı",
-        "İzin verilen işlem"
-      ],
-      "alt": "Temel adımlar: const ve constexpr: değişmez değerler ve işaretçiler"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: const ve constexpr: değişmez erişim ve işaretçiler\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "ADC’den gelen ölçümü bir işlev yalnızca okumalı, başka bir bölüm ise kalibre etmelidir. `const`, hangi erişim yolundan değişiklik yapılamayacağını söyler; işaretçide `const` konumunu yanlış okumak niyeti tersine çevirebilir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "`const int* p`, işaretçi üzerinden değeri değiştirmeyi engeller ama `p` başka bir adrese atanabilir. `int* const p` adresi sabitler; hedef nesne const değilse değer değiştirilebilir. `const int* const p` iki işlemi de kısıtlar. `constexpr`, başlangıç değerinin derleme zamanı sabit ifadesi olmasını ister."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_const_pointer_mental_model_tr",
+      "caption": "`const int* p`: adres değişebilir, `*p` yazılamaz; `int* const q`: adres sabit, `*q` yazılabilir; `constexpr`: derleme zamanı değeri.",
+      "alt": "`const int* p`: adres değişebilir, `*p` yazılamaz; `int* const q`: adres sabit, `*q` yazılabilir; `constexpr`: derleme zamanı değeri."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: değeri aktar\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "int reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  reading = 600; // mümkün: nesnenin kendisi const değil\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 700;\n  Serial.println(reading);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "`const int*` türünü okuma izni olan, yazma izni olmayan bir görünüm gibi düşün. Bu, başka bir const olmayan işaretçinin nesneyi değiştirmesini engellemez; yalnızca o erişim yolundan yazmayı yasaklar.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: nesneye erişim ver\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "constexpr uint8_t sampleCount = 4;\nint reading = 512;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  for (uint8_t i = 0; i < sampleCount; ++i) {\n    Serial.println(*fixedReadOnly);\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Her türde yıldızın sağındaki ve solundaki `const` sözcüğünü ayrı oku. Sensör değeri çalışma anında değişiyorsa onu `constexpr` yapma; `constexpr` derleme zamanı sabitleri içindir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Gerçekten `const` ilan edilmiş nesneye `const_cast` ile yazmak tanımsız davranış oluşturur. Nesne önce değişkense const erişimin dışında değiştirilebilir; `const` belleği kendiliğinden salt okunur yapmaz."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "`const int* p` ve `int* const q` için hangisinin adresini, hangisinin hedef değerini değiştirebilirsin? Her bildirimde yıldızın yanındaki `const` konumuna bak."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Gerçekten `const` ilan edilmiş nesneye `const_cast` ile yazmak tanımsız davranış oluşturur. Nesne önce değişkense const erişimin dışında değiştirilebilir; `const` belleği kendiliğinden salt okunur yapmaz."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. `const` sözcüğünün `*` işaretinin hangi tarafında olduğunu denetle.\n2. Const işaretçi ile işaretçi-const ayrımını yap.\n3. Çalışma anında değişen sensör ölçümünü `constexpr` yapma.\n4. Gerçekten const olan nesneyi cast edip değiştirme.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İşaretçi-const — Adresi değiştirilemeyen, ancak const olmayan hedefe yazabilen işaretçi.\nConst işaretçi — Const erişim yoluyla hedef değerin değiştirilmesini engelleyen işaretçi.\nconstexpr — Derleme zamanı sabit ifadesiyle başlatılması gereken değişken veya işlev niteleyicisi.\n"
     }
   ],
   "testId": "embedded_test_cpp_const_pointer_tr",
   "requires_visual": true,
-  "visual_description": "Değiştirilebilir bir int ve onu gösteren bir işaretçi çizin; const int*, int* const ve const int* const bildirimlerinde hangi işlemin kısıtlandığını karşılaştırın.",
-  "firstUseTerms": []
+  "visual_description": "`const int* p`: adres değişebilir, `*p` yazılamaz; `int* const q`: adres sabit, `*q` yazılabilir; `constexpr`: derleme zamanı değeri.",
+  "firstUseTerms": [
+    "embedded-const-pointer",
+    "embedded-pointer-to-const",
+    "embedded-constexpr"
+  ]
 }

@@ -5,153 +5,91 @@
   "testId": null,
   "sources": [
     "https://en.cppreference.com/w/c/memory",
-    "https://en.cppreference.com/w/c/memory/malloc",
     "https://en.cppreference.com/w/c/memory/realloc",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.bell-labs.com/usr/dmr/www/chist.html"
+    "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
   "estimatedMinutes": 25,
   "spans": [
     {
       "type": "detail",
-      "title": "Bridge from the previous unit",
-      "text": "We just covered “User-Defined Types”. Now we move to “Memory Management” because memory and ownership determine when resources are acquired and released."
-    },
-    {
-      "type": "text",
-      "text": "LESSON GOAL\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Learn dynamic allocation, ownership, and safe resource release.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "EXPLANATION\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`malloc` and `realloc` allocate dynamic storage; newly allocated storage is uninitialized. Check whether allocation succeeded, initialize elements before reading them, and keep ownership in one pointer. Release each successful allocation exactly once with `free`.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Predict the output.\n"
+      "title": "Scenario",
+      "text": "A CSV import may contain three readings today and thousands tomorrow. A fixed array either wastes scarce memory or is too small. We will let the buffer grow while keeping one clear owner responsible for cleanup."
     },
     {
       "type": "detail",
-      "title": "A short history of memory management",
-      "text": "Late-1950s Lisp systems helped establish automatic garbage collection as a practical programming technique. In C, the program manages explicitly allocated memory; C++ can instead tie a resource to an object lifetime with RAII. The contrast shows why ownership must be planned. Source: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(3 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 2;\n    items[1] = 4;\n    items[2] = 6;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "OUTPUT\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Both allocations are checked; the original owner is preserved if realloc fails.\n\n"
+      "title": "Mental model",
+      "text": "Think of `malloc` as reserving a contiguous room in the heap. The pointer is the address of that room, not a length label: C does not remember how many elements you allocated. Keep the count separately, initialize every element before reading it, and let exactly one pointer own the block."
     },
     {
       "type": "diagram",
-      "id": "c_dynamic_memory_diagram",
-      "caption": "Allocate → check → use → release once",
-      "alt": "Allocate → check → use → release once"
-    },
-    {
-      "type": "detail",
-      "title": "Common mistake",
-      "text": "If `realloc` fails, the original block remains valid. Store the result in a temporary pointer first; assigning directly to the owning pointer can lose the original block and leak it."
-    },
-    {
-      "type": "tip",
-      "title": "Remember",
-      "text": "When a count comes from external input, check the multiplication in `count * sizeof *items` for overflow and enforce size limits. Do not use a pointer after `free` or free the same block twice."
+      "id": "vitrine_c_dynamic_memory",
+      "caption": "count → malloc → checked owner pointer → initialized elements → realloc temporary → free once",
+      "alt": "count → malloc → checked owner pointer → initialized elements → realloc temporary → free once"
     },
     {
       "type": "text",
-      "text": "SECOND EXAMPLE\n",
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Begin with a known count. `sizeof *samples` follows the pointed-to type, so changing `int` later does not leave a stale size expression. Check for `NULL` before using the result; successful allocation does not initialize the integers.\n\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(2 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 3;\n    items[1] = 4;\n    int *resized = realloc(items, 3 * sizeof *items);\n    if (resized == NULL) {\n        free(items);\n        return EXIT_FAILURE;\n    }\n    items = resized;\n    items[2] = 5;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t count = 3;\n    int *samples = malloc(count * sizeof *samples);\n    if (samples == NULL) return EXIT_FAILURE;\n\n    for (size_t i = 0; i < count; ++i) samples[i] = (int)(i * 10);\n    printf(\"%d\\n\", samples[2]);\n    free(samples);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "OUTPUT\n",
+      "text": "Step 2 · Refine the solution\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "To grow the buffer, write `realloc`'s result to a temporary pointer first. On failure, `samples` still owns the original block. This example exits, so it frees that block; a program that can recover should retain it and decide whether to retry or keep the old capacity.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t count = 3;\n    int *samples = malloc(count * sizeof *samples);\n    if (samples == NULL) return EXIT_FAILURE;\n\n    for (size_t i = 0; i < count; ++i) samples[i] = (int)(i * 10);\n    size_t larger_count = 6;\n    int *grown = realloc(samples, larger_count * sizeof *samples);\n    if (grown == NULL) {\n        free(samples);\n        return EXIT_FAILURE;\n    }\n    samples = grown;\n    samples[3] = 30;\n    printf(\"%d\\n\", samples[3]);\n    free(samples);\n    return 0;\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Safety note",
-      "text": "Do not use a pointer after release, and check external sizes for overflow."
+      "title": "Edge case and common mistake",
+      "text": "If `count` comes from input, reject unreasonable sizes and check `count <= SIZE_MAX / sizeof *samples` before multiplying. Never use the old pointer after a successful move by `realloc`, never free twice, and do not use `realloc(ptr, 0)` as a portable substitute for `free`."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Predict the second program's output. Then change `larger_count` to 2: which existing elements remain in bounds, and why must the new capacity be used for every later index?"
     },
     {
       "type": "text",
-      "text": "SUMMARY\nCheck allocation results, initialize storage, preserve the original pointer on `realloc` failure, and release each allocation once.\n"
-    },
-    {
-      "type": "text",
-      "text": "BUILD COMMAND\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic memory.c -o memory && ./memory",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_en.png",
-      "alt": "History and purpose of the C course",
-      "caption": "Development timeline for C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `Dynamic memory` — Memory allocated while a program runs. In C, allocated memory must be released with the matching `free` call and ownership must remain clear. Used here: The `malloc(sizeof *items)` line shows the role of `Dynamic memory` in the “Dynamic memory in C” example. Example:`malloc(sizeof *items)`.\n",
-      "size": 16
+      "text": "1. Keep pointer and element count together.\n2. Check allocation before access.\n3. Initialize before reading.\n4. Use a temporary for `realloc`.\n5. Release each owned block once.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Dynamic memory` — storage requested while the program runs; `realloc()` — resizes a block while preserving its old allocation if resizing fails.\n"
     }
   ],
   "firstUseTerms": [
-    "c-dynamic-memory"
+    "c-dynamic-memory",
+    "c-realloc",
+    "c-allocation-size-overflow"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "A heap allocation, its owning pointer, and the ownership flow before and after realloc."
 }

@@ -7,197 +7,99 @@
     "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
     "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
   ],
-  "estimatedMinutes": 24,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Dərs səhnəsi\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsin məqsədi “Borrowing və lifetimes giriş” anlayışını praktik vəziyyətdə tətbiq etməyi öyrənməkdir. Əsas nəticə: Referans sahiblik vermədən borc götürülmüş dəyərə baxır. Real layihədə bu göstərişə əməl edin: Əvvəl referanssız, sonra mümkün olduqda dəyişməyən referansla dizayn edin.\n\n",
-      "size": 17,
-      "color": "#212121"
+      "text": "Log sətrini formatlayan funksiya böyük String-i çağırandan almadan oxumalıdır. Rust mətnə müvəqqəti borc götürülmüş istinadla baxmağa imkan verir, amma istinad göstərdiyi String-dən uzun yaşamamalıdır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "String-in bir sahibi, ona baxan müvəqqəti görüntüsü olduğunu düşün. Bir neçə dəyişməz `&T` eyni vaxtda oxuya bilər; dəyişən `&mut T` isə tək olmalıdır. Kompilyator istinadın istifadəsi zamanı sahibin yaşadığını yoxlayır. Ömür etibarlı sahəni və əlaqəni təsvir edir, yaddaşın ömrünü uzatmır."
     },
     {
       "type": "text",
-      "text": "SUAL: Bu nümunənin nəticəsi nə olacaq? Əvvəlcə özün təxmin et.\n",
-      "size": 16,
-      "bold": true
+      "text": "\n"
     },
     {
       "type": "text",
-      "text": "NÜMUNƏ KOD\n",
-      "size": 20,
-      "color": "#1565C0",
+      "text": "Mərhələ 1: kompilyator xətasını gör\n",
       "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_rust_borrowing_az.png",
-      "alt": "Borc götürmə qaydaları",
-      "caption": "Borc götürmə qaydaları",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "type": "code",
       "language": "rust",
-      "code": "fn length(text: &str) -> usize { text.len() }\nfn main() {\n    let name = String::from(\"Rust\");\n    println!(\"{}\", length(&name));\n}",
+      "code": "fn main() {\n    let name = String::from(\"router: ready\");\n    let view = &name[..];\n    drop(name); // borrow is still used below\n    println!(\"{view}\");\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Bu nümunə qəsdən derlənmir: `drop` sahibliyi götürür, amma `view` sonra istifadə olunur. Rust asılı qalmış istinad riskini kompilyasiya vaxtında (adətən E0505 ilə) rədd edir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: köçürmək əvəzinə borc al\n",
       "bold": true
     },
     {
-      "type": "text",
-      "text": "4\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "type": "code",
+      "language": "rust",
+      "code": "fn byte_len(text: &str) -> usize {\n    text.len()\n}\n\nfn main() {\n    let name = String::from(\"router: ready\");\n    let size = byte_len(&name);\n    println!(\"{name}: {size} bytes\");\n}",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "ƏSAS İZAH\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
+      "text": "`byte_len` `&str` borc alır, ona görə `name`-in sahibi çağıranda qalır. Borc funksiya bitəndə sona çatır; mətni oxumaq üçün kopya yaratmaq lazım deyil.\n\n"
     },
     {
-      "type": "text",
-      "text": "Referans dəyərə sahib olmadan ona baxmağa imkan verir. Borc qaydaları eyni vaxtda uyğun sayda dəyişən və ya yalnız oxunan referans olmasına nəzarət edir; lifetime annotasiyası əlaqəni izah edir, yaddaşı uzatmır.\n\nBorrowing dəyəri köçürmədən istinad verməyə imkan verir. İstənilən qədər immutable `&T` və ya eyni anda bir mutable `&mut T` ola bilər; mutable istinad aktivkən başqa istinadla eyni məlumatı oxumaq/yazmaq data race riskini önləmək üçün qadağandır. İstinad sahibindən uzun yaşamamalıdır.\n\nBorrowing sahiblik ötürmədən dəyərə referansla giriş verir. Eyni anda ya çoxlu shared `&T`, ya da yalnız bir exclusive `&mut T` mümkündür; bu qayda data race və aliasing problemlərini məhdudlaşdırır. Referans sahibindən uzun yaşaya bilməz, buna görə kompilyator dangling referansı rədd edir. Slice (`&str`, `&[T]`) kolleksiyanın seçilmiş hissəsini sahiblik almadan göstərir; lifetime anotasiya bu əlaqələri təsvir edir, runtime-da müddət yaratmır.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "VACİB SƏTRLƏRİN İZAHI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod sətri: `let name = String::from(\"Rust\");`\nNə edir: Referans sahiblik vermədən borc götürülmüş dəyərə baxır.\nNiyə seçilib: Əvvəl referanssız, sonra mümkün olduqda dəyişməyən referansla dizayn edin.\nBuraxılsa və ya dəyişdirilsə: Unsafe kodla lifetime və pointer təhlükəsizliyi kompilyator tərəfindən təmin edilmir.\n\n",
-      "size": 16
+      "type": "code",
+      "language": "rust",
+      "code": "fn first<'a>(left: &'a str, _right: &str) -> &'a str {\n    left\n}\n\nfn main() {\n    println!(\"{}\", first(\"valid\", \"also valid\"));\n}",
+      "showCopyButton": true
     },
     {
       "type": "detail",
-      "title": "Yayğın səhv",
-      "text": "Unsafe kodla lifetime və pointer təhlükəsizliyi kompilyator tərəfindən təmin edilmir."
+      "title": "Ömür əlaqəsi",
+      "text": "Annotasiya qaytarılan kəsiyi `left` ilə əlaqələndirir; yaddaş ayırmır və girişləri uzatmır. Sadə əlaqələri Rust özü çıxara bilər, adı açıq yazmaq isə müqaviləni görünən edir."
     },
     {
-      "type": "text",
-      "text": "YADDA SAXLA\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Referans sahiblik vermədən borc götürülmüş dəyərə baxır.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Eyni String-dən dəyişən borc almadan əvvəl paylaşılmış oxu borcunu bitir. Yerli dəyərə istinad həmin dəyər silindikdən sonra qaytarıla bilməz."
     },
     {
       "type": "tip",
-      "title": "Vacib ipucu",
-      "text": "Əvvəl referanssız, sonra mümkün olduqda dəyişməyən referansla dizayn edin."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ PRAKTİK NÜMUNƏ\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn bytes(text: &str) -> usize { text.len() }\nfn main() { println!(\"{}\", bytes(\"safe\")); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ NÜMUNƏNİN NƏTİCƏSİ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "4\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Vacib detal",
-      "text": "İstinad sahibindən uzun yaşamamalıdır."
+      "title": "Özün yoxla",
+      "text": "Əvvəl təxmin et: `view = &name[..]` yarat, onu çap et, sonra `name`-ə mətn əlavə et. Əlavədən əvvəl hansı borc bitməlidir?"
     },
     {
       "type": "warning",
-      "title": "Xəbərdarlıq",
-      "text": "Unsafe kodla lifetime və pointer təhlükəsizliyi kompilyator tərəfindən təmin edilmir."
+      "title": "Yayğın səhv",
+      "text": "Eyni String-dən dəyişən borc almadan əvvəl paylaşılmış oxu borcunu bitir. Yerli dəyərə istinad həmin dəyər silindikdən sonra qaytarıla bilməz."
     },
     {
       "type": "diagram",
-      "id": "rust_ownership",
-      "caption": "Dəyərin sahibi, borcalan və istifadə edən kod arasındakı əlaqə Rust-da compile zamanı yoxlanılır.",
-      "alt": "Dəyərin sahibi, borcalan və istifadə edən kod arasındakı əlaqə Rust-da compile zamanı yoxlanılır."
+      "id": "rust_borrow_model_az",
+      "caption": "Bir String sahibi → müvəqqəti oxu istinadı → sahib köçürülməzdən və ya dəyişdirilməzdən əvvəl istinad bitir.",
+      "alt": "Bir String sahibi → müvəqqəti oxu istinadı → sahib köçürülməzdən və ya dəyişdirilməzdən əvvəl istinad bitir."
     },
     {
       "type": "text",
-      "text": "ÖZÜNÜ YOXLA\n",
-      "size": 20,
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Sual: “Borrowing və lifetimes giriş” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Cavab: Referans sahiblik vermədən borc götürülmüş dəyərə baxır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_rust_az.png",
-      "alt": "RUST kursunun tarixi və məqsədi",
-      "caption": "RUST kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "- `borrowing (borc götürmə)` — Rust-da dəyərin sahibini dəyişmədən ona reference vasitəsilə müvəqqəti giriş. Bu dərsdə: İstinad yaradır, lakin `owner` dəyərinin sahibliyini ötürmür. Nümunə: `let borrowed = &owner;`.\n- `Slice` — Kolleksiyanın bir hissəsinə borc referansı verir. Bu dərsdə: Sətirin ilk hissəsinə sahiblik almadan baxır. Nümunə: `let part: &str = &name[..4];`.\n- `Ömür (lifetime)` — Referansın hansı müddətdə etibarlı qaldığını ifadə edir. Bu dərsdə: Qaytarılan istinadın giriş istinadı ilə eyni ömür əlaqəsinə malik olduğunu göstərir. Nümunə: `fn first<'a>(value: &'a str) -> &'a str { value }`.\n",
-      "size": 16
+      "text": "1. Funksiya yalnız oxuyursa `&str` ötür.\n2. `&mut T`-ni yalnız tək dəyişiklik lazım olduqda işlət.\n3. İstinad yalnız sahibi yaşadığı müddətdə etibarlıdır.\n4. Ziddiyyətli istifadənin yerini kompilyator xətasından tap.\n"
     }
   ],
   "requires_visual": true,
   "visual_description": "Əlavə edin: stack/heap və yaddaş ömrünü, sahiblik və ya məlumat axınını göstərən yaddaş diaqramı.",
-  "firstUseTerms": [
-    "borrowing",
-    "slice",
-    "lifetime"
-  ]
+  "firstUseTerms": []
 }

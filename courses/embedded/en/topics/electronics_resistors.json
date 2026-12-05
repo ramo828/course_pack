@@ -2,7 +2,7 @@
   "id": "embedded_electronics_resistors_en",
   "title": "Resistors: color bands, tolerance, and calculations",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 14,
   "sources": [
     "https://learn.sparkfun.com/tutorials/resistors/all",
     "https://www.arduino.cc/en/about/"
@@ -10,67 +10,88 @@
   "spans": [
     {
       "type": "text",
-      "text": "A resistor limits current, divides voltage, and sets a stable input level. In a four-band code, the first two bands are digits, the third is a multiplier, and the last is tolerance.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_resistor_bands",
-      "caption": "Resistors: color bands, tolerance, and calculations",
-      "alt": "Resistors: color bands, tolerance, and calculations"
-    },
-    {
-      "type": "text",
-      "text": "Yellow–violet–red–gold: 47 × 100 = 4700 Ω, tolerance ±5%. LED resistor: R = (supply voltage − LED drop) / current.\n",
-      "size": 16,
+      "text": "Scene: identify and size a resistor\n",
       "bold": true
     },
     {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "Resistors: color bands, tolerance, and calculations",
-      "alt": "Resistors: color bands, tolerance, and calculations"
+      "type": "text",
+      "text": "You need a resistor for a status LED and must also identify a loose four-band part from a kit. Decode the value first, then check current and power before connecting it.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "A series resistor limits current because the LED and resistor share the supply voltage. The resistor's color bands encode nominal resistance and tolerance; tolerance means the actual part can differ within a specified range."
     },
     {
       "type": "text",
-      "text": "\nArduino sketch\n"
+      "text": "Stage 1: decode the color bands\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Read yellow-violet-red-gold as 47 × 100 = 4.7 kΩ with ±5% tolerance. That code identifies the part, but does not tell whether it is suitable for the LED circuit.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: calculate and wire the LED\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "For a 5 V supply and a 2 V LED at about 9 mA, choose roughly 330 Ω. Wire GPIO → resistor → LED → GND, then use a current-limited board pin and verify the LED polarity before powering.\n\n"
     },
     {
       "type": "code",
-      "language": "cpp",
-      "code": "const int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(500);\n  digitalWrite(ledPin, LOW);\n  delay(500);\n}"
+      "language": "text",
+      "code": "GPIO → 330 Ω resistor → LED anode; LED cathode → GND. The resistor is in series with the LED.",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Never connect an LED directly across a GPIO output. Check the board's per-pin and total-current limits; the resistor's wattage must also exceed its calculated dissipation with margin."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "A 330 Ω resistor is measured at its worst-case +5% value. Does the LED current rise or fall compared with nominal 330 Ω? Explain using I=V/R."
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "Never connect an LED directly across a GPIO output. Check the board's per-pin and total-current limits; the resistor's wattage must also exceed its calculated dissipation with margin."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_resistors_mental_model_en",
+      "caption": "GPIO → 330 Ω resistor → LED anode; LED cathode → GND. The resistor is in series with the LED.",
+      "alt": "GPIO → 330 Ω resistor → LED anode; LED cathode → GND. The resistor is in series with the LED."
     },
     {
       "type": "text",
-      "text": "\nExpected behavior\nThe LED toggles every 500 ms; the sketch produces no text output.\n"
+      "text": "Rules to keep\n",
+      "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "1. Read the tolerance band at the correct end of the resistor.\n2. Use the LED forward drop when calculating series resistance.\n3. Check both pin-current and resistor-power limits.\n4. A resistor limits current; it does not regulate a precise voltage by itself.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `setup()` — The initialization function that runs once when an Arduino sketch starts. Used here: The `void setup() {` line shows the role of `setup()` in the “Resistors: color bands, tolerance, and calculations” example. Example:`void setup() {`.\n- `loop()` — The main function that repeats continuously after setup() completes. Used here: The `void loop() {` line shows the role of `loop()` in the “Resistors: color bands, tolerance, and calculations” example. Example:`void loop() {`.\n",
-      "size": 16
+      "text": "Four-band resistor code — A marking system where two bands are digits, one is a multiplier, and one is tolerance.\nResistor tolerance — The allowed difference between a resistor's actual value and its nominal value.\nCurrent-limiting resistor — A series resistor that reduces current through a component such as an LED.\n"
     }
   ],
   "testId": "embedded_test_electronics_resistors_en",
   "requires_visual": true,
   "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
   "firstUseTerms": [
-    "setup",
-    "loop"
+    "embedded-four-band-resistor-code",
+    "embedded-resistor-tolerance",
+    "embedded-current-limiting-resistor"
   ]
 }

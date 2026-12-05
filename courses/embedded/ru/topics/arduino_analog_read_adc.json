@@ -1,67 +1,103 @@
 {
   "id": "embedded_arduino_analog_read_adc_ru",
-  "title": "analogRead: АЦП, аналоговые датчики и напряжение",
+  "title": "analogRead и ADC: от сырого кода к напряжению",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "АЦП преобразует аналоговое напряжение в число. `analogRead(A0)` возвращает исходное, некалиброванное значение. Диапазон и назначение вывода зависят от платы и ядра; сверяйтесь с документацией выбранной платформы. Сырое показание не является напряжением или температурой без соответствующего диапазона, опорного напряжения и калибровки датчика.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_voltage_divider",
-      "caption": "analogRead: АЦП, аналоговые датчики и напряжение",
-      "alt": "analogRead: АЦП, аналоговые датчики и напряжение"
-    },
-    {
-      "type": "detail",
-      "title": "Новые термины в этом примере кода",
-      "text": "constexpr: Спецификатор C++ для значений и функций, вычисляемых во время компиляции."
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "constexpr uint8_t SENSOR_PIN = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.println(raw);\n  delay(200);\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Важное замечание",
-      "text": "Не подавайте 5 В напрямую на вход ADC ESP32. Проверяйте `analogReadResolution` и attenuation по документации выбранной платы, SoC и версии Arduino core."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Ситуация: analogRead и ADC: от сырого кода к напряжению\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `constexpr` — Спецификатор C++ для значений и функций, вычисляемых во время компиляции. В этом уроке: constexpr: Спецификатор C++ для значений и функций, вычисляемых во время компиляции. Пример: `constexpr uint8_t SENSOR_PIN = A0;`.\n",
-      "size": 16
+      "text": "Нужно считать положение потенциометра и преобразовать его в скорость двигателя. `analogRead()` возвращает число, но само по себе оно не является ни вольтами, ни измерением датчика; интерпретируй его по диапазону ADC платы и характеристике датчика.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "ADC квантует непрерывное входное напряжение в конечный набор цифровых кодов. В примере UNO с 10 битами доступно 1024 кода: 0–1023. Тот же код ESP32 может соответствовать другому напряжению: разрешение, опорное напряжение и attenuation зависят от цели."
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_analog_read_adc_model_ru",
+      "caption": "Напряжение датчика → диапазон/опора ADC → квантованный код → расчёт напряжения → калиброванная единица датчика.",
+      "alt": "Напряжение датчика → диапазон/опора ADC → квантованный код → расчёт напряжения → калиброванная единица датчика."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: считай сырой код\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  Serial.println(raw); // сырой код, не вольты\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Сначала считай сырой код и наблюдай его в Serial. При повороте потенциометра число меняется, но это ещё не переводит его в вольты или температуру.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: переведи в напряжение\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconstexpr float referenceV = 5.0; // пример UNO\nconstexpr float maxAdcCode = 1023.0; // 10 бит\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const float voltage = raw * referenceV / maxAdcCode;\n  Serial.println(voltage);\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Только для Arduino UNO с 10-битным ADC и опорным напряжением 5 В оцени `voltage = raw * 5.0 / 1023.0`. Для температуры по термистору дополнительно нужны модель делителя и калибровочная зависимость.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Не подавай 5 В напрямую на вход ADC ESP32. Даже при похожих сырых кодах могут отличаться опорное напряжение, attenuation, нелинейность и калибровка датчика; сверяйся с документацией платы и Arduino core."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "10-битный ADC UNO вернул 512. Каково примерное входное напряжение при опорном 5 В? Используй шкалу 0–1023."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Не подавай 5 В напрямую на вход ADC ESP32. Даже при похожих сырых кодах могут отличаться опорное напряжение, attenuation, нелинейность и калибровка датчика; сверяйся с документацией платы и Arduino core."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Не считай сырой код ADC физической единицей.\n2. Выбирай разрешение, вывод и опорное напряжение для целевой платы.\n3. Для перевода напряжения в величину датчика используй его модель и калибровку.\n4. Не превышай максимальное напряжение вывода ADC.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ADC (аналого-цифровой преобразователь) — Периферия, преобразующая входное напряжение в один из цифровых кодов.\nРазрешение ADC — Ширина в битах, определяющая число различных кодов преобразователя.\nОпорное напряжение — Напряжение, связывающее диапазон кодов ADC с входным диапазоном.\n"
     }
   ],
   "testId": "embedded_test_arduino_analog_read_adc_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
+  "visual_description": "Напряжение датчика → диапазон/опора ADC → квантованный код → расчёт напряжения → калиброванная единица датчика.",
   "firstUseTerms": [
-    "constexpr"
+    "embedded-adc",
+    "embedded-adc-resolution",
+    "embedded-reference-voltage"
   ]
 }

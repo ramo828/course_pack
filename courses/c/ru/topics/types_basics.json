@@ -9,8 +9,78 @@
     "https://www.open-std.org/jtc1/sc22/wg14/",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Ситуация: отчёт датчика\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "В отчёте датчика нужно хранить целое число измерений, дробное напряжение и одну букву состояния. Тип C определяет диапазон значений и то, как операции их интерпретируют.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "Тип задаёт контракт значения и операций объекта. `int` представляет целые числа, `double` — число с плавающей точкой, а `char` — целочисленное значение размером с символ. `printf` читает переменное число аргументов согласно спецификатору формата; несоответствие может дать неверный результат или неопределённое поведение."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: потеря данных\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int voltage = 21.7;\n    printf(\"%d\\n\", voltage);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "При присваивании 21.7 переменной `int` значение преобразуется в 21, дробная часть отбрасывается. `%d` подходит целому числу, но не восстанавливает потерянную дробь.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: выбери подходящее представление\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int samples = 4;\n    double voltage = 21.7;\n    char status = 'A';\n    printf(\"%d %.1f %c\\n\", samples, voltage, status);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Диапазон целочисленного типа конечен, а переполнение знакового числа — неопределённое поведение. Проверяй пределы через `<limits.h>` и не считай ширину `int` одинаковой на всех платформах."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Замени напряжение на 21.75 и предскажи вывод `%.1f`. Округление изменяет сохранённое значение или только его отображение?"
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Диапазон целочисленного типа конечен, а переполнение знакового числа — неопределённое поведение. Проверяй пределы через `<limits.h>` и не считай ширину `int` одинаковой на всех платформах."
+    },
+    {
+      "type": "diagram",
+      "id": "c_types_flow_ru",
+      "caption": "Выбери тип для значения и соответствующее преобразование вывода.",
+      "alt": "C object type → stored value → printf conversion"
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Выбирай тип по требуемому диапазону и точности.\n2. Сверяй спецификатор `printf` с типом аргумента после продвижения.\n3. Для символьного литерала используй одинарные кавычки.\n4. Проверяй пределы до возможного переполнения.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_f38756bdb9_ru.png",
@@ -23,71 +93,19 @@
     },
     {
       "type": "text",
-      "text": "Цель урока\n",
+      "text": "Впервые встречающиеся термины и команды\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "`int` хранит целые числа, `double` — дробные, `char` — один символ.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Объяснение\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Формат `printf` должен соответствовать типу значения.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Пример\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 12;\n    double price = 2.5;\n    char grade = 'A';\n    printf(\"%d %.1f %c\\n\", count, price, grade);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Результат\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12 2.5 A",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Запомните",
-      "text": "Начните с простых переменных и вывода их значений."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_ru.png",
-      "alt": "История и назначение курса C",
-      "caption": "Этапы развития курса C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "Тип C int — Знаковый целочисленный тип с диапазоном, определяемым реализацией.\nТип C double — Тип с плавающей точкой для значений, которым нужна дробная часть.\nТип C char — Целочисленный тип размером, подходящим для представления символьных значений.\nСпецификатор printf — Преобразование в строке формата printf, соответствующее типу аргумента.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-int-type",
+    "c-double-type",
+    "c-char-type",
+    "c-printf-format"
+  ]
 }

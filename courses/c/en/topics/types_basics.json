@@ -9,8 +9,78 @@
     "https://www.open-std.org/jtc1/sc22/wg14/",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Scene: reading a sensor report\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A sensor report stores a whole sample count, a fractional voltage, and one status letter. Choosing a C type determines which values fit and how operations interpret them.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "A type is the contract for an object's value and operations. `int` represents whole numbers, `double` represents a floating-point value, and `char` represents a character-sized integer value. `printf` reads variadic arguments using the conversion specifier, so a mismatch can produce an incorrect result or undefined behavior."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: a lossy choice\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int voltage = 21.7;\n    printf(\"%d\\n\", voltage);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Assigning 21.7 to `int` converts it to 21; the fractional part is discarded. The format `%d` is correct for that integer, but it does not restore the lost fraction.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: represent the value you have\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int samples = 4;\n    double voltage = 21.7;\n    char status = 'A';\n    printf(\"%d %.1f %c\\n\", samples, voltage, status);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "The range of an integer type is finite, and signed overflow is undefined behavior. Use `<limits.h>` when a program needs the actual limits; do not assume every target has the same `int` width."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "Change the voltage to 21.75 and predict what `%.1f` prints. Is that rounding applied to the stored value or only to its display?"
+    },
+    {
+      "type": "warning",
+      "title": "Common trap",
+      "text": "The range of an integer type is finite, and signed overflow is undefined behavior. Use `<limits.h>` when a program needs the actual limits; do not assume every target has the same `int` width."
+    },
+    {
+      "type": "diagram",
+      "id": "c_types_flow_en",
+      "caption": "Choose a type for the value, then use a matching output conversion.",
+      "alt": "C object type → stored value → printf conversion"
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Choose a type from the range and precision the data needs.\n2. Match each `printf` conversion to the promoted argument type.\n3. Use single quotes for a character literal.\n4. Check limits before arithmetic can overflow.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_f38756bdb9_en.png",
@@ -23,71 +93,19 @@
     },
     {
       "type": "text",
-      "text": "Lesson goal\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`int` stores whole numbers, `double` stores decimals, and `char` stores one character.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Explanation\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "The `printf` format must match the value type.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Example\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 12;\n    double price = 2.5;\n    char grade = 'A';\n    printf(\"%d %.1f %c\\n\", count, price, grade);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Output\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12 2.5 A",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Remember",
-      "text": "Start with simple variables and printing their values."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_en.png",
-      "alt": "History and purpose of the C course",
-      "caption": "Development timeline for C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "C int type — A signed integer type for whole-number values within an implementation-defined range.\nC double type — A floating-point type commonly used when a calculation needs a fractional value.\nC char type — An integer type sized to represent character values.\nprintf format specifier — A conversion in a printf format string that must match the corresponding argument type.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-int-type",
+    "c-double-type",
+    "c-char-type",
+    "c-printf-format"
+  ]
 }

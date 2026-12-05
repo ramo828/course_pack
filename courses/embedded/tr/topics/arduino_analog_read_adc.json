@@ -1,67 +1,103 @@
 {
   "id": "embedded_arduino_analog_read_adc_tr",
-  "title": "analogRead: ADC, analog sensör ve gerilim",
+  "title": "analogRead ve ADC: ham değerden gerilime",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "ADC analog gerilimi sayıya çevirir. `analogRead(A0)` kalibre edilmemiş ham bir değer döndürür. Ham değerin aralığı ve pin eşlemesi seçilen kart ile core'a bağlıdır; ilgili platform belgelerini kontrol edin. Ham okuma volt veya sıcaklık değildir; bunun için uygun aralık, referans gerilimi ve sensör kalibrasyonu gerekir.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_voltage_divider",
-      "caption": "analogRead: ADC, analog sensör ve gerilim",
-      "alt": "analogRead: ADC, analog sensör ve gerilim"
-    },
-    {
-      "type": "detail",
-      "title": "Bu kod örneğindeki yeni terimler",
-      "text": "constexpr: Koşullar uygunsa derleme zamanında değerlendirilebilen değer ve işlevler için C++ belirteci."
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "constexpr uint8_t SENSOR_PIN = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.println(raw);\n  delay(200);\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Önemli not",
-      "text": "ESP32 ADC girişine doğrudan 5 V uygulamayın. `analogReadResolution` ve attenuation davranışını seçilen kart, yonga ve Arduino core belgelerinden doğrulayın."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: analogRead ve ADC: ham değerden gerilime\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `constexpr` — Koşullar uygunsa derleme zamanında değerlendirilebilen değer ve işlevler için C++ belirteci. Bu derste: constexpr: Koşullar uygunsa derleme zamanında değerlendirilebilen değer ve işlevler için C++ belirteci. Örnek: `constexpr uint8_t SENSOR_PIN = A0;`.\n",
-      "size": 16
+      "text": "Potansiyometrenin konumunu okuyup motor hızına dönüştürmek istiyorsun. `analogRead()` bir sayı verir; fakat sayı tek başına volt veya sensör ölçümü değildir. Kartın ADC aralığı ve sensörün davranışıyla yorumlanmalıdır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "ADC sürekli giriş gerilimini sonlu sayıda dijital basamağa kuantalar. 10 bitlik UNO örneğinde 0–1023 aralığında 1024 kod vardır. Aynı kod ESP32’de aynı gerilimi göstermeyebilir; çözünürlük, referans ve attenuation hedefe bağlıdır."
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_analog_read_adc_model_tr",
+      "caption": "Sensör gerilimi → ADC aralığı/referans → kuantalanmış ham kod → gerilim hesabı → kalibre edilmiş sensör birimi.",
+      "alt": "Sensör gerilimi → ADC aralığı/referans → kuantalanmış ham kod → gerilim hesabı → kalibre edilmiş sensör birimi."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: ham değeri oku\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  Serial.println(raw); // ham kod, volt değil\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Önce ham kodu oku ve Serial’da gözlemle. Potansiyometre çevrildikçe sayı değişir, ancak bu adım onu henüz gerilim veya sıcaklık yapmaz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: gerilime çevir\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconstexpr float referenceV = 5.0; // UNO örneği\nconstexpr float maxAdcCode = 1023.0; // 10 bit\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const float voltage = raw * referenceV / maxAdcCode;\n  Serial.println(voltage);\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Yalnızca 10 bit Arduino UNO ve 5 V analog referans varsayımıyla `voltage = raw * 5.0 / 1023.0` hesapla. Termistör gibi bir sensörden sıcaklık bulmak için ayrıca bölücü modeli ve kalibrasyon eğrisi gerekir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "ESP32 ADC pinine 5 V uygulama. Ham kod aynı olsa bile referans, attenuation, doğrusal olmama ve sensör kalibrasyonu farklı olabilir; kart ve Arduino core belgelerini denetle."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "UNO’da 10 bitlik okuma 512 ise, 5 V referans varsayımıyla yaklaşık gerilim nedir? 0–1023 ölçeğini kullan."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "ESP32 ADC pinine 5 V uygulama. Ham kod aynı olsa bile referans, attenuation, doğrusal olmama ve sensör kalibrasyonu farklı olabilir; kart ve Arduino core belgelerini denetle."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Ham ADC kodunu doğrudan fiziksel birim sayma.\n2. Çözünürlük, pin ve referans gerilimini hedef karta göre belirle.\n3. Sensör birimine dönüşüm için sensör modelini ve kalibrasyonu ekle.\n4. ADC pininin en yüksek gerilimini aşma.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ADC (analog-dijital dönüştürücü) — Giriş gerilimini dijital kodlardan birine dönüştüren çevre birimi.\nADC çözünürlüğü — ADC’nin temsil edebildiği farklı kod sayısını belirleyen bit genişliği.\nReferans gerilimi — ADC kodunun üst sınırını gerilime bağlayan ölçüm referansı.\n"
     }
   ],
   "testId": "embedded_test_arduino_analog_read_adc_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
+  "visual_description": "Sensör gerilimi → ADC aralığı/referans → kuantalanmış ham kod → gerilim hesabı → kalibre edilmiş sensör birimi.",
   "firstUseTerms": [
-    "constexpr"
+    "embedded-adc",
+    "embedded-adc-resolution",
+    "embedded-reference-voltage"
   ]
 }

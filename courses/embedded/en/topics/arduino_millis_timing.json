@@ -1,65 +1,103 @@
 {
   "id": "embedded_arduino_millis_timing_en",
-  "title": "millis(): timing and button input without delay",
+  "title": "Non-blocking timing: an LED and sensor with millis()",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/time/millis/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`delay` prevents other work during the wait. `millis()` returns elapsed milliseconds; compare elapsed time to schedule LED, sensor, and communication work cooperatively. Unsigned subtraction handles counter rollover.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "constexpr uint8_t LED_PIN = LED_BUILTIN;\nuint32_t previousMs = 0;\nbool ledOn = false;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  uint32_t now = millis();\n  if ((uint32_t)(now - previousMs) >= 500) {\n    previousMs = now;\n    ledOn = !ledOn;\n    digitalWrite(LED_PIN, ledOn);\n  }\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Important note",
-      "text": "`millis()` is not a hard real-time guarantee. Use a suitable hardware timer, interrupt, or RTOS mechanism when deadlines require it."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Key steps: millis(): timing and button input without delay",
-      "nodes": [
-        "Main loop",
-        "Interrupt / timer",
-        "Flag and elapsed time",
-        "Safe response"
-      ],
-      "alt": "Key steps: millis(): timing and button input without delay"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Scene: Non-blocking timing: an LED and sensor with millis()\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "The board must toggle an LED every second without missing sensor commands arriving over Serial. While a `delay()` call waits, the main loop does no other work, so a late sensor or communication service can remain unanswered.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "`delay()` suspends the current program flow. `millis()` returns elapsed time since startup; the main loop keeps running and checks the elapsed interval on each pass. Timing is separated from waiting."
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_millis_model_en",
+      "caption": "delay(): wait → work; millis(): check time → toggle LED → continue sensor/Serial work.",
+      "alt": "delay(): wait → work; millis(): check time → toggle LED → continue sensor/Serial work."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: the blocked loop\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000); // loop is blocked here\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "A basic Blink example waits one second after changing the LED. During that wait, the loop cannot read the Serial buffer or service another task. The code is simple, but the system stops responding.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: check elapsed time\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = LED_BUILTIN;\nconst uint32_t intervalMs = 1000;\nuint32_t previousMs = 0;\nbool ledOn = false;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const uint32_t now = millis();\n  if ((uint32_t)(now - previousMs) >= intervalMs) {\n    previousMs = now;\n    ledOn = !ledOn;\n    digitalWrite(ledPin, ledOn ? HIGH : LOW);\n  }\n  // Sensor and Serial work can continue here.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Measure elapsed time since the previous check: `now - previous >= interval`. Compare the unsigned difference, not absolute timestamps. Sensor reads and Serial processing can continue in the same loop while the LED is timed.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "The 32-bit unsigned `millis()` counter wraps to zero after about 49.7 days. Unsigned subtraction handles one rollover; if the program goes unchecked for longer than a full counter period, it cannot recover how much time passed."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "If a command arrives in the Serial buffer while the LED is on, which version can process it sooner: `delay(1000)` or the `millis()` loop? Why?"
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "The 32-bit unsigned `millis()` counter wraps to zero after about 49.7 days. Unsigned subtraction handles one rollover; if the program goes unchecked for longer than a full counter period, it cannot recover how much time passed."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Avoid `delay()` for long waits.\n2. Check the unsigned difference between current and previous timestamps on every pass.\n3. Handle `millis()` rollover with elapsed-time subtraction, not absolute-time comparison.\n4. Keep sensor, communication, and timing checks in a short non-blocking loop.\n"
+    },
+    {
+      "type": "text",
+      "text": "Key terms and commands first introduced in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "millis() — A time function returning milliseconds elapsed since the board started.\nBlocking delay — A wait operation that suspends the current program flow for a period.\nCounter rollover — A fixed-width counter returning to its start after reaching its maximum.\n"
     }
   ],
   "testId": "embedded_test_arduino_millis_timing_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "visual_description": "delay(): wait → work; millis(): check time → toggle LED → continue sensor/Serial work.",
+  "firstUseTerms": [
+    "embedded-millis",
+    "embedded-blocking-delay",
+    "embedded-counter-rollover"
+  ]
 }

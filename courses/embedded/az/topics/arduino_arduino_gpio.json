@@ -1,172 +1,106 @@
 {
   "id": "embedded_arduino_arduino_gpio_az",
-  "title": "Rəqəmsal GPIO giriş və çıxışı",
+  "title": "GPIO giriş və çıxışı: düymə ilə LED idarəsi",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_arduino_gpio_az",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html"
   ],
-  "estimatedMinutes": 18,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Səhnə: GPIO giriş və çıxışı: düymə ilə LED idarəsi\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsin məqsədi “Rəqəmsal GPIO giriş və çıxışı” anlayışını praktik vəziyyətdə tətbiq etməyi öyrənməkdir. Əsas nəticə: INPUT_PULLUP düymə basılmadıqda girişə daxili pull-up tətbiq edir. Real layihədə bu göstərişə əməl edin: Düymə girişini sabit səviyyəyə bağlamaq saxta dəyişiklikləri azaldır.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SUAL: Bu nümunənin nəticəsi nə olacaq? Əvvəlcə özün təxmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n}\nvoid loop() {\n  bool pressed = digitalRead(buttonPin) == LOW;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "INPUT_PULLUP zamanı düymə basıldıqda giriş LOW oxunur və LED yanır.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "ƏSAS İZAH\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir. Giriş havada üzməməlidir: uyğun pull-up/pull-down seçin və düymə kontaktının titrəməsini nəzərə alın.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "VACİB SƏTRLƏRİN İZAHI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod sətri: `bool pressed = digitalRead(buttonPin) == LOW;`\nNə edir: INPUT_PULLUP düymə basılmadıqda girişə daxili pull-up tətbiq edir.\nNiyə seçilib: Düymə girişini sabit səviyyəyə bağlamaq saxta dəyişiklikləri azaldır.\nBuraxılsa və ya dəyişdirilsə: Məntiq səviyyəsi və GPIO limitləri lövhədən asılıdır; pinə təyin olunmuş cərəyanı aşmayın.\n\n",
-      "size": 16
+      "text": "Paneldə düymə LED-i yandırmalıdır, amma giriş pini heç nə qoşulmayanda sabit HIGH və ya LOW verməyə bilər. Girişin elektrik səviyyəsini müəyyən etmək və çıxış pinini yalnız nəzərdə tutulan yük üçün istifadə etmək lazımdır.\n\n"
     },
     {
       "type": "detail",
-      "title": "Yayğın səhv",
-      "text": "Məntiq səviyyəsi və GPIO limitləri lövhədən asılıdır; pinə təyin olunmuş cərəyanı aşmayın."
-    },
-    {
-      "type": "text",
-      "text": "YADDA SAXLA\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "INPUT_PULLUP düymə basılmadıqda girişə daxili pull-up tətbiq edir.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Vacib ipucu",
-      "text": "Düymə girişini sabit səviyyəyə bağlamaq saxta dəyişiklikləri azaldır."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ PRAKTİK NÜMUNƏ\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nconst int ledPin = LED_BUILTIN;\nvoid setup() { pinMode(buttonPin, INPUT_PULLUP); pinMode(ledPin, OUTPUT); }\nvoid loop() { digitalWrite(ledPin, digitalRead(buttonPin) == LOW); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ NÜMUNƏNİN NƏTİCƏSİ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Düymə basıldıqda LED yanır; naqillər, pin və LED polaritesi lövhə-dan asılıdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Vacib detal",
-      "text": "Giriş havada üzməməlidir: uyğun pull-up/pull-down seçin və düymə kontaktının titrəməsini nəzərə alın."
-    },
-    {
-      "type": "warning",
-      "title": "Xəbərdarlıq",
-      "text": "Məntiq səviyyəsi və GPIO limitləri lövhədən asılıdır; pinə təyin olunmuş cərəyanı aşmayın."
+      "title": "Zehni model",
+      "text": "GPIO pinini iki rejimli elektrik qapısı kimi düşün: INPUT gərginliyi ölçür və yüksək müqavimətlidir; OUTPUT HIGH və ya LOW yaradır. Girişə bağlı olmayan naqil üzən ola bilər. INPUT_PULLUP daxili rezistorla girişi boş vəziyyətdə HIGH saxlayır; düyməni GND-yə qoşanda oxunuş LOW olur, yəni məntiq aktiv-aşağıdır."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Sensor məlumatı MCU-da emal olunur, lazım olduqda gateway və şəbəkə xidmətinə ötürülür.",
-      "alt": "Sensor məlumatı MCU-da emal olunur, lazım olduqda gateway və şəbəkə xidmətinə ötürülür."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "arduino_gpio_button_az",
+      "caption": "INPUT_PULLUP daxili rezistoru pini HIGH saxlayır; düymə basıldıqda pin GND-yə çəkilir → LOW → pressed.",
+      "alt": "INPUT_PULLUP daxili rezistoru pini HIGH saxlayır; düymə basıldıqda pin GND-yə çəkilir → LOW → pressed."
     },
     {
       "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Mərhələ 1: qeyri-müəyyən giriş\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(buttonPin, INPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == HIGH;\n  Serial.println(pressed);\n  // Düymə açıqdırsa giriş üzə bilər.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Sadə INPUT nümunəsi pinə düymə qoşulduqda işləyə bilər, amma düymə açıq olanda giriş üçün müəyyən elektrik yolu yoxdur. Ətrafdakı səs-küy oxunuşu dəyişə bilər; ekranda təsadüfi basılmalar görünə bilər.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: daxili pull-up\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\nconst uint8_t ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Düyməni pin ilə GND arasında qoş və `INPUT_PULLUP` seç. Buraxılmış düymə HIGH, basılmış düymə LOW oxunur. LOW şərtini `pressed` kimi adlandırmaq aktiv-aşağı məntiqi kodda aydın göstərir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Düymə kontaktı mexaniki titrəmə yarada bilər; hər LOW/HIGH keçidi ayrıca basış sayılmamalıdır. Həmçinin ESP32 GPIO-ları adətən 3,3 V səviyyəsindədir və bir çox model 5 V tolerant deyil; lövhənin pin hədlərini yoxla."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "Düymə D2 ilə GND arasındadırsa, basıldıqda `digitalRead(buttonPin)` HIGH, yoxsa LOW qaytarır? LED-i yandıran şərti yaz."
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "Düymə kontaktı mexaniki titrəmə yarada bilər; hər LOW/HIGH keçidi ayrıca basış sayılmamalıdır. Həmçinin ESP32 GPIO-ları adətən 3,3 V səviyyəsindədir və bir çox model 5 V tolerant deyil; lövhənin pin hədlərini yoxla."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "1. Düymə girişinə müəyyən idle səviyyəsi ver.\n2. INPUT_PULLUP istifadə edəndə basılmış vəziyyət LOW-dur.\n3. GPIO gərginlik və cərəyan hədlərini lövhə datasheet-indən yoxla.\n4. Düymə titrəməsini məntiq səviyyəsindən ayrı emal et.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "GPIO — Proqramla giriş və ya çıxış kimi konfiqurasiya edilən ümumi təyinatlı pin.\nDaxili pull-up rezistoru — Giriş pinini düymə açıq olanda müəyyən HIGH səviyyəsində saxlayan rezistor.\nÜzən giriş — Mənbəyə müəyyən HIGH/LOW səviyyəsi ilə bağlanmayan rəqəmsal giriş.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı.",
-  "firstUseTerms": []
+  "visual_description": "INPUT_PULLUP daxili rezistoru pini HIGH saxlayır; düymə basıldıqda pin GND-yə çəkilir → LOW → pressed.",
+  "firstUseTerms": [
+    "embedded-gpio",
+    "embedded-internal-pull-up",
+    "embedded-floating-input"
+  ]
 }

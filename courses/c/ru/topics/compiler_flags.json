@@ -9,8 +9,82 @@
     "https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Ситуация: сборки Debug и Release\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Небольшая программа C работает локально, но Release-сборка скрывает ошибку и затрудняет отладку. Отделяй диагностику компилятора от оптимизации и осознанно настраивай Debug и Release.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "Флаг меняет решение сборки: `-std` выбирает версию языка, флаги предупреждений включают диагностику, `-g` сохраняет отладочные данные, `-O` задаёт оптимизацию. Эти флаги влияют на компиляцию, но сами по себе не меняют смысл исходного кода C."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: диагностика и отладочные данные\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -O0 -g main.c -o app-debug\n./app-debug",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Начни со строгой сборки, удобной для отладки. Предупреждения показывают подозрительный код; `-O0 -g` упрощает пошаговую проверку.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: собери проверенную Release-версию\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app-release\n./app-release\n\n# MSVC uses different option spellings:\ncl /std:c17 /W4 /O2 main.c",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "После успешных тестов для Release можно использовать `-O2`. У MSVC другой синтаксис параметров; не копируй флаги GCC/Clang в команду Visual Studio.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Оптимизация не исправляет ошибки корректности и может усложнить отладку. В CMake `CMAKE_BUILD_TYPE` относится к генераторам одной конфигурации, например Makefiles/Ninja; многоконфигурационный генератор выбирает Debug или Release при сборке."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Убери `-Wall` из команды Debug и добавь неиспользуемую переменную. В какой сборке предупреждение заметнее? Объясни, почему `-O2` не заменяет тесты."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Оптимизация не исправляет ошибки корректности и может усложнить отладку. В CMake `CMAKE_BUILD_TYPE` относится к генераторам одной конфигурации, например Makefiles/Ninja; многоконфигурационный генератор выбирает Debug или Release при сборке."
+    },
+    {
+      "type": "diagram",
+      "id": "c_build_flags_ru",
+      "caption": "Исходный код + стандарт + предупреждения + параметры отладки/оптимизации → компилятор → Debug или Release программа.",
+      "alt": "Исходный код + стандарт + предупреждения + параметры отладки/оптимизации → компилятор → Debug или Release программа."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Явно выбирай стандарт C.\n2. Оставляй полезные предупреждения включёнными при разработке.\n3. Добавляй отладочные символы в Debug.\n4. Оптимизируй протестированную Release-сборку и разделяй настройки.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_a6441ca461_ru.png",
@@ -23,65 +97,18 @@
     },
     {
       "type": "text",
-      "text": "Цель урока\n",
+      "text": "Впервые встречающиеся термины и команды\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Флаги компилятора выбирают стандарт C, предупреждения и оптимизацию.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Объяснение\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`-std=c17` выбирает C17. `-Wall -Wextra -Wpedantic` включает предупреждения. Для отладки используйте `-O0 -g`, для Release обычно `-O2`.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Пример\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O0 -g main.c -o app\n./app\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app",
-      "showCopyButton": true
-    },
-    {
-      "type": "detail",
-      "title": "Важная деталь",
-      "text": "Флаги GCC/Clang отличаются от MSVC. В MSVC стандарт C17 задаёт `/std:c17`; для отладки используйте `/W4 /Od /Zi`, для Release — `/W4 /O2`."
-    },
-    {
-      "type": "tip",
-      "title": "Запомните",
-      "text": "Храните сборки Debug и Release отдельно."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_ru.png",
-      "alt": "История и назначение курса C",
-      "caption": "Этапы развития курса C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "Флаг компилятора — Параметр командной строки, выбирающий язык, диагностику, отладку или поведение сборки.\nУровень оптимизации — Настройка преобразований для повышения скорости выполнения или уменьшения размера кода.\nОтладочные символы — Метаданные, связывающие машинные инструкции с исходным кодом и переменными для отладчика.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-compiler-flag",
+    "c-optimization-level",
+    "c-debug-symbols"
+  ]
 }

@@ -4,182 +4,92 @@
   "difficulty": "medium",
   "testId": "sql_test_sql_indexes_ru",
   "sources": [
-    "https://www.iso.org/standard/76583.html",
-    "https://www.sqlite.org/docs.html",
-    "https://www.sqlite.org/about.html",
-    "https://www.sqlite.org/foreignkeys.html",
-    "https://www.postgresql.org/docs/current/",
-    "https://www.postgresql.org/docs/current/history.html",
-    "https://dev.mysql.com/doc/",
-    "https://www.mysql.com/about/",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/tutorial.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/history.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/sql-statements.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/load-data.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/using-explain.html",
-    "https://www.sqlite.org/lang_select.html",
-    "https://www.sqlite.org/lang_expr.html",
-    "https://www.sqlite.org/lang_corefunc.html",
-    "https://www.sqlite.org/lang_createtable.html",
-    "https://www.sqlite.org/lang_transaction.html",
-    "https://www.sqlite.org/lang_upsert.html",
-    "https://www.sqlite.org/lang_createtrigger.html",
-    "https://www.sqlite.org/windowfunctions.html",
-    "https://www.sqlite.org/cli.html",
     "https://www.sqlite.org/eqp.html",
-    "https://www.postgresql.org/docs/current/tutorial-sql.html",
-    "https://www.postgresql.org/docs/current/queries.html",
-    "https://www.postgresql.org/docs/current/queries-with.html",
-    "https://www.postgresql.org/docs/current/functions.html",
     "https://www.postgresql.org/docs/current/using-explain.html",
-    "https://www.postgresql.org/docs/current/sql-copy.html",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "https://www.postgresql.org/docs/current/sql-createtrigger.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-    "https://www.softwarehistory.org/relational-database-management-systems-the-formative-years/",
-    "https://www.ibm.com/think/topics/structured-query-language"
+    "https://use-the-index-luke.com/sql/anatomy"
   ],
   "spans": [
     {
-      "type": "image",
-      "path": "images/course_visual_sql_concepts_4_ru.png",
-      "alt": "Связи по ключам и параметризованные запросы",
-      "caption": "Связи по ключам и параметризованные запросы",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Сценарий",
+      "text": "Ежемесячный отчёт фильтрует растущую таблицу записей по `student_id` и постепенно замедляется. Индекс может сократить число проверяемых строк, но занимает место и добавляет работу при записи."
+    },
+    {
+      "type": "detail",
+      "title": "Модель",
+      "text": "Полное сканирование таблицы похоже на проверку строк по одной. Индекс — отдельная упорядоченная структура, связывающая ключ со строками; часто используется B-дерево. Планировщик оценивает, что дешевле; влияют размер таблицы, селективность, статистика и конкретная СУБД."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_sql_indexes",
+      "caption": "строки таблицы ──сканирование──→ проверить каждую строку\nключ индекса ──поиск──→ подходящие позиции строк ──→ прочитать строки",
+      "alt": "строки таблицы ──сканирование──→ проверить каждую строку\nключ индекса ──поиск──→ подходящие позиции строк ──→ прочитать строки"
     },
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Этап 1 · Начни с простого запроса\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "«Индексы и EXPLAIN» помогает решать конкретную задачу программы. Сначала определите входные данные и ожидаемый результат, затем проследите роль конструкции в примере. Изучайте её не только как синтаксис, но и с точки зрения читаемости, корректности, ресурсов и будущих изменений.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ВОПРОС: Что сделает этот пример? Сначала предположите результат.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР КОДА\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Сначала создай таблицу и выполни нужный запрос. Без подходящего индекса движок может проверить каждую строку; для крошечной таблицы такой простой просмотр может быть быстрее.\n\n"
     },
     {
       "type": "code",
       "language": "sql",
-      "code": "CREATE INDEX idx_enrollments_student\nON enrollments(student_id);\n\nEXPLAIN QUERY PLAN\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;",
+      "code": "CREATE TABLE enrollments (student_id INTEGER, course_id TEXT);\nINSERT INTO enrollments VALUES (7, 'SQL'), (8, 'C'), (7, 'Rust');\nEXPLAIN QUERY PLAN\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Этап 2 · Улучши решение\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Индекс может помочь поиску по student_id; план зависит от СУБД и данных.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "text": "Добавь индекс на столбец фильтра и снова запроси план. Не ожидай одну неизменную строку вывода: планировщик может выбрать сканирование, если оно дешевле.\n\n"
     },
     {
-      "type": "text",
-      "text": "ОСНОВНОЕ ОБЪЯСНЕНИЕ\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Индекс — дополнительная структура, способная ускорить поиск по столбцам. PRIMARY KEY и UNIQUE часто создают индексы автоматически; остальные рассматривайте для часто фильтруемых и соединяемых столбцов. EXPLAIN показывает план запроса. Индекс может ускорить чтение, но занимает место и замедляет INSERT, UPDATE и DELETE.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "РАЗБОР ВАЖНЫХ СТРОК\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Ключевая строка: `CREATE INDEX idx_enrollments_student`\nЧто она делает: Индекс может помочь поиску по student_id; план зависит от СУБД и данных.\nЗачем она нужна: Сначала измерьте реальный план запроса; не индексируйте все столбцы без разбора.\nЕсли пропустить или изменить: В составном индексе важен порядок столбцов; полезные варианты запросов зависят от СУБД.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Типичная ошибка",
-      "text": "Наличие индекса не гарантирует его использование: для маленькой таблицы полный просмотр может быть дешевле."
-    },
-    {
-      "type": "text",
-      "text": "ЗАПОМНИТЕ\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Индекс может помочь поиску по student_id; план зависит от СУБД и данных.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Полезный совет",
-      "text": "Сначала измерьте реальный план запроса; не индексируйте все столбцы без разбора."
-    },
-    {
-      "type": "detail",
-      "title": "Важная деталь",
-      "text": "В составном индексе важен порядок столбцов; полезные варианты запросов зависят от СУБД."
+      "type": "code",
+      "language": "sql",
+      "code": "CREATE INDEX idx_enrollments_student\nON enrollments(student_id);\nEXPLAIN QUERY PLAN\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Внимание",
-      "text": "Наличие индекса не гарантирует его использование: для маленькой таблицы полный просмотр может быть дешевле."
+      "title": "Крайний случай и частая ошибка",
+      "text": "Индекс не гарантирует ускорение: оптимизатор может его не использовать; он занимает место и замедляет INSERT/UPDATE/DELETE. Составной индекс `(student_id, course_id)` обычно полезен для запросов с ведущим `student_id`, но может не помочь фильтру только по `course_id`."
     },
     {
-      "type": "image",
-      "path": "images/course_story_sql_ru.png",
-      "alt": "История и назначение курса SQL",
-      "caption": "Этапы развития курса SQL",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "tip",
+      "title": "Попробуй сам",
+      "text": "Предскажи, какой запрос использует первый столбец индекса `(student_id, course_id)`. Сравни планы до и после индекса на реалистичной таблице; почему для трёх строк движок может выбрать SCAN?"
     },
     {
       "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `индекс базы данных` — Дополнительная структура данных для ускорения поиска строк, требующая места и увеличивающая стоимость записи. В этом уроке: Строка `CREATE INDEX idx_events_time ON events(created_at);` показывает роль термина «индекс базы данных» в примере «Индексы и EXPLAIN».  Пример:`CREATE INDEX idx_events_time ON events(created_at);`.\n",
-      "size": 16
+      "text": "1. Измеряй результат до добавления индекса.\n2. Проверяй часто используемые селективные фильтры и JOIN.\n3. Смотри план на репрезентативных данных.\n4. Учитывай хранение и цену записи.\n5. В составном индексе рассуждай от левого столбца.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Новые термины\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`План запроса` — выбранный движком способ выполнения; `EXPLAIN QUERY PLAN`. `Селективность` — доля строк, подходящих под условие; фильтр, возвращающий мало строк, чаще выигрывает от индекса.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Отдельная иллюстрация не обязательна; небольшого запускаемого примера и ожидаемого результата достаточно.",
+  "visual_description": "строки таблицы ──сканирование──→ проверить каждую строку\nключ индекса ──поиск──→ подходящие позиции строк ──→ прочитать строки",
   "firstUseTerms": [
-    "sql-index"
+    "sql-index",
+    "sql-query-plan",
+    "sql-selectivity"
   ],
   "estimatedMinutes": 10
 }

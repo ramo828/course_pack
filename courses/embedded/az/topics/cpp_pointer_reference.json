@@ -1,72 +1,103 @@
 {
   "id": "embedded_cpp_pointer_reference_az",
-  "title": "Göstərici və istinad: ünvan və təhlükəsiz ötürmə",
+  "title": "Göstərici və istinad: ünvan, dəyişdirmə və ömür",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
-    "https://en.cppreference.com/book/pointers.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/language/pointer.html",
+    "https://en.cppreference.com/w/cpp/language/reference.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Göstərici yaddaş ünvanını saxlayır; `&` ünvanı, `*` isə həmin ünvandakı dəyəri verir. Istinad mövcud obyekt üçün başqa addır. Böyük obyektləri kopyalamadan ötürmək üçün `const T&`, dəyişmək üçün `T&` seçin.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Bu kod nümunəsində yeni terminlər",
-      "text": "Göstərici (pointer): Obyektin və ya funksiyanın yaddaşda harada yerləşdiyini saxlayan dəyişən."
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "void addOne(int& value) {\n  ++value;\n}\n\nint reading = 4;\nint* pointer = &reading;\naddOne(reading);\nSerial.println(*pointer);",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Vacib qeyd",
-      "text": "İstifadədən əvvəl göstərici-in `nullptr` olmadığını və hədəf obyektin hələ yaşadığını yoxlayın. Başlanğıcda xam göstərici ilə yaddaş ayırmaqdan qaçın."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Əsas mərhələlər: Göstərici və istinad: ünvan və təhlükəsiz ötürmə",
-      "nodes": [
-        "Ünvan",
-        "Yaddaş sahəsi",
-        "Ömür müddəti",
-        "İstifadə / azadetmə"
-      ],
-      "alt": "Əsas mərhələlər: Göstərici və istinad: ünvan və təhlükəsiz ötürmə"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Səhnə: Göstərici və istinad: ünvan, dəyişdirmə və ömür\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `Göstərici (pointer)` — Obyektin və ya funksiyanın yaddaşda harada yerləşdiyini saxlayan dəyişən. Bu dərsdə: Göstərici yaddaş ünvanını saxlayır; Nümunə: “int* ptr = &value;”.\n",
-      "size": 16
+      "text": "Sensorun ölçməsini funksiya emal etməlidir. Dəyəri parametrə vermək nüsxə yarada bilər; göstərici və istinad isə mövcud obyektə çıxış verir, amma hər ikisinin ömrü və istifadə qaydası var.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "Obyekt yaddaşda dəyəri saxlayır, göstərici həmin obyektin ünvanını saxlayır, istinad isə mövcud obyekt üçün başqa addır. `*p` ünvanın göstərdiyi dəyərə çatır. Göstərici boş ola və yenidən yönləndirilə bilər; istinad başlanğıcda bağlanır və adi istifadədə boş olmur."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_pointer_reference_mental_model_az",
+      "caption": "reading adlı obyekt → yaddaş ünvanı; `int&` həmin obyekt üçün başqa addır; `int*` ünvanı saxlayır, `*p` dəyəri oxuyur.",
+      "alt": "reading adlı obyekt → yaddaş ünvanı; `int&` həmin obyekt üçün başqa addır; `int*` ünvanı saxlayır, `*p` dəyəri oxuyur."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: dəyəri ötür\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "void addOne(int value) {\n  ++value; // yalnız parametrin nüsxəsi artır\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  int reading = 4;\n  addOne(reading);\n  Serial.println(reading); // 4\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Dəyəri parametr kimi ötürəndə funksiya yerli nüsxə alır. `addOne(reading)` daxilində artım yalnız nüsxəni dəyişir, çağıranın ölçməsi olduğu kimi qalır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: obyektə çıxış ver\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "void addOne(int& value) {\n  ++value; // çağıranın obyektini dəyişir\n}\n\nvoid logIfPresent(const int* value) {\n  if (value != nullptr) {\n    Serial.println(*value);\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  int reading = 4;\n  int* current = &reading;\n  addOne(reading);\n  logIfPresent(current); // 5\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Dəyişdiriləcək obyekt üçün `int&` qəbul et; göstərici lazım olduqda ünvanı `&` ilə ötür və istifadə etməzdən əvvəl `nullptr`-i yoxla. İstinad nüsxəsiz dəyişdirməyə imkan verir, göstərici isə seçilən obyektin olmamasını ifadə edə bilər.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Funksiyadan yerli dəyişənin ünvanını qaytarma: funksiya bitəndə həmin obyektin ömrü başa çatır və göstərici dangling olur. Göstəricinin null olmaması onun hədəfinin hələ sağ olduğunu sübut etmir."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "`addOne(int value)` funksiyasından sonra çağıranın `reading` dəyəri niyə dəyişmir? İmzanı bir simvolla necə düzəldərdin?"
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "Funksiyadan yerli dəyişənin ünvanını qaytarma: funksiya bitəndə həmin obyektin ömrü başa çatır və göstərici dangling olur. Göstəricinin null olmaması onun hədəfinin hələ sağ olduğunu sübut etmir."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Dəyişən dəyəri parametrə verməyin nüsxə yaradıb-yaratmadığını yoxla.\n2. Mövcud məcburi obyekt üçün istinad istifadə et.\n3. Seçimli obyekt və ya yenidən yönləndirmə üçün göstərici istifadə et.\n4. Göstəricini yoxla və hədəf obyektin ömrü boyunca saxla.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Göstərici (pointer) — Obyektin və ya funksiyanın yaddaş ünvanını saxlayan dəyişən.\nİstinad (reference) — Mövcud obyektə bağlanan alternativ ad.\nDereferensiya — Göstəricinin saxladığı ünvandakı obyektə çıxış əməliyyatı.\n"
     }
   ],
   "testId": "embedded_test_cpp_pointer_reference_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: stack/heap və yaddaş ömrünü, sahiblik və ya məlumat axınını göstərən yaddaş diaqramı.",
+  "visual_description": "reading adlı obyekt → yaddaş ünvanı; `int&` həmin obyekt üçün başqa addır; `int*` ünvanı saxlayır, `*p` dəyəri oxuyur.",
   "firstUseTerms": [
-    "pointer"
+    "embedded-pointer",
+    "embedded-reference",
+    "embedded-dereference"
   ]
 }

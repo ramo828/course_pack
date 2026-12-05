@@ -1,66 +1,104 @@
 {
   "id": "embedded_cpp_volatile_interrupt_tr",
-  "title": "volatile ve kesme: görünürlük, atomiklik değildir",
+  "title": "volatile ve interrupt: görünürlük atomiklik değildir",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/variables/variable-scope-qualifiers/volatile/",
     "https://docs.arduino.cc/language-reference/en/functions/external-interrupts/attachInterrupt/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Kesme yordamı ana programı bekletmeden kısa bir olaya yanıt verir. `volatile`, derleyiciye değişkenin beklenmedik biçimde değişebileceğini söyler; okumanın bellekten yapılmasını sağlar. Ancak işlemi atomik yapmaz, yarış durumunu kilitlemez veya veri aktarmaz. Kesmede yalnızca bayrak koyun, işi `loop()` içinde yapın.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "volatile bool eventReady = false;\n\nvoid onButtonEdge() {\n  eventReady = true;\n}\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(2), onButtonEdge, FALLING);\n}\n\nvoid loop() {\n  if (eventReady) {\n    noInterrupts();\n    eventReady = false;\n    interrupts();\n    // Handle the event outside the interrupt.\n  }\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Önemli not",
-      "text": "Düğme sıçramasını ayrıca giderin. Çok baytlı sayaç okuması MCU'da bölünebilir; koruma yöntemi MCU/RTOS'a bağlıdır. Kesmede `Serial`, bekleme veya bellek ayırma çağırmayın."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Temel adımlar: volatile ve kesme: görünürlük, atomiklik değildir",
-      "nodes": [
-        "Ana döngü",
-        "Kesme / zamanlayıcı",
-        "Bayrak ve süre",
-        "Güvenli yanıt"
-      ],
-      "alt": "Temel adımlar: volatile ve kesme: görünürlük, atomiklik değildir"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: volatile ve interrupt: görünürlük atomiklik değildir\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "Encoder darbelerini sayan ISR her darbede sayacı artırırken ana döngü değeri ekrana yazıyor. Derleyiciye değerin değişebileceğini bildirmek gerekir; ancak 8 bitlik bir mikrodenetleyicide çok baytlı okuma sırasında ISR araya girebilir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "`volatile`, derleyiciye değerin beklenmedik biçimde değişebileceğini söyler ve bellekten yeniden okunmasını sağlar. Okuma-yazma işlemini bölünmez yapmaz. Örneğin 32 bitlik sayaç 8 bitlik MCU’da birkaç işlemle okunur; arada interrupt olursa tutarsız bir görüntü alınabilir."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_volatile_interrupt_mental_model_tr",
+      "caption": "ISR değeri günceller → volatile derleyiciye görünürlük sağlar → kısa atomik snapshot → ana döngü güvenle işler.",
+      "alt": "ISR değeri günceller → volatile derleyiciye görünürlük sağlar → kısa atomik snapshot → ana döngü güvenle işler."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: korumasız okuma\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "volatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() { Serial.begin(9600); }\n\nvoid loop() {\n  const uint32_t snapshot = pulseCount; // 8 bit MCU'da bölünmüş okunabilir\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Basit örnekte sayaç `volatile` ilan edilir ama ana döngü onu korumasız okur. `volatile` derleyicinin eski değeri önbellekte tutmasını engeller; çok baytlı okumanın ortasında değişmeyeceğini garanti etmez.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: snapshot’ı koru\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <util/atomic.h> // yalnızca klasik AVR Arduino\n\nvolatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  attachInterrupt(digitalPinToInterrupt(2), onPulse, RISING);\n}\n\nvoid loop() {\n  uint32_t snapshot;\n  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {\n    snapshot = pulseCount;\n  }\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Klasik AVR Arduino kartında değeri kısa bir `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` içinde al. Bu yöntem AVR’ye özgüdür; ESP32 ve diğer RTOS/çok çekirdekli hedeflerde uygun kritik bölüm, atomik tür veya kuyruk API’si kullan.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "ISR içinde Serial yazma, gecikme veya bellek ayırma gibi uzun işler yapma. `volatile`, `std::atomic` ile aynı değildir; çoklu iş parçacığı ve çok çekirdek eşzamanlamasını sağlamaz."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "32 bit sayacın düşük baytları okunduktan sonra ISR sayacı artırırsa ana döngü nasıl tutarsız bir değer görebilir? Yalnızca `volatile` bunu neden önlemez?"
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "ISR içinde Serial yazma, gecikme veya bellek ayırma gibi uzun işler yapma. `volatile`, `std::atomic` ile aynı değildir; çoklu iş parçacığı ve çok çekirdek eşzamanlamasını sağlamaz."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. ISR ile paylaşılan değer gerekiyorsa `volatile` kullan.\n2. `volatile` türünü atomiklik veya mutex sanma.\n3. Çok baytlı okumayı hedef platformun koruma yöntemiyle yap.\n4. ISR’yi kısa tut; işi ana döngüye veya göreve aktar.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ISR (kesme servis yordamı) — Donanım kesmesi oluştuğunda çağrılan kısa işlev.\nvolatile — Değeri program akışının dışında değişebilen nesne için derleyici niteleyicisi.\nAtomik bölüm — Paylaşılan verinin okuma/yazmasını interrupt ile yarıda kesilmeye karşı koruyan kısa kritik alan.\n"
     }
   ],
   "testId": "embedded_test_cpp_volatile_interrupt_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "visual_description": "ISR değeri günceller → volatile derleyiciye görünürlük sağlar → kısa atomik snapshot → ana döngü güvenle işler.",
+  "firstUseTerms": [
+    "embedded-isr",
+    "embedded-volatile",
+    "embedded-atomic-block"
+  ]
 }

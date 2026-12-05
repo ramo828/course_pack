@@ -5,168 +5,94 @@
   "testId": "embedded_test_arduino_arduino_buses_tr",
   "sources": [
     "https://docs.arduino.cc/learn/communication/wire/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/communication/wire/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2c.html"
   ],
   "estimatedMinutes": 18,
   "spans": [
     {
-      "type": "text",
-      "text": "DERSİN AMACI\n",
-      "size": 22,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dersin amacı “I2C, SPI ve UART” kavramını gerçek bir durumda uygulamayı öğrenmektir. Temel sonuç: I2C aygıtları hatta adresle seçer. Gerçek projede şu öneriyi izleyin: Ortak I2C hattında aynı adresli iki modül çakışabilir.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu örneğin sonucu ne olacak? Önce kendin tahmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Wire.h>\nvoid setup() {\n    Serial.begin(115200);\n    Wire.begin();\n    Serial.println(\"I2C controller ready\");\n}\nvoid loop() { delay(1000); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`Wire` ve seri arayüzlerini başlatır; SDA/SCL pinleri karta göre değişir.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur. Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ÖNEMLİ SATIRLARIN AÇIKLAMASI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod satırı: `Wire.begin();`\nNe yapar: I2C aygıtları hatta adresle seçer.\nNeden seçildi: Ortak I2C hattında aynı adresli iki modül çakışabilir.\nAtlanır veya değiştirilirse: Ortak I2C hattında aynı adresli iki modül çakışabilir.\n\n",
-      "size": 16
+      "type": "detail",
+      "title": "Sahne",
+      "text": "Bir sensör ve ekranın iki sinyal hattını paylaşması gerekiyor. Sketch derleniyor ama ekran boş: kablolama, lojik gerilim ve bus işlemi programın davranışının parçasıdır."
     },
     {
       "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "Bu kuralı uygulamadan önce doğrulamayı atlamak: Ortak I2C hattında aynı adresli iki modül çakışabilir."
-    },
-    {
-      "type": "text",
-      "text": "AKLINDA TUT\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "I2C aygıtları hatta adresle seçer.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Önemli ipucu",
-      "text": "Ortak I2C hattında aynı adresli iki modül çakışabilir."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ UYGULAMALI ÖRNEK\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Wire.h>\nvoid setup() { Serial.begin(115200); Wire.begin(); Serial.println(\"I2C ready\"); }\nvoid loop() { delay(1000); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ ÖRNEĞİN SONUCU\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "I2C ready\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Önemli ayrıntı",
-      "text": "Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir."
-    },
-    {
-      "type": "warning",
-      "title": "Uyarı",
-      "text": "Pinler, gerilim/akım sınırları, zamanlama ve çevre birimleri karta bağlıdır; bağlantı veya yükleme öncesinde kart belgesini doğrulayın."
+      "title": "Zihinsel model",
+      "text": "I2C adresli bir veri yoludur: controller aktarımı başlatıp SCL clock darbelerini üretir; target aygıtlar SDA'yı paylaşır ve kendi adreslerinde yanıt verir. Hatlar open-drain olduğundan pull-up dirençleri boşta lojik-yüksek seviyeyi oluşturur. Kart ve modüller ortak GND kullanmalı, lojik seviyeleri uyumlu olmalıdır."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Sensör verisi MCU'da işlenir; gerektiğinde ağ geçidine ve ağ hizmetine iletilir.",
-      "alt": "Sensör verisi MCU'da işlenir; gerektiğinde ağ geçidine ve ağ hizmetine iletilir."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "vitrine_embedded_arduino_arduino_buses",
+      "caption": "controller SCL clock üretir → adreslenen target SDA'da yanıt verir; pull-up dirençleri boşta hatları yüksek tutar",
+      "alt": "controller SCL clock üretir → adreslenen target SDA'da yanıt verir; pull-up dirençleri boşta hatları yüksek tutar"
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "1. adım · İlk çözüm\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "Önce Wire çevre birimini başlatın. Arduino Uno R3'te SDA A4, SCL A5'tir; diğer kartlarda eşleme değişir. Bu adım yalnızca controller'ın hazır olduğunu gösterir, target'ın bağlı veya yanıt veriyor olduğunu kanıtlamaz.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <Wire.h>\n\nvoid setup() {\n    Wire.begin();\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "2. adım · Güvenli ve geliştirilmiş çözüm\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Adres aşamasını gönderip `endTransmission()` sonucunu inceleyin. Sıfır durum kodu target'ın o adrese yanıt verdiğini belirtir; sensör okumasının doğru olduğunu garanti etmez. 0x48 örnek bir 7 bit adrestir; modül veri sayfasını denetleyip adres çakışmasını kontrol edin.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <Wire.h>\n\nconstexpr uint8_t sensorAddress = 0x48;\n\nvoid setup() {\n    Serial.begin(115200);\n    Wire.begin();\n    Wire.beginTransmission(sensorAddress);\n    const uint8_t status = Wire.endTransmission();\n    Serial.println(status == 0 ? \"ACK\" : \"No ACK\");\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "Pull-up yoksa hatlar kararsız kalabilir; aynı adresli target'lar çakışabilir. 3,3 V ESP32 girişini 5 V'a çekmeyin. Uzun kablo veya çok aygıtta bus kapasitansını ve clock hızını denetleyin; bant genişliği için SPI, basit noktadan noktaya bağlantı için UART seçilebilir."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Sensör bağlı değilken Serial Monitor çıktısını tahmin edin. Sonra SDA, SCL, ortak GND, adres ve gerilimi sırayla doğrulayın. Clock'u hangi hat üretir, veri hangi hattan taşınır?"
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Kartın tam pin eşlemesini doğrulayın.\n2. Ortak GND ve uyumlu lojik seviyeleri sağlayın.\n3. SDA/SCL için uygun pull-up kullanın.\n4. Target'ın 7 bit adresini ve ACK yanıtını denetleyin.\n5. UART, I2C veya SPI'ı kablo ve zamanlama gereksinimine göre seçin.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`I2C` — adresli iki telli veri yolu; `SDA` veriyi, `SCL` clock sinyalini taşır; pull-up dirençleri open-drain hatlarını güvenli lojik-yüksek seviyeye çeker.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "visual_description": "I2C'de SDA/SCL hatları, pull-up dirençleri, controller'ın ürettiği clock ve ortak GND bağlantısı.",
+  "firstUseTerms": [
+    "i2c",
+    "sda",
+    "scl",
+    "i2c-pull-up",
+    "i2c-ack"
+  ]
 }

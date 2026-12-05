@@ -4,82 +4,50 @@
   "difficulty": "medium",
   "testId": "sql_test_sql_joins_ru",
   "sources": [
-    "https://www.iso.org/standard/76583.html",
-    "https://www.sqlite.org/docs.html",
-    "https://www.sqlite.org/about.html",
-    "https://www.sqlite.org/foreignkeys.html",
-    "https://www.postgresql.org/docs/current/",
-    "https://www.postgresql.org/docs/current/history.html",
-    "https://dev.mysql.com/doc/",
-    "https://www.mysql.com/about/",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/tutorial.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/history.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/sql-statements.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/load-data.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/using-explain.html",
+    "https://www.postgresql.org/docs/current/queries-table-expressions.html",
     "https://www.sqlite.org/lang_select.html",
-    "https://www.sqlite.org/lang_expr.html",
-    "https://www.sqlite.org/lang_corefunc.html",
-    "https://www.sqlite.org/lang_createtable.html",
-    "https://www.sqlite.org/lang_transaction.html",
-    "https://www.sqlite.org/lang_upsert.html",
-    "https://www.sqlite.org/lang_createtrigger.html",
-    "https://www.sqlite.org/windowfunctions.html",
-    "https://www.sqlite.org/cli.html",
-    "https://www.sqlite.org/eqp.html",
-    "https://www.postgresql.org/docs/current/tutorial-sql.html",
-    "https://www.postgresql.org/docs/current/queries.html",
-    "https://www.postgresql.org/docs/current/queries-with.html",
-    "https://www.postgresql.org/docs/current/functions.html",
-    "https://www.postgresql.org/docs/current/using-explain.html",
-    "https://www.postgresql.org/docs/current/sql-copy.html",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "https://www.postgresql.org/docs/current/sql-createtrigger.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-    "https://www.softwarehistory.org/relational-database-management-systems-the-formative-years/",
-    "https://www.ibm.com/think/topics/structured-query-language"
+    "https://sqlbolt.com/lesson/select_queries_with_joins"
   ],
   "spans": [
     {
-      "type": "image",
-      "path": "images/course_visual_sql_concepts_4_ru.png",
-      "alt": "Связи по ключам и параметризованные запросы",
-      "caption": "Связи по ключам и параметризованные запросы",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Сценарий",
+      "text": "В отчёте о курсах нужны записи каждого студента, включая тех, кто ещё не записался. Таблицы хранят факты раздельно, чтобы не дублировать имена; JOIN должен собрать отчёт и не придумать лишних совпадений."
     },
     {
       "type": "detail",
-      "title": "Переход от предыдущего раздела",
-      "text": "В предыдущем разделе мы изучили тему «Запросы и отчёты». Теперь переходим к «Связи и надёжное проектирование», потому что в этом разделе предыдущие идеи применяются в новом контексте."
+      "title": "Модель",
+      "text": "Считайте таблицы наборами строк, а `ON` — правилом сопоставления. У студента может быть много записей, поэтому одна левая строка превращается в несколько строк результата. `INNER JOIN` отбрасывает несовпавшие строки; `LEFT JOIN` сохраняет все левые строки и заполняет правые столбцы значением NULL."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_sql_015_sql_joins",
+      "caption": "students 1 ──< enrollments; INNER оставляет совпавшие пары, LEFT добавляет студента без записи с NULL",
+      "alt": "students 1 ──< enrollments; INNER оставляет совпавшие пары, LEFT добавляет студента без записи с NULL"
     },
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Шаг 1 · Начальный вариант\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "«JOIN: объединение связанных таблиц» помогает решать конкретную задачу программы. Сначала определите входные данные и ожидаемый результат, затем проследите роль конструкции в примере. Изучайте её не только как синтаксис, но и с точки зрения читаемости, корректности, ресурсов и будущих изменений.\n\n",
-      "size": 17,
-      "color": "#212121"
+      "text": "Соединяйте по ключам, а не по похожему тексту. Если у Ады две записи, а у Бори ни одной, inner join вернёт Аду дважды и не покажет Борю. Это размножение строк из-за реальных совпадений, а не ошибка дубликатов.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT s.name, e.course_id\nFROM students AS s\nJOIN enrollments AS e\n  ON e.student_id = s.student_id\nORDER BY s.name, e.course_id;",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "ВОПРОС: Что сделает этот пример? Сначала предположите результат.\n",
-      "size": 16,
+      "text": "Шаг 2 · Улучшаем решение\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "ПРИМЕР КОДА\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Чтобы сохранить каждого студента, используйте `LEFT JOIN`. Боря появится с `course_id = NULL`. Стройте запрос по смыслу: таблицы в FROM, связь в JOIN/ON, затем фильтрация, список столбцов и сортировка.\n\n"
     },
     {
       "type": "code",
@@ -88,106 +56,40 @@
       "showCopyButton": true
     },
     {
-      "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Показываются все студенты; у студента без записи course_id будет NULL.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "ОСНОВНОЕ ОБЪЯСНЕНИЕ\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "JOIN объединяет связанные таблицы. INNER JOIN оставляет совпавшие строки; LEFT JOIN сохраняет все строки левой таблицы, заполняя отсутствующие данные справа значениями NULL. RIGHT JOIN сохраняет все строки правой таблицы, а FULL OUTER JOIN — несовпавшие строки обеих таблиц; поддержка зависит от СУБД. CROSS JOIN создаёт все возможные пары. ON задаёт связь, а self join соединяет строки одной таблицы. При отношении один-ко-многим одна строка слева может дать несколько строк результата.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "РАЗБОР ВАЖНЫХ СТРОК\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Ключевая строка: `SELECT s.name, e.course_id`\nЧто она делает: Показываются все студенты; у студента без записи course_id будет NULL.\nЗачем она нужна: Явно указывайте ключи JOIN и заранее оценивайте число совпадений для строки.\nЕсли пропустить или изменить: Поддержка RIGHT и FULL JOIN зависит от СУБД; LEFT JOIN распространён шире.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Типичная ошибка",
-      "text": "Неполное или неверное условие ON создаёт лишние пары и неожиданно увеличивает результат."
-    },
-    {
-      "type": "text",
-      "text": "ЗАПОМНИТЕ\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Показываются все студенты; у студента без записи course_id будет NULL.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
+      "type": "warning",
+      "title": "Граничный случай и типичная ошибка",
+      "text": "Отсутствующее или неверное условие `ON` может создать декартово произведение. Условие `WHERE e.course_id = 'SQL'` после LEFT JOIN удалит строки с NULL; если несовпавшие студенты должны остаться, ограничение правой таблицы поместите в `ON`."
     },
     {
       "type": "tip",
-      "title": "Полезный совет",
-      "text": "Явно указывайте ключи JOIN и заранее оценивайте число совпадений для строки."
-    },
-    {
-      "type": "detail",
-      "title": "Важная деталь",
-      "text": "Поддержка RIGHT и FULL JOIN зависит от СУБД; LEFT JOIN распространён шире."
-    },
-    {
-      "type": "warning",
-      "title": "Внимание",
-      "text": "Неполное или неверное условие ON создаёт лишние пары и неожиданно увеличивает результат."
-    },
-    {
-      "type": "diagram",
-      "id": "sql_join",
-      "caption": null
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_sql_ru.png",
-      "alt": "История и назначение курса SQL",
-      "caption": "Этапы развития курса SQL",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "title": "Попробуйте сами",
+      "text": "У Ады две записи, у Бори ни одной. Предскажите число строк для каждого JOIN. Затем перенесите фильтр курса из `WHERE` в `ON`: кто останется в результате и почему?"
     },
     {
       "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "1. Соединяйте таблицы по явным ключам.\n2. До запуска оцените число совпадений на строку.\n3. INNER оставляет только совпадения, LEFT сохраняет левую таблицу.\n4. Связь один-ко-многим увеличивает число строк.\n5. Проверяйте влияние фильтров на NULL.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Новые термины этого урока\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`JOIN` соединяет строки по связи; кратность показывает число совпадений для строки; `NULL` в outer join обозначает отсутствие правой строки.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте блок-схему шагов кода, потока управления и изменения ключевых данных.",
-  "firstUseTerms": [],
+  "visual_description": "Связь students и enrollments, размножение строк при отношении один-ко-многим и NULL в LEFT JOIN.",
+  "firstUseTerms": [
+    "sql-join",
+    "sql-join-cardinality",
+    "sql-null-extension"
+  ],
   "estimatedMinutes": 12
 }

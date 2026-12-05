@@ -7,8 +7,82 @@
     "https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html",
     "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Sahne: sıcaklık ölçümlerini özetle\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bir cihaz dört sıcaklık ölçümü alıyor; toplamı raporlamalı ve eşik değere ulaşanların sayısını bulmalı. Kod, değişen durumu ve döngü sınırını görünür kılmalı.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "`let` varsayılan olarak değiştirilemez bir bağlama oluşturur. `mut` yeniden atamaya izin verir. `0..n`, başlangıcı içerir ve bitişi dışlar; sıfırdan başlayan `n` indeks dolaşılır. Rust, kullanıma göre tamsayı türünü çıkarır."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: sınırı görünür kıl\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut total = 0;\n    for index in 0..readings.len() {\n        total += readings[index];\n    }\n    println!(\"{total}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "İndeksleme sınır kuralını görünür kılar; ancak döngü `readings.len()` değerinden önce durmalıdır. Bitişi dahil etmek dizi dışına erişir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: değerleri doğrudan dolaş\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut warm = 0;\n    for temperature in readings {\n        if temperature >= 20 {\n            warm += 1;\n        }\n    }\n    println!(\"{warm}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "İkinci döngü değerleri doğrudan dolaşır. Yalnızca değişen sayaç `mut` olur; her ölçüm bağlaması değiştirilemez kalır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Boş dizi güvenlidir: iki döngü de sıfır kez çalışır ve toplam sıfır kalır. `0..=readings.len()` indekslemede güvenli değildir; dahil edilen son değer sınır dışıdır."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Örnekleri çalıştırmadan önce toplamı ve 20 veya üzerindeki ölçüm sayısını tahmin et. Sonra bir ölçümü değiştirip yeniden hesapla."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Boş dizi güvenlidir: iki döngü de sıfır kez çalışır ve toplam sıfır kalır. `0..=readings.len()` indekslemede güvenli değildir; dahil edilen son değer sınır dışıdır."
+    },
+    {
+      "type": "diagram",
+      "id": "rust_ranges_tr",
+      "caption": "Uzunluğu 4 olan dizi → 0, 1, 2, 3 indeksleri → dışlanan 4 indeksi kullanılmaz.",
+      "alt": "Uzunluğu 4 olan dizi → 0, 1, 2, 3 indeksleri → dışlanan 4 indeksi kullanılmaz."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Bağlamalar `mut` olmadıkça değiştirilemez.\n2. Bitiş dışlandığı için indekslemede `0..len` kullan.\n3. İndeks gerekmiyorsa değerleri doğrudan dolaş.\n4. Boş girdiyi ve sınırları denetle.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_rust_29096f3bb2_tr.png",
@@ -18,74 +92,12 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "source": "https://github.com/ramo828/CodeSprout"
-    },
-    {
-      "type": "text",
-      "text": "Dersin amacı\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` değişken oluşturur, `mut` değerin değişmesine izin verir. `for` döngüsü komutları tekrarlar.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Açıklama\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` değişken oluşturur, `mut` değerin değişmesine izin verir. `for` döngüsü komutları tekrarlar.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Örnek\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() {\n    let count = 3;\n    let mut total = 0;\n    for value in 0..count {\n        total += value;\n    }\n    println!(\"{total}\");\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Çıktı\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "3",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Aklında tut",
-      "text": "Değişkenler varsayılan olarak değişmezdir; yalnızca gerekirse `mut` kullanın."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_rust_tr.png",
-      "alt": "RUST kursunun tarihi ve amacı",
-      "caption": "RUST kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "rust-binding",
+    "rust-mutability",
+    "rust-range"
+  ]
 }

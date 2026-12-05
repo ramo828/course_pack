@@ -11,94 +11,93 @@
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE\n",
+      "text": "Scene: a portable library\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Distinguish undefined, implementation-defined, and unspecified behavior, and write code that relies only on guaranteed results.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "A library behaves differently on two machines, and a test passes only with one compiler. Before blaming the platform, classify what the C standard actually guarantees.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "Undefined behavior has no requirements imposed by the standard. Implementation-defined behavior is a permitted choice that the implementation must document. Unspecified behavior allows several outcomes without requiring the implementation to document which one it chooses."
     },
     {
       "type": "text",
-      "text": "EXPLANATION\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "For undefined behavior, the standard imposes no requirements on the result; signed integer overflow is an example. For implementation-defined behavior, the standard permits choices and requires the implementation to document its choice; whether plain `char` is signed is an example. For unspecified behavior, the standard permits one of several outcomes but does not require the implementation to document its choice; the order of evaluating function-call arguments is an example.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "WORKED EXAMPLE\n",
+      "text": "Stage 1: identify the boundary\n",
       "bold": true
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n\nint add(int left, int right) {\n    return left + right;\n}\n\nint main(void) {\n    int total = add(20, 22);\n    printf(\"total=%d\\n\", total);\n    return 0;\n}",
+      "code": "#include <limits.h>\n\nint increment(int value) {\n    /* If value is INT_MAX, signed overflow is undefined. */\n    return value + 1;\n}\n\nint main(void) {\n    return increment(41);\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "This example uses constant arguments, so their evaluation order does not change the result. If operation order matters, put the operations in separate statements. Do not treat undefined behavior as a reliable outcome.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "Adding one to `INT_MAX` can overflow a signed `int`, which is undefined. The function call below is safe for 41, but changing its input to `INT_MAX` is not a portable test.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: check before adding\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdio.h>\n\nbool add_ints(int left, int right, int *result) {\n    if (result == NULL) return false;\n    if (right > 0 && left > INT_MAX - right) return false;\n    if (right < 0 && left < INT_MIN - right) return false;\n    *result = left + right;\n    return true;\n}\n\nint main(void) {\n    int result;\n    if (add_ints(20, 22, &result)) printf(\"%d\\n\", result);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Check the limits before adding. The second program reports failure rather than performing signed overflow; it keeps behavior within the standard's guarantees.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Whether plain `char` is signed is implementation-defined. The order of evaluating independent function arguments is unspecified. Do not confuse either with undefined behavior, and never rely on a result after undefined behavior."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "If two argument functions each print a different letter, must C print them in a fixed order? Classify the rule and explain why."
+    },
+    {
+      "type": "warning",
+      "title": "Common trap",
+      "text": "Whether plain `char` is signed is implementation-defined. The order of evaluating independent function arguments is unspecified. Do not confuse either with undefined behavior, and never rely on a result after undefined behavior."
     },
     {
       "type": "diagram",
-      "id": "c_behavior_categories_flow_en",
-      "caption": "Undefined: no guaranteed result; implementation-defined: documented choice; unspecified: permitted but undocumented choice",
-      "alt": "Undefined: no guaranteed result; implementation-defined: documented choice; unspecified: permitted but undocumented choice"
+      "id": "c_behavior_categories_en",
+      "caption": "Standard guarantee → none (undefined) | documented implementation choice | permitted undocumented choice.",
+      "alt": "Standard guarantee → none (undefined) | documented implementation choice | permitted undocumented choice."
     },
     {
       "type": "text",
-      "text": "COMMON MISTAKES\n",
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "• Treating undefined behavior as a stable compiler choice.\n• Assuming implementation-defined behavior is identical on every system.\n• Depending on an unspecified evaluation order.\n• Treating code that happens to work as a guarantee from the standard.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SUMMARY\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Avoid undefined behavior, check documented implementation choices, and split operations into separate statements whenever order matters.\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_en.png",
-      "alt": "History and purpose of the C course",
-      "caption": "Development timeline for C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "text": "1. Undefined means no reliable result is promised.\n2. Implementation-defined choices must be documented by the implementation.\n3. Unspecified choices need not be documented.\n4. Split side-effecting expressions when order matters.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "Undefined behavior — Behavior for which the C standard imposes no requirements.\nImplementation-defined behavior — A permitted implementation choice that the implementation must document.\nUnspecified behavior — One of several permitted outcomes, with no requirement to document which is chosen.\n"
     }
   ],
   "requires_visual": true,
   "visual_description": "Show three distinct categories: undefined behavior has no guaranteed result; implementation-defined behavior is a documented choice; unspecified behavior is permitted but undocumented.",
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-undefined-behavior",
+    "c-implementation-defined",
+    "c-unspecified-behavior"
+  ]
 }

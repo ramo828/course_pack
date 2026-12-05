@@ -6,57 +6,57 @@
       "id": "arduino_arduino_buses_1",
       "topicId": "embedded_arduino_arduino_buses_en",
       "type": "multiple_choice",
-      "prompt": "Which statement gives the core rule for “I2C, SPI, and UART”?",
+      "prompt": "The controller calls `Wire.beginTransmission(0x48)` but gets no response. Which check is the most useful first?",
       "options": [
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "Compile and upload are separate; a successful build does not guarantee the selected port is correct.",
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "I2C selects devices by address on the bus."
+        "Verify the address, SDA/SCL wiring, pull-ups, and compatible logic voltage",
+        "Change `delay(1000)` in the sketch",
+        "Resize the Serial Monitor window",
+        "Check the USB cable color"
       ],
-      "answer": "I2C selects devices by address on the bus.",
-      "explanation": "I2C selects devices by address on the bus.\nWhy: UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers. Choose pins and electrical levels from the board documentation."
+      "answer": "Verify the address, SDA/SCL wiring, pull-ups, and compatible logic voltage",
+      "explanation": "No bus-level acknowledgement points first to wiring, pull-ups, voltage, or an address mismatch. A successful compile cannot verify the circuit."
     },
     {
       "id": "arduino_arduino_buses_2",
       "topicId": "embedded_arduino_arduino_buses_en",
       "type": "multiple_choice",
-      "prompt": "When applying “I2C, SPI, and UART” in a project, which action is recommended?",
+      "prompt": "What does a zero return from `Wire.endTransmission()` establish?",
       "options": [
-        "Two I2C devices with the same address can conflict on one bus.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "Verify board and port separately; a successful compile does not prove that the correct board was selected for upload."
+        "The target acknowledged that transfer phase; the meaning of sensor data still needs validation",
+        "Every measurement is calibrated",
+        "The I2C lines are now 5 V",
+        "All targets use the same address"
       ],
-      "answer": "Two I2C devices with the same address can conflict on one bus.",
-      "explanation": "Two I2C devices with the same address can conflict on one bus.\nWhy: UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers. Choose pins and electrical levels from the board documentation."
+      "answer": "The target acknowledged that transfer phase; the meaning of sensor data still needs validation",
+      "explanation": "An acknowledgement confirms a response during that transaction, not that a later register read or measurement is correct. Validate the returned bytes and expected range too."
     },
     {
       "id": "arduino_arduino_buses_3",
       "topicId": "embedded_arduino_arduino_buses_en",
       "type": "multiple_choice",
-      "prompt": "Which implementation detail matters in the “I2C, SPI, and UART” example?",
+      "prompt": "Which comparison of I2C, SPI, and UART is accurate?",
       "options": [
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers",
-        "The datasheet and board schematic specify pin voltage, current, and alternate functions.",
-        "Peripheral and pin mappings depend on the board's MCU."
+        "I2C uses addressed shared lines, SPI uses clock and chip-select, and UART uses point-to-point lines with matching baud settings",
+        "All three use the same two-wire addressing",
+        "UART always receives a clock from the controller",
+        "SPI has no signal for selecting a target"
       ],
-      "answer": "UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers",
-      "explanation": "UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers\nWhy: UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers. Choose pins and electrical levels from the board documentation."
+      "answer": "I2C uses addressed shared lines, SPI uses clock and chip-select, and UART uses point-to-point lines with matching baud settings",
+      "explanation": "Choose a bus based on wire count, speed, target count, and timing requirements; verify pin names against the exact board documentation."
     },
     {
       "id": "arduino_arduino_buses_4",
       "topicId": "embedded_arduino_arduino_buses_en",
       "type": "multiple_choice",
-      "prompt": "Which additional constraint or condition should be checked for “I2C, SPI, and UART”?",
+      "prompt": "Before connecting a 5 V-pulled I2C module to a 3.3 V ESP32, what should you do?",
       "options": [
-        "Choose pins and electrical levels from the board documentation.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "Do not install drivers from unknown sources or connect peripherals that exceed the MCU voltage limits.",
-        "Peripheral and pin mappings depend on the board's MCU."
+        "Check the pull-up rail and the ESP32 pin's permitted input voltage",
+        "Use a longer cable",
+        "Short SDA to SCL",
+        "Apply 5 V to the pin until an ACK appears"
       ],
-      "answer": "Choose pins and electrical levels from the board documentation.",
-      "explanation": "Choose pins and electrical levels from the board documentation.\nWhy: UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers. Choose pins and electrical levels from the board documentation."
+      "answer": "Check the pull-up rail and the ESP32 pin's permitted input voltage",
+      "explanation": "ESP32 GPIO pins are not generally 5 V tolerant. Check the schematic to see where pull-ups connect and confirm both devices' logic levels; a shared ground alone is not enough."
     }
   ]
 }

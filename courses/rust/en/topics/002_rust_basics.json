@@ -7,8 +7,82 @@
     "https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html",
     "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Scene: summarize temperature readings\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A device receives four temperature readings and must report their total and count how many meet a threshold. The code should make both the changing state and loop boundary visible.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "`let` creates a binding, immutable by default. `mut` opts into reassignment. A range `0..n` includes its start and excludes its end, so it visits exactly `n` indices starting at zero. Rust infers integer types here from how values are used."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: make the boundary visible\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut total = 0;\n    for index in 0..readings.len() {\n        total += readings[index];\n    }\n    println!(\"{total}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Indexing makes the boundary rule explicit, but the loop must stop before `readings.len()`; including the endpoint would access one past the array.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: iterate over values\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut warm = 0;\n    for temperature in readings {\n        if temperature >= 20 {\n            warm += 1;\n        }\n    }\n    println!(\"{warm}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "The second loop iterates over values directly. It still uses `mut` only for the changing counter, while each reading binding stays immutable.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "An empty array is safe: both loops run zero times and the total remains zero. `0..=readings.len()` is not safe for indexing because the inclusive endpoint is out of bounds."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "Predict the total and the number of readings at least 20 before running the examples. Then change one reading and recompute."
+    },
+    {
+      "type": "warning",
+      "title": "Common trap",
+      "text": "An empty array is safe: both loops run zero times and the total remains zero. `0..=readings.len()` is not safe for indexing because the inclusive endpoint is out of bounds."
+    },
+    {
+      "type": "diagram",
+      "id": "rust_ranges_en",
+      "caption": "Array length 4 → indices 0, 1, 2, 3 → exclusive end 4 is never indexed.",
+      "alt": "Array length 4 → indices 0, 1, 2, 3 → exclusive end 4 is never indexed."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Bindings are immutable unless declared `mut`.\n2. Use `0..len` when indexing because the end is excluded.\n3. Prefer iterating over values when the index is not needed.\n4. Check empty inputs and boundary conditions.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_rust_29096f3bb2_en.png",
@@ -18,74 +92,12 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "source": "https://github.com/ramo828/CodeSprout"
-    },
-    {
-      "type": "text",
-      "text": "Lesson goal\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` creates a binding, `mut` allows its value to change, and `for` repeats statements.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Explanation\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` creates a binding, `mut` allows its value to change, and `for` repeats statements.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Example\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() {\n    let count = 3;\n    let mut total = 0;\n    for value in 0..count {\n        total += value;\n    }\n    println!(\"{total}\");\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Output\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "3",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Remember",
-      "text": "Bindings are immutable by default; use `mut` only when needed."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_rust_en.png",
-      "alt": "History and purpose of the RUST course",
-      "caption": "Development timeline for RUST",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "rust-binding",
+    "rust-mutability",
+    "rust-range"
+  ]
 }

@@ -1,188 +1,109 @@
 {
   "id": "sql_sql_select_en",
-  "title": "SELECT: reading data",
+  "title": "SELECT: build a useful result set",
   "difficulty": "easy",
   "testId": "sql_test_sql_select_en",
   "sources": [
-    "https://www.iso.org/standard/76583.html",
-    "https://www.sqlite.org/docs.html",
-    "https://www.sqlite.org/about.html",
-    "https://www.sqlite.org/foreignkeys.html",
-    "https://www.postgresql.org/docs/current/",
-    "https://www.postgresql.org/docs/current/history.html",
-    "https://dev.mysql.com/doc/",
-    "https://www.mysql.com/about/",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/tutorial.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/history.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/sql-statements.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/load-data.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/using-explain.html",
-    "https://www.sqlite.org/lang_select.html",
-    "https://www.sqlite.org/lang_expr.html",
-    "https://www.sqlite.org/lang_corefunc.html",
-    "https://www.sqlite.org/lang_createtable.html",
-    "https://www.sqlite.org/lang_transaction.html",
-    "https://www.sqlite.org/lang_upsert.html",
-    "https://www.sqlite.org/lang_createtrigger.html",
-    "https://www.sqlite.org/windowfunctions.html",
-    "https://www.sqlite.org/cli.html",
-    "https://www.sqlite.org/eqp.html",
-    "https://www.postgresql.org/docs/current/tutorial-sql.html",
+    "https://www.postgresql.org/docs/current/tutorial-select.html",
     "https://www.postgresql.org/docs/current/queries.html",
-    "https://www.postgresql.org/docs/current/queries-with.html",
-    "https://www.postgresql.org/docs/current/functions.html",
-    "https://www.postgresql.org/docs/current/using-explain.html",
-    "https://www.postgresql.org/docs/current/sql-copy.html",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "https://www.postgresql.org/docs/current/sql-createtrigger.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-    "https://www.softwarehistory.org/relational-database-management-systems-the-formative-years/",
-    "https://www.ibm.com/think/topics/structured-query-language"
+    "https://www.sqlite.org/lang_select.html",
+    "https://sqlbolt.com/lesson/select_queries_with_constraints"
   ],
   "spans": [
     {
-      "type": "image",
-      "path": "images/course_visual_sql_concepts_2_en.png",
-      "alt": "Select, filter, and sort in a query",
-      "caption": "Select, filter, and sort in a query",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Scenario",
+      "text": "A shop report needs products that are in stock, ordered by price so a staff member can restock or compare them. Returning every column and relying on accidental row order makes the report brittle."
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "Think of a query as shaping a result set, not changing the table. `FROM` chooses rows to read, `WHERE` filters them, `SELECT` projects the requested columns, and `ORDER BY` orders the final rows. This is a logical explanation, not a promise about the database's physical execution order; the optimizer may choose another plan."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_sql_select",
+      "caption": "FROM products → WHERE stock > 0 → SELECT requested columns → ORDER BY price, name",
+      "alt": "FROM products → WHERE stock > 0 → SELECT requested columns → ORDER BY price, name"
     },
     {
       "type": "text",
-      "text": "LESSON PURPOSE\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Stage 1 · Project and order\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "“SELECT: reading data” is a tool for solving a concrete programming problem. Identify the input and desired result, then trace what role the construct plays in the example. Study it not only as syntax, but also for its effects on readability, correctness, resource use, and future changes.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this example do? Predict the result first.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Begin with a small projection and an explicit sort. `AS product` renames the output column only; it does not rename the stored column. The name tie-breaker makes equal-price rows deterministic.\n\n"
     },
     {
       "type": "code",
       "language": "sql",
-      "code": "SELECT name, price_cents / 100.0 AS price\nFROM products\nORDER BY name;",
+      "code": "SELECT name AS product, price_cents\nFROM products\nORDER BY price_cents, name;",
       "showCopyButton": true
     },
     {
+      "type": "code",
+      "language": "text",
+      "code": "Cocoa | 450\nTea | 450\nCoffee | 700",
+      "showCopyButton": false
+    },
+    {
       "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Stage 2 · Filter before ordering\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Returns product names and calculated prices ordered by name.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "text": "Add the inventory condition before sorting. The query now returns only available products, while keeping exact cents as integers avoids introducing floating-point rounding into stored prices.\n\n"
     },
     {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT name AS product, price_cents\nFROM products\nWHERE stock > 0\nORDER BY price_cents, name;",
+      "showCopyButton": true
     },
     {
-      "type": "text",
-      "text": "SELECT produces a result set. FROM names its source; listing columns explicitly is clearer and more stable than * when a schema changes. Use AS for a readable output alias. Without ORDER BY, row order is not guaranteed.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "IMPORTANT LINE BREAKDOWN\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Key line: `SELECT name, price_cents / 100.0 AS price`\nWhat it does: Returns product names and calculated prices ordered by name.\nWhy it is used: Select only the columns you need; this improves readability and reduces surprises when a schema changes.\nIf omitted or changed: AS renames a result column; it does not rename the stored table column.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Common mistake",
-      "text": "Converting prices to floating point can introduce rounding; preserve exact stored values for financial calculations."
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Returns product names and calculated prices ordered by name.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Important tip",
-      "text": "Select only the columns you need; this improves readability and reduces surprises when a schema changes."
-    },
-    {
-      "type": "detail",
-      "title": "Important detail",
-      "text": "AS renames a result column; it does not rename the stored table column."
+      "type": "code",
+      "language": "text",
+      "code": "Cocoa | 450\nTea | 450",
+      "showCopyButton": false
     },
     {
       "type": "warning",
-      "title": "Warning",
-      "text": "Converting prices to floating point can introduce rounding; preserve exact stored values for financial calculations."
+      "title": "Edge case and common mistake",
+      "text": "`WHERE stock > 0` does not match rows where `stock` is `NULL`: the comparison is unknown, not true. If unknown inventory must be included, state that rule explicitly with `OR stock IS NULL`. A query without `ORDER BY` has no guaranteed row order; an empty match returns zero rows, not an error."
     },
     {
-      "type": "diagram",
-      "id": "sql_query_flow",
-      "caption": null
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_sql_en.png",
-      "alt": "History and purpose of the SQL course",
-      "caption": "Development timeline for SQL",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Predict the second result if Cocoa's stock becomes zero. Then remove `, name` from `ORDER BY`: why should a report not promise which equal-price product appears first?"
     },
     {
       "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Practical rules\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "1. Select only columns the caller needs.\n2. Treat `AS` as an output label, not a schema change.\n3. Put row conditions in `WHERE`.\n4. Use `ORDER BY` whenever presentation order matters; add a tie-breaker.\n5. Handle `NULL` with `IS NULL`, not `= NULL`.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Projection` — The choice of columns returned by a query. `SELECT name, price_cents` projects two columns instead of returning every field. Example: `SELECT name, price_cents`.\n`Result set` — The rows and columns produced by a query. The report consumes this shaped output; the source table is unchanged. Example: `SELECT ... FROM products`.\n`Column alias` — A temporary output label written with `AS`. `product` labels the returned `name` column without renaming the stored field. Example: `name AS product`.\n`ORDER BY` — The clause that requests a defined result order. Sorting by price and name gives stable display order for tied prices. Example: `ORDER BY price_cents, name`.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a flowchart showing code steps, control flow, and how the key data changes.",
-  "firstUseTerms": [],
-  "estimatedMinutes": 8
+  "visual_description": "FROM products → WHERE stock > 0 → SELECT requested columns → ORDER BY price, name",
+  "firstUseTerms": [
+    "sql-projection",
+    "sql-result-set",
+    "sql-column-alias",
+    "sql-order-by"
+  ],
+  "estimatedMinutes": 12
 }

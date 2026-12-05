@@ -1,72 +1,103 @@
 {
   "id": "embedded_cpp_pointer_reference_tr",
-  "title": "Işaretçi ve başvuru: adres ve güvenli aktarma",
+  "title": "İşaretçi ve başvuru: adres, değişiklik ve ömür",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
-    "https://en.cppreference.com/book/pointers.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/language/pointer.html",
+    "https://en.cppreference.com/w/cpp/language/reference.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Işaretçi bellek adresini tutar; `&` adresi, `*` o adresteki değeri verir. Başvuru, var olan nesneye ikinci addır. Büyük nesneyi kopyalamadan aktarmak için `const T&`, değiştirmek için `T&` kullanın.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Bu kod örneğindeki yeni terimler",
-      "text": "İşaretçi (pointer): Bir nesnenin veya işlevin bellekte nerede bulunduğunu tutan değişken."
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "void addOne(int& value) {\n  ++value;\n}\n\nint reading = 4;\nint* pointer = &reading;\naddOne(reading);\nSerial.println(*pointer);",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Önemli not",
-      "text": "Kullanmadan önce işaretçi'ın `nullptr` olmadığını ve hedef nesnenin yaşamaya devam ettiğini doğrulayın. Başlangıçta ham işaretçi ile bellek ayırmayın."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Temel adımlar: Işaretçi ve başvuru: adres ve güvenli aktarma",
-      "nodes": [
-        "Adres",
-        "Bellek alanı",
-        "Yaşam süresi",
-        "Kullanım / bırakma"
-      ],
-      "alt": "Temel adımlar: Işaretçi ve başvuru: adres ve güvenli aktarma"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: İşaretçi ve başvuru: adres, değişiklik ve ömür\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `İşaretçi (pointer)` — Bir nesnenin veya işlevin bellekte nerede bulunduğunu tutan değişken. Bu derste: İşaretçi (pointer): Bir nesnenin veya işlevin bellekte nerede bulunduğunu tutan değişken. Örnek: “int* ptr = &value;”.\n",
-      "size": 16
+      "text": "Bir işlevin sensör ölçümünü işlemesi gerekiyor. Değeri parametre olarak vermek kopya oluşturabilir; işaretçi ve başvuru ise var olan nesneye erişir, ancak ikisinin de yaşam süresi ve kullanım kuralları vardır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Nesne değeri bellekte tutar, işaretçi nesnenin adresini tutar, başvuru ise var olan nesne için başka bir addır. `*p` adresin gösterdiği değere erişir. İşaretçi boş olabilir ve yeniden yönlendirilebilir; başvuru başlangıçta bağlanır ve olağan kullanımda boş olmaz."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_pointer_reference_mental_model_tr",
+      "caption": "reading nesnesi → bellek adresi; `int&` aynı nesnenin başka adıdır; `int*` adresi tutar, `*p` değeri okur.",
+      "alt": "reading nesnesi → bellek adresi; `int&` aynı nesnenin başka adıdır; `int*` adresi tutar, `*p` değeri okur."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: değeri aktar\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "void addOne(int value) {\n  ++value; // yalnızca parametre kopyası artar\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  int reading = 4;\n  addOne(reading);\n  Serial.println(reading); // 4\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Değeri parametre olarak geçirmek işleve yerel bir kopya verir. `addOne(reading)` içindeki artış yalnızca kopyayı değiştirir; çağıranın ölçümü aynı kalır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: nesneye erişim ver\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "void addOne(int& value) {\n  ++value; // çağıranın nesnesini değiştirir\n}\n\nvoid logIfPresent(const int* value) {\n  if (value != nullptr) {\n    Serial.println(*value);\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  int reading = 4;\n  int* current = &reading;\n  addOne(reading);\n  logIfPresent(current); // 5\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Değiştirilecek nesne için `int&` al; işaretçi gerekiyorsa adresi `&` ile geçir ve kullanmadan önce `nullptr` denetle. Başvuru kopyasız değişiklik sağlar, işaretçi ise seçili bir nesnenin bulunmamasını ifade edebilir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "İşlevden yerel değişkenin adresini döndürme: işlev bitince nesnenin ömrü sona erer ve işaretçi dangling olur. İşaretçinin null olmaması hedefinin hâlâ yaşadığını kanıtlamaz."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "`addOne(int value)` çağrısından sonra çağıranın `reading` değeri neden değişmiyor? İmzayı tek karakterle nasıl düzeltirsin?"
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "İşlevden yerel değişkenin adresini döndürme: işlev bitince nesnenin ömrü sona erer ve işaretçi dangling olur. İşaretçinin null olmaması hedefinin hâlâ yaşadığını kanıtlamaz."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Değer parametresinin kopya oluşturup oluşturmadığını denetle.\n2. Var olması gereken nesneyi değiştirmek için başvuru kullan.\n3. Seçimli nesne veya yeniden yönlendirme için işaretçi kullan.\n4. İşaretçiyi denetle ve hedefin ömrü boyunca sakla.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İşaretçi (pointer) — Bir nesnenin veya işlevin bellek adresini tutan değişken.\nBaşvuru (reference) — Var olan bir nesneye bağlanan alternatif ad.\nDereference — İşaretçinin tuttuğu adresteki nesneye erişme işlemi.\n"
     }
   ],
   "testId": "embedded_test_cpp_pointer_reference_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: stack/heap ve bellek ömrünü, sahipliği veya veri akışını gösteren bellek diyagramı.",
+  "visual_description": "reading nesnesi → bellek adresi; `int&` aynı nesnenin başka adıdır; `int*` adresi tutar, `*p` değeri okur.",
   "firstUseTerms": [
-    "pointer"
+    "embedded-pointer",
+    "embedded-reference",
+    "embedded-dereference"
   ]
 }

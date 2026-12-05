@@ -5,208 +5,92 @@
   "testId": null,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
-    "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+    "https://doc.rust-lang.org/rust-by-example/scope/move.html"
   ],
   "estimatedMinutes": 24,
   "spans": [
     {
       "type": "detail",
-      "title": "Önceki üniteden geçiş",
-      "text": "Önceki ünitede “Rust’a giriş” konusunu gördük. Şimdi “Rust temelleri” konusuna geçiyoruz; çünkü bu ünite önceki kavramları yeni bir uygulamada birleştirir."
-    },
-    {
-      "type": "text",
-      "text": "DERSİN AMACI\n",
-      "size": 22,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dersin amacı “Ownership ve taşıma” kavramını gerçek bir durumda uygulamayı öğrenmektir. Temel sonuç: String gibi `Copy` olmayan değerler taşınır; integer gibi `Copy` türler kopyalanır. Heap'te bulunmak tek başına bu davranışı belirlemez. Gerçek projede şu öneriyi izleyin: Move sonrasında önceki değişken değere sahip olmaz; derleyici bunu denetler.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu örneğin sonucu ne olacak? Önce kendin tahmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_rust_ownership_tr.png",
-      "alt": "Ownership ve move",
-      "caption": "Ownership ve move",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "title": "Sahne",
+      "text": "Bir günlük satırı heap'teki `String` içinde tutulup yardımcı fonksiyona aktarılır. Çağıran ve yardımcı sessizce aynı veriyi serbest bırakabilseydi temizlik sorumluluğu belirsiz olurdu. Rust sahiplik kararını çağrı noktasında görünür kılar."
     },
     {
       "type": "detail",
-      "title": "Rust’un kararlı sürümü",
-      "text": "Rust 1.0, 15 Mayıs 2015’te yayımlandı. Resmî duyuru, kararlı dil ve kitaplık API’lerini vurguluyordu; böylece ownership ve borrow denetimleri güvenli sistem programlama için uzun vadeli bir sözleşme olarak sunulabildi. Kaynak: https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() {\n    let first = String::from(\"Rust\");\n    let second = first;\n    println!(\"{second}\");\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Rust\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Rust her değer için bir sahip tanımlar; sahip kapsamdan çıkınca kaynak bırakılır. Bazı türler move edilir, Copy türleri ise ucuz değer kopyası olarak aktarılır.\n\nOwnership kuralı: her değerin bir sahibi vardır; sahip scope'tan çıkınca kaynak bırakılır. String, `let second = first` ile taşınınca `first` artık kullanılamaz. i32 gibi `Copy` türler taşınmak yerine kopyalanır. Bu derleme zamanı denetlenir ve garbage collector gerektirmez.\n\nOwnership, `Copy` olmayan bir değere hangi bağlamın sahip olduğunu ve kaynağı kimin bırakacağını belirler. `String` gibi `Copy` olmayan bir değerin atanması onu taşır; integer gibi `Copy` türler kopyalanabilir. Değerin heap'te bulunması tek başına taşıma ya da kopyalama kararını vermez. Desteklendiğinde `clone()` ayrı bir kopyayı açıkça oluşturur.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ÖNEMLİ SATIRLARIN AÇIKLAMASI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod satırı: `let second = first;`\nNe yapar: String gibi `Copy` olmayan değerler taşınır; integer gibi `Copy` türler kopyalanır. Heap'te bulunmak tek başına bu davranışı belirlemez.\nNeden seçildi: Move sonrasında önceki değişken değere sahip olmaz; derleyici bunu denetler.\nAtlanır veya değiştirilirse: Ownership elle bellek yönetiminin yerine dil kurallarını kullanır; garbage collector kullanmaz.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "Bu kuralı uygulamadan önce doğrulamayı atlamak: Move sonrasında önceki değişken değere sahip olmaz; derleyici bunu denetler."
-    },
-    {
-      "type": "text",
-      "text": "AKLINDA TUT\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "String gibi `Copy` olmayan değerler taşınır; integer gibi `Copy` türler kopyalanır. Heap'te bulunmak tek başına bu davranışı belirlemez.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Önemli ipucu",
-      "text": "Move sonrasında önceki değişken değere sahip olmaz; derleyici bunu denetler."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ UYGULAMALI ÖRNEK\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() { let original = String::from(\"move\"); let owned = original; println!(\"{owned}\"); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ ÖRNEĞİN SONUCU\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "move\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Önemli ayrıntı",
-      "text": "Ownership elle bellek yönetiminin yerine dil kurallarını kullanır; garbage collector kullanmaz."
-    },
-    {
-      "type": "warning",
-      "title": "Uyarı",
-      "text": "Kod örnekleri odaklı parçalardır; seçilen araç zinciri ve hedefte derleyip test edin, çünkü API ve tanılamalar sürüme göre değişebilir."
+      "title": "Zihinsel model",
+      "text": "`Copy` olmayan bir değerin tek sahibi vardır. `String` atamayla taşınır ve eski ad kullanılamaz olur; böylece iki sahibin aynı ayırmayı bırakması önlenir. `&T` okuma erişimi ödünç verir, `&mut T` ise tekil yazma erişimi verir. Sahip, bütün referanslardan uzun yaşamalıdır. Ömür, referansın geçerli kaldığı aralıktır; anotasyon belleği uzatmaz, referansların ilişkisini bildirir. Basit durumları derleyici çıkarır."
     },
     {
       "type": "diagram",
-      "id": "rust_ownership",
-      "caption": "Değer sahibi, ödünç alan ve kullanan kod arasındaki ilişki Rust tarafından derleme sırasında denetlenir.",
-      "alt": "Değer sahibi, ödünç alan ve kullanan kod arasındaki ilişki Rust tarafından derleme sırasında denetlenir."
+      "id": "vitrine_rust_005_rust_ownership",
+      "caption": "first String'e sahip → taşıma → second sahip → &log görünüm ödünç verir → sahip scope'tan çıkar ve tamponu bırakır",
+      "alt": "first String'e sahip → taşıma → second sahip → &log görünüm ödünç verir → sahip scope'tan çıkar ve tamponu bırakır"
     },
     {
       "type": "text",
-      "text": "KENDİNİ DENE\n",
-      "size": 20,
+      "text": "1. adım · İlk çözüm\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Soru: “Ownership ve taşıma” konusunda hangi ifade temel kuralı doğru açıklar?\n",
-      "size": 16,
+      "text": "Derleyici son satırı E0382 benzeri bir hatayla reddeder: `first` taşındı. Artık dize tamponunun sahibi `second` olduğundan `first`'i kullanmak, denetim olmasaydı serbest bırakılmış belleğe erişmeye veya iki kez bırakmaya yol açabilirdi.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let first = String::from(\"sensor log\");\n    let second = first;\n    println!(\"{first}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "2. adım · Güvenli ve geliştirilmiş çözüm\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Yanıt: String gibi `Copy` olmayan değerler taşınır; integer gibi `Copy` türler kopyalanır. Heap'te bulunmak tek başına bu davranışı belirlemez.\n\n",
-      "size": 16
+      "text": "Yardımcı `&str` kabul eder; çağıran sahipliği aktarmak yerine görünümünü ödünç verir. Çağrıdan sonra `log` kullanılabilir. Değişiklik gerekiyorsa tek bir `&mut String` gönderin ve aynı anda etkin paylaşımlı referans tutmayın.\n\n"
     },
     {
-      "type": "image",
-      "path": "images/course_story_rust_tr.png",
-      "alt": "RUST kursunun tarihi ve amacı",
-      "caption": "RUST kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "code",
+      "language": "rust",
+      "code": "fn inspect(text: &str) {\n    println!(\"{} ({} bytes)\", text, text.len());\n}\n\nfn main() {\n    let log = String::from(\"sensor log\");\n    inspect(&log);\n    println!(\"{log}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "`String`'i klonlamak ayrı bir ayırma ve maliyet oluşturur; her taşımanın otomatik çözümü değildir. Referans sahibinden uzun yaşayamaz; `&mut` kullanım sırasında tekil olmalıdır."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "İlk programı iki yoldan biriyle düzeltin: `second`'ı yazdırın ya da taşıma öncesi `first`'ten ödünç alın. Ardından ikinci bir `&log` ekleyip iki salt-okunur ödüncün neden birlikte kullanılabildiğini açıklayın."
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `ownership (sahiplik)` — Rust'ta bir değerin kime ait olduğunu ve sahiplik sona erdiğinde kaynağın ne zaman bırakılacağını belirleyen kurallar. Bu derste: “Ownership ve taşıma” örneğindeki `let owner = String::from(\"data\");` satırı, `ownership (sahiplik)` teriminin koddaki rolünü gösterir. Örnek:`let owner = String::from(\"data\");`.\n- `Taşıma (move)` — Değerin sahipliğini yeni değişkene aktarır. Bu derste: “Ownership ve taşıma” örneğindeki `let moved = owner;` satırı, `Taşıma (move)` teriminin koddaki rolünü gösterir. Örnek:`let moved = owner;`.\n",
-      "size": 16
+      "text": "1. `Copy` olmayan her değerin tek sahibi vardır.\n2. Taşıma, değerin sahibini değiştirir.\n3. Sahipliği aktarmadan okumak için ödünç alın.\n4. Yazma için tek bir özel `&mut` kullanın.\n5. Referans sahibinden uzun yaşamamalıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Move`, `Copy` olmayan değerin sahipliğini taşır; `borrow`, sahipliği almadan geçici erişim verir; ömür, referansın ne kadar geçerli kaldığını belirtir.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: stack/heap ve bellek ömrünü, sahipliği veya veri akışını gösteren bellek diyagramı.",
+  "visual_description": "String değerinin tek sahibi, geçici ödünç ve sahip scope'tan çıkınca belleğin bırakılması.",
   "firstUseTerms": [
     "ownership",
-    "move"
+    "move",
+    "borrowing",
+    "lifetime"
   ]
 }

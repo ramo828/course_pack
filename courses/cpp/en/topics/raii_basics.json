@@ -4,172 +4,91 @@
   "difficulty": "medium",
   "testId": null,
   "sources": [
-    "https://en.cppreference.com/w/cpp/container/vector",
     "https://en.cppreference.com/w/cpp/language/raii",
     "https://en.cppreference.com/w/cpp/memory/unique_ptr",
-    "https://eel.is/c++draft/",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.stroustrup.com/bs_faq.html#history"
+    "https://en.cppreference.com/w/cpp/container/vector",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rr-raii"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "detail",
-      "title": "Bridge from the previous unit",
-      "text": "We just covered “Object-Oriented Programming”. Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released."
-    },
-    {
-      "type": "text",
-      "text": "LESSON GOAL\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Learn RAII, which ties a resource to a C++ object’s lifetime, and use `std::vector` and unique-ownership smart pointer.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "RAII associates a resource with an object: the resource is acquired as the object is created and released when the object’s lifetime ends. `std::vector` manages array storage, while unique-ownership smart pointer can manage one dynamically allocated object. Prefer standard-library ownership types to manually pairing raw `new` and `delete`.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "PREDICT: What does the program print?\n"
+      "title": "Scenario",
+      "text": "A report collects readings, then may return early if validation fails. With a raw `new`, every exit path must remember `delete`; one forgotten branch leaks. C++ offers a simpler question: which local object should own this resource?"
     },
     {
       "type": "detail",
-      "title": "A short history of memory management",
-      "text": "Late-1950s Lisp systems helped establish automatic garbage collection as a practical programming technique. In C, the program manages explicitly allocated memory; C++ can instead tie a resource to an object lifetime with RAII. The contrast shows why ownership must be planned. Source: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED OUTPUT\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "The resource is released automatically when the vector’s lifetime ends.\n\n"
+      "title": "Mental model",
+      "text": "RAII ties acquisition and release to an object's lifetime. A `std::vector` owns its dynamic element buffer; when the vector leaves scope, its destructor releases that buffer, including during stack unwinding after an exception. Objects in one scope are destroyed in reverse construction order."
     },
     {
       "type": "diagram",
-      "id": "cpp_raii_basics_diagram",
-      "caption": "Object scope → destructor → resource release",
-      "alt": "Object scope → destructor → resource release"
-    },
-    {
-      "type": "detail",
-      "title": "Common mistake",
-      "text": "`std::vector::operator[]` does not check bounds. Use `at()` for an external or untrusted index; an invalid index can throw `std::out_of_range`. this smart pointer is not copyable because its ownership is unique."
-    },
-    {
-      "type": "tip",
-      "title": "Remember",
-      "text": "Choose `std::vector` for a sequence and standard factory for a unique-owner pointer for unique ownership. Keep the resource-owning object local so its lifetime controls cleanup."
+      "id": "vitrine_cpp_raii_basics",
+      "caption": "scope begins → vector constructs and owns buffer → any return/exception → destructor → buffer released",
+      "alt": "scope begins → vector constructs and owns buffer → any return/exception → destructor → buffer released"
     },
     {
       "type": "text",
-      "text": "SECOND EXAMPLE\n",
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "This version allocates a vector manually. The early return bypasses `delete`, so the vector object leaks. Adding more branches makes cleanup harder to audit.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto value = std::make_unique<int>(7);\n    std::cout << *value << '\\n';\n    return 0;\n}",
+      "code": "#include <vector>\n\nint main() {\n    auto* readings = new std::vector<int>{12, 15, 14};\n    if (readings->empty()) return 1; // Early return skips delete.\n    delete readings;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "EXPECTED OUTPUT\n",
+      "text": "Step 2 · Refine the solution\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Make the vector an ordinary local object instead. It still manages dynamic storage internally, but its destructor runs on every scope exit. Use `std::unique_ptr` only when ownership itself must be transferred; do not reach for raw `new` for a normal collection.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "7",
-      "showCopyButton": false
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> readings{12, 15, 14};\n    if (readings.empty()) return 1;\n    std::cout << readings.at(1) << '\\n';\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Security note",
-      "text": "Check `index < values.size()` before access or use `at()`. An out-of-bounds `operator[]` access has undefined behavior; RAII does not validate indices by itself."
+      "title": "Edge case and common mistake",
+      "text": "`operator[]` does not check an index; an invalid index has undefined behavior. Use `at()` when the index comes from input and handle `std::out_of_range`. RAII cleans resources; it does not validate data."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Add a return between reading the vector and printing. Which version still releases its resource? Then replace `at(1)` with `at(5)` and predict what exception you must handle."
     },
     {
       "type": "text",
-      "text": "SUMMARY\nRAII ties cleanup to object lifetime. Standard containers and smart pointers make ownership rules explicit.\n"
-    },
-    {
-      "type": "text",
-      "text": "BUILD COMMAND\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "`std::unique_ptr` has one owner; `std::shared_ptr` uses a reference count for shared ownership. Prefer the simpler unique owner unless multiple owners are genuinely needed.\n"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <memory>\n\nauto unique = std::make_unique<int>(7);\nauto shared = std::make_shared<int>(7);\nauto anotherOwner = shared;\n",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_cpp_en.png",
-      "alt": "History and purpose of the CPP course",
-      "caption": "Development timeline for CPP",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `RAII` — A technique that ties resource acquisition and release to the lifetime of an owning object. Used here: Learn RAII, which ties a resource to a C++ object’s lifetime, and use `std::vector` and unique-ownership smart pointer. Example: `std::vector<int> values;`.\n- `std::shared_ptr` — Uses a reference count to share ownership of one dynamic object; ownership cycles can leak. Used here: `std::shared_ptr` uses a reference count for shared ownership. Example: `std::shared_ptr<Widget>`.\n- `std::make_shared` — Efficiently creates an object and its control block, returning a `std::shared_ptr`. Used here: The code example in “RAII: manage resources by lifetime” shows the practical role of `std::make_shared`. Example: `std::make_shared<Widget>()`.\n- `std::out_of_range` — A standard exception type used when a value or index is outside the permitted range. Used here: an invalid index can throw `std::out_of_range`. Example: “Use `at()` for an external or untrusted index; an invalid index can throw `std::out_of_range`.”.\n- `std::vector::operator[]` — Accesses an element by index without checking bounds; the index must already be valid. Used here: `std::vector::operator[]` does not check bounds. Example: “`std::vector::operator[]` does not check bounds.”.\n- `C++ standard container` — A standard-library type that manages an element collection and access to it. Used here: The `std::vector<int> values;` line shows the role of `C++ standard container` in the “RAII: manage resources by lifetime” example. Example:`std::vector<int> values;`.\n- `ownership` — Rust's rules for which binding owns a value and when its resources are released. Used here: Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released. Example: `std::unique_ptr<Widget> item = std::make_unique<Widget>();`.\n- `Ownership` — Rules that determine who manages a resource and when it is released. RAII ties resource lifetime to object lifetime. Used here: Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released. Example: “Now we move to “Dynamic Memory Management” because memory and ownership determine when resources are acquired and released.”.\n",
-      "size": 16
+      "text": "1. Put resource ownership in an object.\n2. Prefer standard containers over manual `new`/`delete`.\n3. Keep owners local when possible.\n4. Remember destruction is reverse construction order.\n5. Validate external indices separately.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`RAII` — resource lifetime follows object lifetime; `std::vector` owns its storage and cleans it up automatically.\n"
     }
   ],
   "firstUseTerms": [
-    "cpp-raii",
-    "cpp-shared-pointer",
-    "cpp-make-shared",
-    "cpp-out-of-range",
-    "cpp-vector-subscript",
-    "cpp-standard-container",
-    "ownership",
-    "cpp-ownership"
+    "cpp-raii"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "An object acquires a resource on construction and releases it in its destructor at scope exit."
 }

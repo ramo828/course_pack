@@ -95,14 +95,11 @@ The following unmodified 3D illustrations remain bundled with the course pack:
 - Individual source paths are under `assets/<emoji>/3D/` in the upstream
   repository. The files are distributed unchanged. They are no longer used as
   substitutes for lesson-specific imagery in the active course entries.
-## Original history and Arduino IDE illustrations
+## Arduino IDE setup illustrations
 
-- Files: `course_story_{c,cpp,python,rust,arduino,networking,sql}_{az,tr,en,ru}.png` and `arduino_ide_setup_{az,tr,en,ru}.png`.
-- Creator: CodeSprout course materials team; generated specifically for these lessons on 2026-12-04.
+- Files: `arduino_ide_setup_{az,tr,en,ru}.png`.
+- Creator: CodeSprout course materials team.
 - License: original educational diagrams; no third-party photographs or artwork are embedded.
-- The localized course-history diagrams are used across every catalog-indexed
-  topic as historical context. Text facts and external sources are recorded in
-  the corresponding localized lesson JSON files.
 
 ## Topic-specific lesson diagrams
 

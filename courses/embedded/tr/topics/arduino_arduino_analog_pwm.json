@@ -1,172 +1,103 @@
 {
   "id": "embedded_arduino_arduino_analog_pwm_tr",
-  "title": "ADC, PWM ve analog okuma",
+  "title": "ADC ve PWM: sensör okumasından LED parlaklığına",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_arduino_analog_pwm_tr",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/"
   ],
-  "estimatedMinutes": 18,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Sahne: ADC ve PWM: sensör okumasından LED parlaklığına\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dersin amacı “ADC, PWM ve analog okuma” kavramını gerçek bir durumda uygulamayı öğrenmektir. Temel sonuç: PWM görev oranı çıkışın HIGH kaldığı süreyi belirler. Gerçek projede şu öneriyi izleyin: AnalogRead aralığını kart belgesinden alın ve ham değeri fiziksel birime kalibre edin.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu örneğin sonucu ne olacak? Önce kendin tahmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int sensorPin = A0;\nconst int ledPin = LED_BUILTIN;\nvoid setup() { pinMode(ledPin, OUTPUT); }\nvoid loop() {\n    int raw = analogRead(sensorPin);\n    int level = map(raw, 0, 1023, 0, 255);\n    analogWrite(ledPin, constrain(level, 0, 255));\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "PWM parlaklığı A0 analog girişine göre değişir; ADC aralığı ve PWM pinleri karta bağlıdır.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ADC analog gerilimi sayısal değere çevirir; aralık ve çözünürlük MCU'ya bağlıdır. PWM dijital çıkışı görev oranıyla modüle eder ve her platformada gerçek DAC değildir.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ÖNEMLİ SATIRLARIN AÇIKLAMASI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod satırı: `int raw = analogRead(sensorPin);`\nNe yapar: PWM görev oranı çıkışın HIGH kaldığı süreyi belirler.\nNeden seçildi: AnalogRead aralığını kart belgesinden alın ve ham değeri fiziksel birime kalibre edin.\nAtlanır veya değiştirilirse: 3.3 V ADC pinine 5 V sinyali doğrudan bağlamayın; kart giriş sınırını kontrol edin.\n\n",
-      "size": 16
+      "text": "Işık sensörü karanlıkta düşük, aydınlıkta yüksek değer veriyor; bu değerle LED parlaklığını değiştirmek istiyorsun. Giriş ölçümü ve çıkış kontrolü iki ayrı dönüşümdür: ADC gerilimi sayısallaştırır, PWM ise dijital çıkışın HIGH süresini ayarlar.\n\n"
     },
     {
       "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "3.3 V ADC pinine 5 V sinyali doğrudan bağlamayın; kart giriş sınırını kontrol edin."
-    },
-    {
-      "type": "text",
-      "text": "AKLINDA TUT\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "PWM görev oranı çıkışın HIGH kaldığı süreyi belirler.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Önemli ipucu",
-      "text": "AnalogRead aralığını kart belgesinden alın ve ham değeri fiziksel birime kalibre edin."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ UYGULAMALI ÖRNEK\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int pin = LED_BUILTIN;\nvoid setup() { pinMode(pin, OUTPUT); }\nvoid loop() { analogWrite(pin, 128); delay(500); analogWrite(pin, 0); delay(500); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ ÖRNEĞİN SONUCU\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "PWM parlaklığı analog girişe göre değişir; ADC çözünürlüğü, PWM pinleri ve aralık karta bağlıdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Önemli ayrıntı",
-      "text": "PWM dijital çıkışı görev oranıyla modüle eder ve her platformada gerçek DAC değildir."
-    },
-    {
-      "type": "warning",
-      "title": "Uyarı",
-      "text": "3.3 V ADC pinine 5 V sinyali doğrudan bağlamayın; kart giriş sınırını kontrol edin."
+      "title": "Zihinsel model",
+      "text": "PWM gerçek bir analog gerilim üretmeyebilir: pin hızla HIGH ve LOW arasında geçiş yapar. Duty cycle, bir periyodun HIGH olan bölümüdür. LED’in aldığı ortalama enerji parlaklığını etkiler; ADC ve PWM aralıkları/pinleri karta göre değişir."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Sensör verisi MCU'da işlenir; gerektiğinde ağ geçidine ve ağ hizmetine iletilir.",
-      "alt": "Sensör verisi MCU'da işlenir; gerektiğinde ağ geçidine ve ağ hizmetine iletilir."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "arduino_arduino_analog_pwm_model_tr",
+      "caption": "sensör → analogRead (0…1023) → eşleme (0…255) → PWM duty cycle → LED parlaklığı.",
+      "alt": "sensör → analogRead (0…1023) → eşleme (0…255) → PWM duty cycle → LED parlaklığı."
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Aşama 1: aralıkları eşleştir\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconst int ledPin = 9; // UNO'da PWM pini\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const int duty = map(raw, 0, 1023, 0, 255);\n  analogWrite(ledPin, duty);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Önce ADC’den ham okuma al ve UNO’nun 0–1023 ölçeğini PWM’in 0–255 aralığına doğrusal eşle. Bu eşleme fiziksel birim değildir; yalnızca iki sayısal aralığı birbirine uyarlar.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: PWM çıkışını denetle\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconst int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const int bounded = constrain(raw, 0, 1023);\n  const int duty = map(bounded, 0, 1023, 0, 255);\n  analogWrite(ledPin, duty);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "UNO örneğinde PWM destekli D9 çıkışını `analogWrite()` ile sür. Düşük okuma daha küçük duty cycle, yüksek okuma ise daha uzun HIGH süresi üretir. ESP32 ve diğer kartlarda PWM kanalı, frekansı ve aralığı değişebilir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "PWM çıkışını LED’e bağlarken seri direnç kullan. PWM’i DAC ile karıştırma: osiloskopta darbeler görülür; başka bir devrenin ortalama gerilim görmesi için filtre gerekebilir."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "PWM periyodu 1 ms ve HIGH süresi 250 µs ise duty cycle yüzde kaçtır? UNO’nun 0–255 analogWrite ölçeğinde yaklaşık hangi değere karşılık gelir?"
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "PWM çıkışını LED’e bağlarken seri direnç kullan. PWM’i DAC ile karıştırma: osiloskopta darbeler görülür; başka bir devrenin ortalama gerilim görmesi için filtre gerekebilir."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "1. ADC girişini kartın belgelenmiş aralığında oku.\n2. Ham ADC ölçeğini PWM aralığına açıkça eşle.\n3. Yalnızca PWM destekleyen çıkış pinini kullan.\n4. PWM’in darbe olduğunu, DAC gerilimi olmadığını hatırla.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM (darbe genişliği modülasyonu) — Bir periyot içindeki HIGH ve LOW sürelerini değiştirerek dijital çıkışı denetleme yöntemi.\nDuty cycle — PWM periyodunda sinyalin HIGH kaldığı sürenin yüzde oranı.\nDAC — Dijital kodu analog gerilime dönüştüren sayısal-analog dönüştürücü.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "visual_description": "sensör → analogRead (0…1023) → eşleme (0…255) → PWM duty cycle → LED parlaklığı.",
+  "firstUseTerms": [
+    "embedded-pwm",
+    "embedded-duty-cycle",
+    "embedded-dac"
+  ]
 }

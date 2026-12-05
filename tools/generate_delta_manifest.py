@@ -43,8 +43,12 @@ def tracked_content_files() -> list[Path]:
         ):
             raise SystemExit(f"Unsafe content path: {relative_path}")
         path = ROOT / relative_path
-        if not path.is_file() or path.is_symlink():
-            raise SystemExit(f"Cannot include missing or symbolic-link file: {relative_path}")
+        if path.is_symlink():
+            raise SystemExit(f"Cannot include symbolic-link file: {relative_path}")
+        if not path.exists():
+            continue
+        if not path.is_file():
+            raise SystemExit(f"Cannot include non-file content path: {relative_path}")
         files.append(path)
     return files
 

@@ -5,153 +5,91 @@
   "testId": null,
   "sources": [
     "https://en.cppreference.com/w/c/memory",
-    "https://en.cppreference.com/w/c/memory/malloc",
     "https://en.cppreference.com/w/c/memory/realloc",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.bell-labs.com/usr/dmr/www/chist.html"
+    "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
   "estimatedMinutes": 25,
   "spans": [
     {
       "type": "detail",
-      "title": "Önceki üniteden geçiş",
-      "text": "Önceki ünitede “Kullanıcı tanımlı türler” konusunu gördük. Şimdi “Bellek yönetimi” konusuna geçiyoruz; çünkü bellek ve sahiplik, kaynakların ne zaman ayrılıp bırakılacağını belirler."
-    },
-    {
-      "type": "text",
-      "text": "DERSİN AMACI\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu derste dinamik bellek ayırmayı, sahiplik kurallarını ve kaynağı güvenli bırakmayı öğreneceksiniz.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "AÇIKLAMA\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`malloc` ve `realloc` dinamik bellek ayırır; ayrılan bellek başlangıçta ilklendirilmemiştir. Ayırmanın başarısız olabileceğini denetleyin, okumadan önce elemanları başlatın ve sahipliği tek bir işaretçide tutun. Her başarılı ayırma `free` ile bir kez bırakılmalıdır.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Çıktıyı tahmin edin.\n"
+      "title": "Sahne",
+      "text": "CSV'den okunan ölçüm sayısı bugün üç, yarın binlerce olabilir. Sabit dizi ya belleği boşa harcar ya da veriye yetmez. Bu derste tamponu büyütürken belleğin tek sahibini açık tutacağız."
     },
     {
       "type": "detail",
-      "title": "Bellek yönetiminden kısa bir tarih",
-      "text": "1950’lerin sonlarında Lisp sistemleri otomatik çöp toplamayı pratik bir programlama tekniği hâline getirdi. C’de ayrılan bellek adresini programcı yönetir; C++ ise kaynağın ömrünü nesnenin yaşam süresine bağlamak için RAII kullanabilir. Bu karşıtlık, bellek sahipliğinin neden baştan planlanması gerektiğini gösterir. Kaynak: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(3 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 2;\n    items[1] = 4;\n    items[2] = 6;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SONUÇ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Her iki ayırma denetlenir; realloc hatasında ilk sahip işaretçi korunur.\n\n"
+      "title": "Zihinsel model",
+      "text": "`malloc`'ı heap'te art arda bir alan ayırmak gibi düşünün. İşaretçi o alanın adresidir, uzunluk etiketi değildir: C ayrılan eleman sayısını saklamaz. Sayıyı ayrıca tutun, okumadan önce elemanları başlatın ve bloğu yalnızca tek bir işaretçi yönetsin."
     },
     {
       "type": "diagram",
-      "id": "c_dynamic_memory_diagram",
-      "caption": "Ayır → denetle → kullan → bir kez bırak",
-      "alt": "Ayır → denetle → kullan → bir kez bırak"
-    },
-    {
-      "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "`realloc` başarısız olduğunda ilk blok geçerliliğini korur. Sonucu önce geçici bir işaretçiye alın; doğrudan sahip işaretçiye yazmak ilk bloğu kaybettirip bellek sızıntısına neden olabilir."
-    },
-    {
-      "type": "tip",
-      "title": "Aklında tut",
-      "text": "Sayı dış girdiden geliyorsa `count * sizeof *items` çarpımındaki taşmayı ve boyut sınırlarını denetleyin. `free` sonrasında işaretçiyi kullanmayın veya belleği iki kez bırakmayın."
+      "id": "vitrine_c_dynamic_memory",
+      "caption": "sayı → malloc → denetlenmiş sahip işaretçi → başlatılmış elemanlar → realloc geçici işaretçisi → bir kez free",
+      "alt": "sayı → malloc → denetlenmiş sahip işaretçi → başlatılmış elemanlar → realloc geçici işaretçisi → bir kez free"
     },
     {
       "type": "text",
-      "text": "İKİNCİ ÖRNEK\n",
+      "text": "1. adım · İlk çözüm\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Önce bilinen bir sayıyla başlayın. `sizeof *samples`, gösterilen türe bağlıdır; `int` değişirse boyut hesabı da doğru kalır. Sonuç `NULL` değilse kullanın; başarılı ayırma tamsayıları başlatmaz.\n\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(2 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 3;\n    items[1] = 4;\n    int *resized = realloc(items, 3 * sizeof *items);\n    if (resized == NULL) {\n        free(items);\n        return EXIT_FAILURE;\n    }\n    items = resized;\n    items[2] = 5;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t count = 3;\n    int *samples = malloc(count * sizeof *samples);\n    if (samples == NULL) return EXIT_FAILURE;\n\n    for (size_t i = 0; i < count; ++i) samples[i] = (int)(i * 10);\n    printf(\"%d\\n\", samples[2]);\n    free(samples);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "SONUÇ\n",
+      "text": "2. adım · Güvenli ve geliştirilmiş çözüm\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Tamponu büyütürken `realloc` sonucunu önce geçici bir işaretçiye yazın. Başarısız olursa `samples` eski bloğun sahibi olmaya devam eder. Bu örnek programdan çıktığı için eski bloğu serbest bırakır; devam edebilen bir program onu koruyup yeniden denemeyi seçebilir.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t count = 3;\n    int *samples = malloc(count * sizeof *samples);\n    if (samples == NULL) return EXIT_FAILURE;\n\n    for (size_t i = 0; i < count; ++i) samples[i] = (int)(i * 10);\n    size_t larger_count = 6;\n    int *grown = realloc(samples, larger_count * sizeof *samples);\n    if (grown == NULL) {\n        free(samples);\n        return EXIT_FAILURE;\n    }\n    samples = grown;\n    samples[3] = 30;\n    printf(\"%d\\n\", samples[3]);\n    free(samples);\n    return 0;\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Güvenlik notu",
-      "text": "Belleği bıraktıktan sonra işaretçiyi kullanmayın; dış boyutlarda taşmayı denetleyin."
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "Sayı kullanıcı girdisiyse makul bir üst sınır koyun ve çarpmadan önce `count <= SIZE_MAX / sizeof *samples` koşulunu denetleyin. Başarılı `realloc` sonrasında eski işaretçiyi kullanmayın, bloğu iki kez serbest bırakmayın ve `realloc(ptr, 0)`'ı taşınabilir bir `free` karşılığı sanmayın."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "İkinci programın çıktısını tahmin edin. `larger_count` değerini 2 yapın: hangi elemanlar hâlâ sınırlar içindedir ve sonraki her indeks için yeni kapasiteyi neden esas almalısınız?"
     },
     {
       "type": "text",
-      "text": "ÖZET\nAyırma sonucunu denetleyin, belleği başlatın, başarısız `realloc` durumunda ilk işaretçiyi koruyun ve kaynağı yalnızca bir kez bırakın.\n"
-    },
-    {
-      "type": "text",
-      "text": "DERLEME KOMUTU\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic memory.c -o memory && ./memory",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_tr.png",
-      "alt": "C kursunun tarihi ve amacı",
-      "caption": "C kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `Dinamik bellek` — Program çalışırken ayırdığı bellektir. C’de ayrılan bellek uygun `free` çağrısıyla bırakılmalı ve sahiplik açık tutulmalıdır. Bu derste: Bu derste dinamik bellek ayırmayı, sahiplik kurallarını ve kaynağı güvenli bırakmayı öğreneceksiniz. Örnek: `malloc(sizeof *items)`.\n",
-      "size": 16
+      "text": "1. İşaretçiyle eleman sayısını birlikte tutun.\n2. Kullanımdan önce ayırmayı denetleyin.\n3. Okumadan önce başlatın.\n4. `realloc` için geçici işaretçi kullanın.\n5. Sahip olduğunuz bloğu bir kez serbest bırakın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Dinamik bellek` — program çalışırken ayrılan alan; `realloc()` — bloğu yeniden boyutlandırır, başarısız olursa eski bloğu korur.\n"
     }
   ],
   "firstUseTerms": [
-    "c-dynamic-memory"
+    "c-dynamic-memory",
+    "c-realloc",
+    "c-allocation-size-overflow"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "Heap'te ayrılan bellek bloğu, onu tutan işaretçi ve realloc sonrası sahiplik akışı."
 }

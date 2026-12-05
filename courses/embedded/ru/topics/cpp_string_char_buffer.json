@@ -1,65 +1,104 @@
 {
   "id": "embedded_cpp_string_char_buffer_ru",
-  "title": "String, char[] и char*: выбор хранения текста",
+  "title": "Хранение текста в C++: String и ограниченный буфер char[]",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/variables/data-types/string/",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/c/io/fprintf.html",
+    "https://en.cppreference.com/w/c/string/byte/strcat.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Arduino `String` удобен для изменяемого текста. `char[]` — буфер фиксированного размера; `char*` — указатель, который сам память не выделяет. Строковые литералы храните как `const char*`, так как менять их нельзя. C-строка заканчивается `\\0`; важны размер и границы буфера.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const char* label = \"ready\";\nchar message[16] = \"sensor\";\nstrncpy(message, label, sizeof(message) - 1);\nmessage[sizeof(message) - 1] = '\\0';\n\nString friendly = \"ready\";\nfriendly += \"!\";\nSerial.println(friendly);",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Важное замечание",
-      "text": "Частая динамическая конкатенация `String` может фрагментировать кучу на AVR с малым объёмом ОЗУ, например UNO; могут подойти фиксированный буфер и `snprintf`. На ESP32 остаются риски выделения памяти, времени жизни и границ."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Основные этапы: String, char[] и char*: выбор хранения текста",
-      "nodes": [
-        "Адрес",
-        "Область памяти",
-        "Время жизни",
-        "Использование / освобождение"
-      ],
-      "alt": "Основные этапы: String, char[] и char*: выбор хранения текста"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Ситуация: Хранение текста в C++: String и ограниченный буфер char[]\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "Устройство форматирует измерение датчика перед отправкой через Serial. Многократная динамическая конкатенация `String` может фрагментировать heap на платах с малой RAM, например UNO; фиксированный буфер предсказуем, но его ёмкость и завершающий байт нужно учитывать.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "`char[]` хранит символы в собственном массиве, а `char*` хранит только адрес и сам память не выделяет. C-строка заканчивается байтом `\\0`, поэтому для N символов нужно не менее N+1 байт. `snprintf` принимает ёмкость и позволяет проверить усечение."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_string_buffer_model_ru",
+      "caption": "char[8]: 7 символов текста + '\\0'; snprintf(buffer, capacity, ...); если результат >= capacity, текст усечён.",
+      "alt": "char[8]: 7 символов текста + '\\0'; snprintf(buffer, capacity, ...); если результат >= capacity, текст усечён."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: найди риск буфера\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <string.h>\n\nvoid setup() {\n  char label[8] = \"sensor\";\n  const char* suffix = \"_channel\";\n  // strcat(label, suffix); // ПЕРЕПОЛНЕНИЕ БУФЕРА: не запускай\n  Serial.println(suffix);\n  Serial.println(label);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Добавление длинного текста в маленький буфер может привести к переполнению. Объявление `char*` не создаёт ёмкость, а лишь хранит адрес уже существующей памяти. Не выполняй опасную запись — сначала вычисли нужный размер.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: проверь ёмкость\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdio.h>\n\nvoid setup() {\n  char label[24];\n  const unsigned channel = 3;\n  const int written = snprintf(label, sizeof(label),\n                               \"sensor_%u\", channel);\n  if (written < 0 || (size_t)written >= sizeof(label)) {\n    Serial.println(\"message truncated\");\n    return;\n  }\n  Serial.println(label); // sensor_3\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Для форматирования используй `snprintf`, явно передавая ёмкость. Если возвращённая длина не меньше размера буфера, вывод усечён; выбери больший буфер или раздели сообщение.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "`snprintf` оставляет место для терминатора, но не гарантирует, что поместится всё сообщение. `String` не является ошибкой сам по себе: несколько коротких выделений могут быть приемлемы на ESP32, но измеряй стоимость многократной конкатенации при ограниченном heap."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Может ли `char label[8]` хранить семь видимых символов или восемь? Учти, что терминатор `\\0` занимает один байт."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "`snprintf` оставляет место для терминатора, но не гарантирует, что поместится всё сообщение. `String` не является ошибкой сам по себе: несколько коротких выделений могут быть приемлемы на ESP32, но измеряй стоимость многократной конкатенации при ограниченном heap."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Оставляй один байт буфера для терминатора.\n2. Не считай `char*` операцией выделения памяти.\n3. Для записи форматированного текста используй `snprintf` с ёмкостью.\n4. Проверяй усечение по результату и учитывай пределы RAM/heap целевой платы.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C-строка — Текст в массиве символов, заканчивающийся первым байтом `\\0`.\nНулевой терминатор — Байт со значением ноль, обозначающий конец C-строки.\nsnprintf — Функция форматированного вывода, записывающая текст в пределах заданной ёмкости.\n"
     }
   ],
   "testId": "embedded_test_cpp_string_char_buffer_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
-  "firstUseTerms": []
+  "visual_description": "char[8]: 7 символов текста + '\\0'; snprintf(buffer, capacity, ...); если результат >= capacity, текст усечён.",
+  "firstUseTerms": [
+    "embedded-c-string",
+    "embedded-null-terminator",
+    "embedded-snprintf"
+  ]
 }

@@ -4,82 +4,50 @@
   "difficulty": "medium",
   "testId": "sql_test_sql_joins_en",
   "sources": [
-    "https://www.iso.org/standard/76583.html",
-    "https://www.sqlite.org/docs.html",
-    "https://www.sqlite.org/about.html",
-    "https://www.sqlite.org/foreignkeys.html",
-    "https://www.postgresql.org/docs/current/",
-    "https://www.postgresql.org/docs/current/history.html",
-    "https://dev.mysql.com/doc/",
-    "https://www.mysql.com/about/",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/tutorial.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/history.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/sql-statements.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/load-data.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/using-explain.html",
+    "https://www.postgresql.org/docs/current/queries-table-expressions.html",
     "https://www.sqlite.org/lang_select.html",
-    "https://www.sqlite.org/lang_expr.html",
-    "https://www.sqlite.org/lang_corefunc.html",
-    "https://www.sqlite.org/lang_createtable.html",
-    "https://www.sqlite.org/lang_transaction.html",
-    "https://www.sqlite.org/lang_upsert.html",
-    "https://www.sqlite.org/lang_createtrigger.html",
-    "https://www.sqlite.org/windowfunctions.html",
-    "https://www.sqlite.org/cli.html",
-    "https://www.sqlite.org/eqp.html",
-    "https://www.postgresql.org/docs/current/tutorial-sql.html",
-    "https://www.postgresql.org/docs/current/queries.html",
-    "https://www.postgresql.org/docs/current/queries-with.html",
-    "https://www.postgresql.org/docs/current/functions.html",
-    "https://www.postgresql.org/docs/current/using-explain.html",
-    "https://www.postgresql.org/docs/current/sql-copy.html",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "https://www.postgresql.org/docs/current/sql-createtrigger.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-    "https://www.softwarehistory.org/relational-database-management-systems-the-formative-years/",
-    "https://www.ibm.com/think/topics/structured-query-language"
+    "https://sqlbolt.com/lesson/select_queries_with_joins"
   ],
   "spans": [
     {
-      "type": "image",
-      "path": "images/course_visual_sql_concepts_4_en.png",
-      "alt": "Relate tables with keys; parameterize queries",
-      "caption": "Relate tables with keys; parameterize queries",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Scenario",
+      "text": "A course report needs each student's enrollments, including students who have not enrolled yet. The tables store facts separately to avoid repeating names; the join must reconstruct the report without inventing matches."
     },
     {
       "type": "detail",
-      "title": "Bridge from the previous unit",
-      "text": "We just covered “Queries and reports”. Now we move to “Relationships and reliable design” because this unit applies the previous ideas in a new context."
+      "title": "Mental model",
+      "text": "Treat each table as a set of rows and `ON` as the matching rule. One student can match many enrollment rows, so one left row can become several result rows. `INNER JOIN` drops unmatched rows; `LEFT JOIN` keeps every left row and fills missing right-side columns with NULL."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_sql_015_sql_joins",
+      "caption": "students 1 ──< enrollments; INNER keeps matched pairs, LEFT adds unmatched students with NULL",
+      "alt": "students 1 ──< enrollments; INNER keeps matched pairs, LEFT adds unmatched students with NULL"
     },
     {
       "type": "text",
-      "text": "LESSON PURPOSE\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "“JOIN: combining related tables” is a tool for solving a concrete programming problem. Identify the input and desired result, then trace what role the construct plays in the example. Study it not only as syntax, but also for its effects on readability, correctness, resource use, and future changes.\n\n",
-      "size": 17,
-      "color": "#212121"
+      "text": "Join on the key relationship, not on similar-looking text. With two enrollments for Ada and none for Bo, the inner join returns Ada twice and omits Bo. That is row multiplication from real matches, not a duplicate bug.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT s.name, e.course_id\nFROM students AS s\nJOIN enrollments AS e\n  ON e.student_id = s.student_id\nORDER BY s.name, e.course_id;",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "QUESTION: What will this example do? Predict the result first.\n",
-      "size": 16,
+      "text": "Step 2 · Refine the solution\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Use `LEFT JOIN` when the report must keep every student. Bo now appears once with `course_id` set to NULL. Build the result in reading order: choose tables in FROM, define matching in JOIN/ON, filter rows, then select and sort the output.\n\n"
     },
     {
       "type": "code",
@@ -88,106 +56,40 @@
       "showCopyButton": true
     },
     {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "All students appear; course_id is NULL for a student with no enrollment.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "JOIN combines related tables. INNER JOIN keeps matching rows; LEFT JOIN keeps all left-side rows and fills unmatched right-side values with NULL. RIGHT JOIN keeps all right-side rows, while FULL OUTER JOIN keeps unmatched rows from both sides; support varies by DBMS. CROSS JOIN produces every possible pair. A self join relates rows within the same table. ON states the relationship explicitly; a one-to-many relationship can produce several result rows for one left-side row.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "IMPORTANT LINE BREAKDOWN\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Key line: `SELECT s.name, e.course_id`\nWhat it does: All students appear; course_id is NULL for a student with no enrollment.\nWhy it is used: State join keys explicitly and predict how many matches each row can have.\nIf omitted or changed: RIGHT and FULL JOIN support varies by engine; LEFT JOIN is broadly supported.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Common mistake",
-      "text": "A missing or incorrect ON condition can create many unintended pairs and inflate the result."
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "All students appear; course_id is NULL for a student with no enrollment.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
+      "type": "warning",
+      "title": "Edge case and common mistake",
+      "text": "A missing or incomplete `ON` condition can create a Cartesian product. Also, putting `WHERE e.course_id = 'SQL'` after a LEFT JOIN removes the NULL-extended rows; put a right-side condition in `ON` when unmatched students must remain."
     },
     {
       "type": "tip",
-      "title": "Important tip",
-      "text": "State join keys explicitly and predict how many matches each row can have."
-    },
-    {
-      "type": "detail",
-      "title": "Important detail",
-      "text": "RIGHT and FULL JOIN support varies by engine; LEFT JOIN is broadly supported."
-    },
-    {
-      "type": "warning",
-      "title": "Warning",
-      "text": "A missing or incorrect ON condition can create many unintended pairs and inflate the result."
-    },
-    {
-      "type": "diagram",
-      "id": "sql_join",
-      "caption": null
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_sql_en.png",
-      "alt": "History and purpose of the SQL course",
-      "caption": "Development timeline for SQL",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "title": "Your turn",
+      "text": "Given Ada with two enrollments and Bo with none, predict the row count for each join. Then move a course filter from `WHERE` into `ON`: which students remain, and why?"
     },
     {
       "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "1. Join with declared keys.\n2. Estimate matches per row before running.\n3. Use INNER for matches only, LEFT to preserve the left side.\n4. Expect one-to-many matches to expand rows.\n5. Check how filters interact with NULL.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`JOIN` combines rows using a relationship; join cardinality describes how many matches each row can produce; `NULL` marks missing right-side data in an outer join.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a flowchart showing code steps, control flow, and how the key data changes.",
-  "firstUseTerms": [],
+  "visual_description": "The relationship between students and enrollments, one-to-many row expansion, and NULL extension in a LEFT JOIN.",
+  "firstUseTerms": [
+    "sql-join",
+    "sql-join-cardinality",
+    "sql-null-extension"
+  ],
   "estimatedMinutes": 12
 }

@@ -57,6 +57,34 @@
       ],
       "answer": "Один `millis()` не гарантирует соблюдение жёсткого срока.",
       "explanation": "Другие задачи могут отложить следующую проверку; для строгого срока выбирайте подходящий плате таймер, прерывание или RTOS."
+    },
+    {
+      "id": "q5",
+      "prompt": "Как надёжно проверить интервал после rollover счётчика millis()?",
+      "options": [
+        "now > previous + interval",
+        "(uint32_t)(now - previous) >= interval",
+        "now == interval",
+        "delay(interval)"
+      ],
+      "answer": "(uint32_t)(now - previous) >= interval",
+      "explanation": "Unsigned-вычитание прошедшего времени обрабатывает один rollover счётчика, а прямое сравнение абсолютных отметок — нет.",
+      "topicId": "embedded_arduino_millis_timing_ru",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "q6",
+      "prompt": "Как вызов delay(1000) влияет на основной цикл?",
+      "options": [
+        "Цикл не выполняет другую работу одну секунду",
+        "Чтение датчиков выполняется параллельно",
+        "Счётчик millis() обнуляется",
+        "Все прерывания отключаются навсегда"
+      ],
+      "answer": "Цикл не выполняет другую работу одну секунду",
+      "explanation": "delay() приостанавливает поток программы; обработка датчиков и Serial в loop во время ожидания не продолжается.",
+      "topicId": "embedded_arduino_millis_timing_ru",
+      "type": "multiple_choice"
     }
   ]
 }

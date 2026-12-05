@@ -170,6 +170,118 @@
           "short": "Var olan bir tür için ek ad tanımlayan C anahtar sözcüğü; ayrı bir yeni tür oluşturmaz.",
           "detail": "Yapı bildiriminde Point tür adını oluşturur; kod struct Point yazmadan Point kullanabilir.",
           "example": "typedef struct {"
+        },
+        {
+          "term": "realloc()",
+          "kind": "technical term",
+          "short": "Dinamik ayrılmış bloğun boyutunu değiştiren C standart işlevi.",
+          "detail": "`realloc` bloğu başka yere taşıyabilir. Başarısızlıkta eski bloğu kaybetmemek için sonucu geçici işaretçide tutun.",
+          "example": "int *grown = realloc(items, new_count * sizeof *items);"
+        },
+        {
+          "term": "allocation size overflow",
+          "kind": "technical term",
+          "short": "`size_t` ile temsil edilebilen sınırı aşan boyut hesabı.",
+          "detail": "Eleman sayısını boyutla çarpmadan önce denetleyin; taşma, programın kullanacağından daha küçük alan ayrılmasına yol açabilir.",
+          "example": "count <= SIZE_MAX / sizeof *items"
+        },
+        {
+          "term": "dangling pointer",
+          "kind": "technical term",
+          "short": "Ömrü bitmiş bir nesneyi veya artık ayrılmamış belleği gösteren geçersiz işaretçi.",
+          "detail": "Nesnenin ömrü bittiğinde ya da bellek bırakıldığında işaretçi hâlâ bir adres tutabilir, ancak bu adres çözümlenmemelidir. NULL denetimi eski adresi saptamaz.",
+          "example": "free(items); /* items artık geçersiz */"
+        },
+        {
+          "term": "array-to-pointer conversion",
+          "kind": "technical term",
+          "short": "Çoğu ifadede dizinin ilk elemanına işaretçiye dönüşmesi.",
+          "detail": "Bu dönüşüm dizi uzunluğunu taşımaz; işaretçi alan işleve eleman sayısı ayrıca verilmelidir.",
+          "example": "first_value(readings, 3, &first);"
+        },
+        {
+          "term": "C int türü",
+          "kind": "technical term",
+          "short": "Uygulamanın belirlediği aralıkta tam sayı değerleri tutan işaretli tür.",
+          "detail": "Ders örnek sayısını saklar ve işaretli taşmanın güvenli olmadığını belirtir.",
+          "example": "int samples = 4;"
+        },
+        {
+          "term": "C double türü",
+          "kind": "technical term",
+          "short": "Kesirli değer gerektiren hesaplarda kullanılan kayan noktalı tür.",
+          "detail": "Sensör geriliminin kesirli bölümü double içinde korunur.",
+          "example": "double voltage = 21.75;"
+        },
+        {
+          "term": "C char türü",
+          "kind": "technical term",
+          "short": "Karakter değerlerini temsil edebilecek boyutta bir tamsayı türü.",
+          "detail": "Durum harfi karakter sabiti olarak saklanır.",
+          "example": "char status = 'A';"
+        },
+        {
+          "term": "printf biçim belirteci",
+          "kind": "technical term",
+          "short": "printf biçim dizesinde karşılık gelen argüman türüyle eşleşmesi gereken dönüşüm.",
+          "detail": "Örnek %d, %f ve %c belirteçlerini int, double ve char ile eşleştirir.",
+          "example": "printf(\"%d %.1f %c\", samples, voltage, status);"
+        },
+        {
+          "term": "C const niteleyicisi",
+          "kind": "technical term",
+          "short": "Belirli bir niteleyicili erişim yolu üzerinden yazmayı engeller.",
+          "detail": "Başka değiştirilebilir aliaslar aynı nesneyi göstermeye devam edebilir.",
+          "example": "const float *values"
+        },
+        {
+          "term": "C restrict niteleyicisi",
+          "kind": "technical term",
+          "short": "Kısıtlı işaretçiye dayalı erişimler için çağıranın verdiği alias sözleşmesidir.",
+          "detail": "Çağıran, ilgili blok yürütülürken değiştirilen nesneye çakışan erişimleri önlemelidir.",
+          "example": "float * restrict output"
+        },
+        {
+          "term": "Tanımsız davranış",
+          "kind": "technical term",
+          "short": "C standardının sonuç için hiçbir gereklilik koymadığı davranış.",
+          "detail": "İşaretli tamsayı taşması örnektir; program sonucuna güvenemez.",
+          "example": "INT_MAX + 1"
+        },
+        {
+          "term": "Uygulama tanımlı davranış",
+          "kind": "technical term",
+          "short": "İzin verilen ve uygulamanın belgelemek zorunda olduğu seçim.",
+          "detail": "Düz char türünün işaretli olup olmaması buna örnektir.",
+          "example": "CHAR_MIN"
+        },
+        {
+          "term": "Belirtilmemiş davranış",
+          "kind": "technical term",
+          "short": "İzin verilen birkaç sonuçtan biri; hangisinin seçildiğinin belgelenmesi gerekmez.",
+          "detail": "Bağımsız işlev argümanlarının değerlendirme sırası belirtilmemiştir.",
+          "example": "f() + g()"
+        },
+        {
+          "term": "Derleyici seçeneği",
+          "kind": "technical term",
+          "short": "Dil, tanılama, hata ayıklama veya derleme davranışını seçen komut satırı parametresi.",
+          "detail": "Farklı derleyicilerde seçenek yazımları değişebilir.",
+          "example": "-std=c17 -Wall"
+        },
+        {
+          "term": "Optimizasyon düzeyi",
+          "kind": "technical term",
+          "short": "Çalışma süresini veya kod boyutunu iyileştirmeyi amaçlayan dönüşümlerin düzeyi.",
+          "detail": "Yüksek düzey hata ayıklamayı zorlaştırabilir; yanlış kodu düzeltmez.",
+          "example": "-O2"
+        },
+        {
+          "term": "Hata ayıklama sembolleri",
+          "kind": "technical term",
+          "short": "Hata ayıklayıcının makine komutlarını kaynak kod ve değişkenlerle ilişkilendirmesine yardım eden üstveri.",
+          "detail": "GCC ve Clang’da `-g` hata ayıklama bilgisi ister.",
+          "example": "-g"
         }
       ]
     },

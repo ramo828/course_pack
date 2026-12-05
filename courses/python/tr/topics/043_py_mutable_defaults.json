@@ -5,583 +5,90 @@
   "testId": null,
   "sources": [
     "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
-    "https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place"
+    "https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects"
   ],
   "spans": [
     {
-      "type": "text",
-      "text": "NEDEN KULLANILIR?\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Varsayılan ifade fonksiyon tanımlanırken bir kez hesaplanır. Değişebilir nesne fonksiyona bağlı kaldığından list/dict/set varsayılanı çağrılar arasında paylaşılan duruma dönüşebilir. `None` kullanıp her çağrıda yeni nesne oluşturun. Bilinçli paylaşım gerekiyorsa gizli varsayılan yerine açık parametre veya nesne durumu kullanın.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "Varsayılan ifade fonksiyon tanımlanırken bir kez hesaplanır. Değişebilir nesne fonksiyona bağlı kaldığından list/dict/set varsayılanı çağrılar arasında paylaşılan duruma dönüşebilir. ",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " kullanıp her çağrıda yeni nesne oluşturun. Bilinçli paylaşım gerekiyorsa gizli varsayılan yerine açık parametre veya nesne durumu kullanın.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Python, varsayılan argümanı her çağrıda değil fonksiyon tanımlanırken bir kez oluşturur. Bu nedenle ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "def add(value, items=[])",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " biçimindeki liste çağrılar arasında paylaşılır ve önceki veriler beklenmedik biçimde kalabilir. Güvenli çözüm ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " kullanıp her çağrıda yeni liste oluşturmaktır. Aynı risk dict ve set için de geçerlidir.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_python_function_memory_tr.png",
-      "alt": "Fonksiyon çağrıları ve değişen değerler",
-      "caption": "Fonksiyon çağrıları ve değişen değerler",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "diagram",
-      "id": "python_default_argument",
-      "caption": "Fonksiyonlarda değişebilir varsayılan argüman tuzağı",
-      "alt": "Fonksiyonlarda değişebilir varsayılan argüman tuzağı"
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu kod ne yazdıracak? Önce tahmin et, sonra çalıştır.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value: str, items: list[str] | None = None) -> list[str]:\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "SATIR SATIR AÇIKLAMA\n`def add_item(value: str, items: list[str] | None = None) -> list[str]:` — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n`if items is None:` — Koşula uygun davranışı seçer; dallar olmazsa farklı durumlar aynı yolla işlenir.\n`items = []` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`items.append(value)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`return items` — Sonucu çağırana verir; return olmazsa fonksiyon çoğunlukla None döndürür.\n`print(add_item('a'))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`print(add_item('b'))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value: str, items: list[str] | None = None) -> list[str]:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Koşula uygun davranışı seçer; dallar olmazsa farklı durumlar aynı yolla işlenir.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sonucu çağırana verir; return olmazsa fonksiyon çoğunlukla None döndürür.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "AKLINDA TUT\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Her çağrı yeni liste oluşturur; sonuçlar ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['a']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " ve ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['b']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " olur.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Önemli ipucu",
-      "text": "`def add(value, items=None)` yazın; sonra `if items is None: items = []` ile yeni nesne oluşturun."
-    },
-    {
-      "type": "warning",
-      "title": "Uyarı",
-      "text": "Tuple ve `None` gibi değişmez varsayılanlar genellikle güvenlidir; ancak değişebilir nesnenin iç içe üyeleri yine paylaşılabilir."
-    },
-    {
-      "type": "text",
-      "text": "UYGULAMALI ÖRNEK 2 · Fonksiyonlarda değişebilir varsayılan argüman tuzağı\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu kod ne yazdıracak? Önce tahmin et, sonra çalıştır.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=[]):\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['a', 'b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "SATIR SATIR AÇIKLAMA\n`def add_item(value, items=[]):` — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n`items.append(value)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`return items` — Sonucu çağırana verir; return olmazsa fonksiyon çoğunlukla None döndürür.\n`print(add_item('a'))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`print(add_item('b'))` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=[]):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sonucu çağırana verir; return olmazsa fonksiyon çoğunlukla None döndürür.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "UYGULAMALI ÖRNEK 3 · Fonksiyonlarda değişebilir varsayılan argüman tuzağı\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu kod ne yazdıracak? Önce tahmin et, sonra çalıştır.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=None):\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nfirst = add_item('a')\nsecond = add_item('b')\nprint(first is second)",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "False",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "SATIR SATIR AÇIKLAMA\n`def add_item(value, items=None):` — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n`if items is None:` — Koşula uygun davranışı seçer; dallar olmazsa farklı durumlar aynı yolla işlenir.\n`items = []` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`items.append(value)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n`return items` — Sonucu çağırana verir; return olmazsa fonksiyon çoğunlukla None döndürür.\n`first = add_item('a')` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`second = add_item('b')` — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n`print(first is second)` — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=None):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Yeniden kullanılabilir fonksiyon oluşturur; tanım olmadan çağrılamaz ve kural ortaklaştırılamaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Koşula uygun davranışı seçer; dallar olmazsa farklı durumlar aynı yolla işlenir.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sonucu çağırana verir; return olmazsa fonksiyon çoğunlukla None döndürür.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "first = add_item('a')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "second = add_item('b')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi ada bağlar; atama olmazsa sonraki satırlar hesaplanan değere erişemez.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(first is second)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadeyi çalıştırır; print sonucu gösterir, çağrı yan etki oluşturabilir—satır olmazsa işlem de olmaz.\n\n",
-      "size": 15,
-      "color": "#37474F"
+      "type": "detail",
+      "title": "Sahne",
+      "text": "Bir günlük yardımcısı her içe aktarma için yeni olay listesi oluşturmalı. İki çağrı fark etmeden aynı listeyi paylaşırsa ikinci raporda ilk içe aktarmanın olayları da görünür. Sorun `append` değil, varsayılan nesnenin ne zaman oluşturulduğudur."
     },
     {
       "type": "detail",
-      "title": "Neden önemli?",
-      "text": "Varsayılan ifade fonksiyon tanımlanırken bir kez hesaplanır. Değişebilir nesne fonksiyona bağlı kaldığından list/dict/set varsayılanı çağrılar arasında paylaşılan duruma dönüşebilir. `None` kullanıp her çağrıda yeni nesne oluşturun. Bilinçli paylaşım gerekiyorsa gizli varsayılan yerine açık parametre veya nesne durumu kullanın."
+      "title": "Zihinsel model",
+      "text": "Python'da bir ad bir nesneye bağlanır. Fonksiyonun varsayılan ifadesi `def` çalışırken bir kez değerlendirilir; değişebilir liste bu yüzden paylaşılan duruma dönüşür. Adı yeniden bağlamakla nesneyi değiştirmek farklıdır; diğer takma adlar aynı değişikliği görür."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_python_043_py_mutable_defaults",
+      "caption": "def bir kez çalışır → tek varsayılan liste ← 1. ve 2. çağrı; sentinel çözümü → her çağrı yeni liste üretir",
+      "alt": "def bir kez çalışır → tek varsayılan liste ← 1. ve 2. çağrı; sentinel çözümü → her çağrı yeni liste üretir"
     },
     {
       "type": "text",
-      "text": "SIK YAPILAN HATALAR\n",
-      "size": 20,
-      "color": "#C62828",
+      "text": "1. adım · İlk çözüm\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Değişken adı, girinti ve yorumu ayırın; boşluk sözdizimine, yorum ise açıklamaya hizmet eder.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "Hatalı kodu sırayla izleyin: Python `record` tanımlanırken bir liste oluşturur; ilk çağrı `boot`, ikinci çağrı aynı nesneye `ready` ekler. Bu nedenle iki çıktı da birlikte büyür.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=[]):\n    events.append(event)\n    return events\n\nprint(record(\"boot\"))\nprint(record(\"ready\"))",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "Soru: “Fonksiyonlarda değişebilir varsayılan argüman tuzağı” konusunu doğru tanımlayan ifade hangisidir?\n",
-      "size": 16,
+      "text": "2. adım · Güvenli ve geliştirilmiş çözüm\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Yanıt: Varsayılan ifade fonksiyon tanımlanırken bir kez hesaplanır.\n\n",
-      "size": 16
+      "text": "`None` değerini sentinel yapıp boş listeyi fonksiyon içinde oluşturun. Her olağan çağrı yeni nesne alır; çağıran özellikle bir liste verirse fonksiyon yine o listenin kendisine ekleme yapar.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=None):\n    if events is None:\n        events = []\n    events.append(event)\n    return events\n\nfirst = record(\"boot\")\nsecond = record(\"ready\")\nprint(first, second, first is second)",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "`if events is None` yerine `if not events` kullanmayın: açıkça verilen boş liste geçerli girdidir ve sessizce değiştirilmemelidir. `is` aynı nesneye bakılıp bakılmadığını, `==` içerik eşitliğini sınar."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "İlk programın iki çıktısını tahmin edin. Sonra düzeltilmiş fonksiyona aynı `shared = []` listesini iki kez verin: `first is second` ne döndürür ve bu bilinçli paylaşım gizli varsayılandan neden farklıdır?"
     },
     {
       "type": "text",
-      "text": "KENDİNİ DENE\n",
-      "size": 20,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_python_tr.png",
-      "alt": "PYTHON kursunun tarihi ve amacı",
-      "caption": "PYTHON kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "1. Varsayılan ifade `def` çalışırken değerlendirilir.\n2. Değişebilir list/dict/set varsayılanından kaçının.\n3. Çağrıya özel durumu fonksiyon içinde oluşturun.\n4. Sentinel denetiminde `is None` kullanın.\n5. `is` özdeşliği, `==` içeriği karşılaştırır.\n\n"
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Bu derste ilk kez geçen terimler\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "`Değişebilir varsayılan` — çağrılar arasında yeniden kullanılan nesne; `alias` — aynı nesneye verilen başka ad; `is` nesne özdeşliğini sınar.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kod adımlarını, kontrol akışını ve temel verilerin değişimini gösteren akış diyagramı.",
+  "visual_description": "Fonksiyon tanımında oluşturulan listenin çağrılar arasında paylaşılması ve None ile yeni liste oluşturulması.",
   "estimatedMinutes": 14,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "python-mutable-default",
+    "python-aliasing",
+    "python-identity"
+  ]
 }

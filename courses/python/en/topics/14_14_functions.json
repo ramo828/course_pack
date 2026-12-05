@@ -1,366 +1,106 @@
 {
   "id": "python_14_functions_en",
-  "title": "Functions",
+  "title": "Functions, parameters, and return values",
   "difficulty": "medium",
   "testId": null,
   "spans": [
     {
+      "type": "detail",
+      "title": "Scenario",
+      "text": "A sensor report totals readings from several devices. Copying the summation loop into each report makes fixes easy to miss; a function gives the operation one reusable definition."
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "A parameter is a local name in the function definition; an argument is the value supplied by a caller. `return` sends a result back to that caller, while `print` only displays it. The caller can store, combine, or test a returned value."
+    },
+    {
       "type": "diagram",
-      "id": "python_default_argument",
-      "caption": "Topic map: Functions. The diagram shows how the main ideas connect.",
-      "alt": "Topic map: Functions. The diagram shows how the main ideas connect."
-    },
-    {
-      "type": "detail",
-      "title": "Bridge from the previous unit",
-      "text": "We just covered “Basics”. Now we move to “Functions” because functions let you reuse operations instead of repeating them."
+      "id": "vitrine_python_functions",
+      "caption": "caller argument → local parameter → calculation → returned value → caller decides what to do",
+      "alt": "caller argument → local parameter → calculation → returned value → caller decides what to do"
     },
     {
       "type": "text",
-      "text": "WHY USE THIS?\n",
-      "size": 20,
-      "color": "#1565C0",
+      "text": "Stage 1 · Extract the repeated operation\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Functions divide work into named, reusable units, letting an application apply the same rule consistently in several places.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "def defines a function; parameters are inputs and return sends back a result. Default arguments allow callers to omit a value.\n\n",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
+      "text": "First extract the repeated work into a function. `total` receives a list and returns the accumulated value; it does not print, so another part of the program can reuse the result.\n\n"
     },
     {
       "type": "code",
       "language": "python",
-      "code": "def greet(name):\n    return f'Hello, {name}!'\n\nprint(greet('Aylin'))",
+      "code": "def total(values):\n    result = 0\n    for value in values:\n        result += value\n    return result\n\nprint(total([18, 20, 22]))",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "Hello, Aylin!",
+      "code": "60",
       "showCopyButton": false
     },
     {
       "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`def greet(name):` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`return f'Hello, {name}!'` — Sends a result to the caller; without it, a function usually returns None.\n`print(greet('Aylin'))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def greet(name):",
-      "size": 15,
-      "color": "#1565C0",
+      "text": "Stage 2 · Handle empty input\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": " — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return f'Hello, {name}!'",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sends a result to the caller; without it, a function usually returns None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(greet('Aylin'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "def defines a function; parameters are inputs and return sends back a result.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "PRACTICE EXAMPLE 2 · Functions\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
+      "text": "A report may receive no readings. Check that edge case before dividing; return `None` to signal that no average exists, and let the caller decide how to display it.\n\n"
     },
     {
       "type": "code",
       "language": "python",
-      "code": "def area(width, height=1):\n    return width * height\nprint(area(5), area(5, 3))",
+      "code": "def average(values):\n    if not values:\n        return None\n    return sum(values) / len(values)\n\nprint(average([18, 20, 22]))\nprint(average([]))",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "5 15",
+      "code": "20.0\nNone",
       "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`def area(width, height=1):` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`return width * height` — Sends a result to the caller; without it, a function usually returns None.\n`print(area(5), area(5, 3))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def area(width, height=1):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return width * height",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sends a result to the caller; without it, a function usually returns None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(area(5), area(5, 3))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "PRACTICE EXAMPLE 3 · Functions\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def is_even(number):\n    return number % 2 == 0\nprint(is_even(8), is_even(7))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "True False",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`def is_even(number):` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`return number % 2 == 0` — Sends a result to the caller; without it, a function usually returns None.\n`print(is_even(8), is_even(7))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def is_even(number):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return number % 2 == 0",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sends a result to the caller; without it, a function usually returns None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(is_even(8), is_even(7))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "tip",
-      "title": "Practical tip",
-      "text": "Try a normal, boundary, and invalid input for a small function."
-    },
-    {
-      "type": "detail",
-      "title": "Why it matters",
-      "text": "Functions divide work into named, reusable units, letting an application apply the same rule consistently in several places."
     },
     {
       "type": "warning",
-      "title": "Watch out",
-      "text": "Keep state explicit in parameters where practical; hidden global state makes testing harder."
+      "title": "Edge case and common mistake",
+      "text": "An empty list makes `len(values)` zero, so dividing without the guard raises `ZeroDivisionError`. Also, reaching the end of a function without `return` produces `None`; printing inside a helper is not a substitute for returning its result."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Predict the second line before running the code. Change the empty-input result from `None` to `0.0`: what assumption does that make about a missing measurement?"
     },
     {
       "type": "text",
-      "text": "COMMON MISTAKES\n",
-      "size": 20,
-      "color": "#C62828",
+      "text": "Practical rules\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Separate a function's input, returned result, and side effects.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "1. Give a function one clear job.\n2. Use parameters for input and `return` for output.\n3. Treat each call as having its own local parameter names.\n4. Guard empty input before dividing.\n5. Keep display (`print`) separate from calculation when the result is reusable.\n\n"
     },
     {
       "type": "text",
-      "text": "Question: Which statement accurately describes “Functions”?\n",
-      "size": 16,
+      "text": "Terms first introduced here\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Answer: Functions divide work into named, reusable units, letting an application apply the same rule consistently in several places.\n\n",
-      "size": 16
-    },
-    {
-      "type": "text",
-      "text": "QUICK RECALL\n",
-      "size": 20,
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_python_en.png",
-      "alt": "History and purpose of the PYTHON course",
-      "caption": "Development timeline for PYTHON",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "`Parameter` — A local name in a function definition that receives a caller's value. `values` is the input name available inside `total`. Example: `def total(values):`.\n`Argument` — A value supplied when calling a function. `[18, 20, 22]` is passed as the argument for `values`. Example: `total([18, 20, 22])`.\n`Return value` — The result a function sends back with `return`. The caller can store or combine the total instead of only displaying it. Example: `return result`.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a flowchart showing code steps, control flow, and how the key data changes.",
-  "estimatedMinutes": 16,
+  "visual_description": "caller argument → local parameter → calculation → returned value → caller decides what to do",
+  "estimatedMinutes": 12,
   "sources": [
     "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
-    "https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place"
+    "https://docs.python.org/3/reference/compound_stmts.html#function-definitions"
   ],
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "python-function-parameter",
+    "python-function-argument",
+    "python-return-value"
+  ]
 }

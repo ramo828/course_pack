@@ -2,7 +2,7 @@
   "id": "embedded_electronics_resistors_tr",
   "title": "Direnç: renk kodu, tolerans ve hesaplama",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 14,
   "sources": [
     "https://learn.sparkfun.com/tutorials/resistors/all",
     "https://www.arduino.cc/en/about/"
@@ -10,67 +10,88 @@
   "spans": [
     {
       "type": "text",
-      "text": "Direnç akımı sınırlar, gerilimi böler ve giriş pinini sabit seviyede tutar. Dört bantta ilk ikisi rakam, üçüncüsü çarpan, sonuncusu toleranstır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_resistor_bands",
-      "caption": "Direnç: renk kodu, tolerans ve hesaplama",
-      "alt": "Direnç: renk kodu, tolerans ve hesaplama"
-    },
-    {
-      "type": "text",
-      "text": "Sarı–mor–kırmızı–altın: 47 × 100 = 4700 Ω, tolerans ±5%. LED direnci: R = (kaynak gerilimi − LED düşümü) / akım.\n",
-      "size": 16,
+      "text": "Sahne: direnci tanı ve hesapla\n",
       "bold": true
     },
     {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "Direnç: renk kodu, tolerans ve hesaplama",
-      "alt": "Direnç: renk kodu, tolerans ve hesaplama"
+      "type": "text",
+      "text": "Bir durum LED’i için direnç seçmeli ve kitteki dört bantlı parçayı tanımalısın. Önce değeri çöz, sonra bağlamadan önce akımı ve gücü denetle.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Seri direnç, LED ile besleme gerilimini paylaşarak akımı sınırlar. Renk bantları nominal direnci ve toleransı kodlar; tolerans gerçek parçanın izin verilen sapmasını belirtir."
     },
     {
       "type": "text",
-      "text": "\nArduino örneği\n"
+      "text": "Aşama 1: renk bantlarını çöz\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Sarı-mor-kırmızı-altın bantları 47 × 100 = 4.7 kΩ, ±%5 olarak oku. Kod parçayı tanımlar, ancak LED devresine uygun olduğunu tek başına söylemez.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: hesapla ve LED’i bağla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "5 V kaynak ve yaklaşık 9 mA akımlı 2 V LED için 330 Ω civarı seç. GPIO → direnç → LED → GND bağlantısını kur; pin akımı sınırını ve LED kutbunu denetle.\n\n"
     },
     {
       "type": "code",
-      "language": "cpp",
-      "code": "const int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(500);\n  digitalWrite(ledPin, LOW);\n  delay(500);\n}"
+      "language": "text",
+      "code": "GPIO → 330 Ω direnç → LED anodu; LED katodu → GND. Direnç LED ile seri bağlıdır.",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "LED’i GPIO çıkışına doğrudan, dirençsiz bağlama. Pin başına ve toplam akım sınırlarını denetle; direnç gücü hesaplanan kayıptan yeterli payla yüksek olmalı."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "330 Ω direnç en kötü durumda +%5 ölçülüyor. Nominal 330 Ω’a göre LED akımı artar mı azalır mı? I=V/R ile açıkla."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "LED’i GPIO çıkışına doğrudan, dirençsiz bağlama. Pin başına ve toplam akım sınırlarını denetle; direnç gücü hesaplanan kayıptan yeterli payla yüksek olmalı."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_resistors_mental_model_tr",
+      "caption": "GPIO → 330 Ω direnç → LED anodu; LED katodu → GND. Direnç LED ile seri bağlıdır.",
+      "alt": "GPIO → 330 Ω direnç → LED anodu; LED katodu → GND. Direnç LED ile seri bağlıdır."
     },
     {
       "type": "text",
-      "text": "\nBeklenen davranış\nLED her 500 ms aralıkla yanıp söner; metin çıktısı üretilmez.\n"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `setup()` — Arduino sketch'i başlarken bir kez çalışan başlangıç ayarı işlevi. Bu derste: “Direnç: renk kodu, tolerans ve hesaplama” örneğindeki `void setup() {` satırı, `setup()` teriminin koddaki rolünü gösterir. Örnek:`void setup() {`.\n- `loop()` — setup() tamamlandıktan sonra Arduino'da sürekli yinelenen ana işlev. Bu derste: “Direnç: renk kodu, tolerans ve hesaplama” örneğindeki `void loop() {` satırı, `loop()` teriminin koddaki rolünü gösterir. Örnek:`void loop() {`.\n",
-      "size": 16
+      "text": "1. Tolerans bandını direncin doğru ucundan oku.\n2. Seri direnci hesaplarken LED ileri gerilimini çıkar.\n3. Hem pin akımını hem direnç gücünü denetle.\n4. Direnç akımı sınırlar; tek başına hassas gerilim düzenlemez.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Dört bantlı direnç kodu — İki bandın rakam, birinin çarpan, sonuncunun tolerans olduğu işaretleme.\nDirenç toleransı — Gerçek direnç değeriyle nominal değeri arasındaki izin verilen fark.\nAkım sınırlama direnci — LED gibi bir bileşenden geçen akımı azaltan seri direnç.\n"
     }
   ],
   "testId": "embedded_test_electronics_resistors_tr",
   "requires_visual": true,
   "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
   "firstUseTerms": [
-    "setup",
-    "loop"
+    "embedded-four-band-resistor-code",
+    "embedded-resistor-tolerance",
+    "embedded-current-limiting-resistor"
   ]
 }

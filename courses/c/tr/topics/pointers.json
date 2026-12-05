@@ -4,157 +4,95 @@
   "difficulty": "medium",
   "testId": null,
   "sources": [
-    "https://en.cppreference.com/c/language/pointer",
-    "https://en.cppreference.com/c/language/array",
-    "https://www.open-std.org/jtc1/sc22/wg14/",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.bell-labs.com/usr/dmr/www/chist.html"
+    "https://en.cppreference.com/w/c/language/pointer",
+    "https://en.cppreference.com/w/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
   "estimatedMinutes": 20,
   "spans": [
     {
       "type": "detail",
-      "title": "Önceki üniteden geçiş",
-      "text": "Önceki ünitede “Diziler ve dizeler” konusunu gördük. Şimdi “İşaretçiler” konusuna geçiyoruz; çünkü i̇şaretçiler ve bellek adresleri, değerlerin nerede tutulduğunu anlamaya yardım eder."
-    },
-    {
-      "type": "text",
-      "text": "DERSİN AMACI\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu derste işaretçilerin bellek adreslerini tuttuğunu ve nesne yaşam süresine uygun güvenli kullanımı öğreneceksiniz.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "AÇIKLAMA\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "İşaretçi, başka bir nesnenin bellek adresini tutan değişkendir. `int *pointer = &value` satırında `&value` adresi alır, `*pointer` ise o adresteki değeri okur. İşaretçiyi yalnızca `value` hâlâ mevcutken kullanın; boş veya geçersiz adresi dereference etmeyin.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Program ne yazdırır?\n"
+      "title": "Sahne",
+      "text": "Puanı güncelleyen bir fonksiyon, çağıranın nesnesini değiştirmeli; gizli bir kopyayı değil. İşaretçi fonksiyonun o nesneye ulaşmasını sağlar, ancak nesne yaşadığı sürece."
     },
     {
       "type": "detail",
-      "title": "Bellek yönetiminden kısa bir tarih",
-      "text": "1950’lerin sonlarında Lisp sistemleri otomatik çöp toplamayı pratik bir programlama tekniği hâline getirdi. C’de ayrılan bellek adresini programcı yönetir; C++ ise kaynağın ömrünü nesnenin yaşam süresine bağlamak için RAII kullanabilir. Bu karşıtlık, bellek sahipliğinin neden baştan planlanması gerektiğini gösterir. Kaynak: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SONUÇ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "7",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Değer adres üzerinden değiştirilir; işlev NULL işaretçiyi kullanmaz.\n\n"
+      "title": "Zihinsel model",
+      "text": "Üç şeyi ayırın: `score` nesnedir, `&score` adresidir, `address` ise bu adresi saklayan işaretçi değişkenidir. `*address`, adresi izleyerek nesneye erişir. Diziler fonksiyona aktarılırken çoğu kez ilk elemana işaretçiye dönüşür; eleman sayısı ayrıca verilmelidir."
     },
     {
       "type": "diagram",
-      "id": "c_pointers_diagram",
-      "caption": "İşaretçi adres saklar; dereference yaşayan nesneye erişir.",
-      "alt": "İşaretçi adres saklar; dereference yaşayan nesneye erişir."
-    },
-    {
-      "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "Boş veya yaşamı sona ermiş bir nesneyi gösteren işaretçiyi dereference etmeyin. İşleve işaretçi aktarırken `NULL` denetimini ve nesnenin yaşam süresini belirleyin."
-    },
-    {
-      "type": "tip",
-      "title": "Aklında tut",
-      "text": "Adresi almak için `&`, o adresteki değeri okumak için `*` kullanılır. İşaretçi adresin kendisi değil, adresi tutan değişkendir."
+      "id": "vitrine_c_pointers",
+      "caption": "score nesnesi ← address işaretçisinde tutulan adres → *address score'a erişir",
+      "alt": "score nesnesi ← address işaretçisinde tutulan adres → *address score'a erişir"
     },
     {
       "type": "text",
-      "text": "İKİNCİ ÖRNEK\n",
+      "text": "1. adım · İlk çözüm\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`&` ile adresi alın, uygun türde bir işaretçide tutun ve `*` ile aynı nesneyi değiştirin. Çıktı 9 olur; çünkü `score` için kopya oluşturulmadı.\n\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 7;\n    int *address = &score;\n    *address = 9;\n    printf(\"%d\\n\", score);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "SONUÇ\n",
+      "text": "2. adım · Güvenli ve geliştirilmiş çözüm\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Bir fonksiyon dizi işaretçisi alıyorsa uzunluğu da gönderin. Bu yardımcı, sıfırıncı elemanı okumadan önce NULL işaretçiyi ve boş diziyi reddeder; başarı durumunu değerden ayrı döndürür.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "8",
-      "showCopyButton": false
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int first_value(const int *values, size_t count, int *result) {\n    if (values == NULL || result == NULL || count == 0) return 0;\n    *result = values[0];\n    return 1;\n}\n\nint main(void) {\n    int readings[] = {18, 21, 19};\n    int first;\n    if (first_value(readings, 3, &first)) printf(\"%d\\n\", first);\n    return 0;\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Güvenlik notu",
-      "text": "İşaretçiyi kullanmadan önce geçerli bir nesneyi gösterdiğini doğrulayın; `NULL` denetimi sarkan işaretçiyi düzeltmez."
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "NULL denetimi, ömrü bitmiş bir nesneyi gösteren dangling işaretçiyi düzeltmez; hedef nesne hâlâ var olmalıdır. Sıfırıncı indeks yalnızca `count > 0` iken geçerlidir; C sınırları sizin için denetlemez."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "İkinci programı çalıştırmadan önce `first_value(NULL, 3, &first)` ve `first_value(readings, 0, &first)` çağrılarının sonucunu tahmin edin. Sonra bir `int` değerini işaretçiyle güvenli biçimde güncelleyen çağrı ekleyin."
     },
     {
       "type": "text",
-      "text": "ÖZET\nİşaretçinin adresini, içinde tuttuğu adresi ve bu adresteki değeri birbirinden ayırın. Yaşamı bitmiş bir nesneye erişmeyin.\n"
-    },
-    {
-      "type": "text",
-      "text": "DERLEME KOMUTU\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_tr.png",
-      "alt": "C kursunun tarihi ve amacı",
-      "caption": "C kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `İşaretçi (pointer)` — Bir nesnenin veya işlevin bellekte nerede bulunduğunu tutan değişken. Bu derste: Şimdi “İşaretçiler” konusuna geçiyoruz; Örnek: `int* ptr = &value;`.\n- `İşaretçi çözümleme` — İşaretçinin adresini izleyerek oradaki nesneyi okumak veya değiştirmek. Bu derste: “İşaretçiler: adres ve dereference” örneğindeki “*ptr” satırı, `İşaretçi çözümleme` teriminin koddaki rolünü gösterir. Örnek:“*ptr”.\n- `Adres alma işleci (&)` — C/C++ nesnesinin bellek adresini alan tekli işleç. Bu derste: “İşaretçiler: adres ve dereference” örneğindeki “&value” satırı, `Adres alma işleci (&)` teriminin koddaki rolünü gösterir. Örnek:“&value”.\n- `Null işaretçi` — Geçerli nesneyi göstermeyen ve çözümlenmemesi gereken işaretçi. Bu derste: işlev NULL işaretçiyi kullanmaz. Örnek: `nullptr`.\n",
-      "size": 16
+      "text": "1. `&x` adres alır; `*p` gösterilen nesneye erişir.\n2. İşaretçi türünü hedef nesneyle eşleştirin.\n3. Dizi işaretçisiyle uzunluğu da gönderin.\n4. NULL ve boş durumu denetleyin.\n5. Gösterilen nesnenin ömrünü aşmayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`İşaretçi` — adres tutan değişken; `dereference` — o adresteki canlı nesneye erişim; `NULL` — hiçbir nesne gösterilmiyor.\n"
     }
   ],
   "firstUseTerms": [
     "pointer",
     "pointer-dereference",
     "address-of-operator",
-    "null-pointer"
+    "null-pointer",
+    "dangling-pointer",
+    "array-to-pointer-conversion"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "Değer, adresi ve bu adresi tutan işaretçi arasındaki ilişki."
 }

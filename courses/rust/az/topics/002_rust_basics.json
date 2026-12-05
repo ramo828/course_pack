@@ -7,8 +7,82 @@
     "https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html",
     "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Səhnə: temperatur ölçülərini ümumiləşdir\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Cihaz dörd temperatur ölçümü alır; cəmi hesablamalı və həddi keçənlərin sayını tapmalıdır. Kod dəyişən vəziyyəti və dövr sərhədini aydın göstərməlidir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "`let` standart olaraq dəyişməyən bağlama yaradır. `mut` yenidən mənimsətməyə icazə verir. `0..n` başlanğıcı daxil, son həddi xaric edir; beləliklə sıfırdan başlayan `n` indeks alınır. Rust istifadə yerinə görə tam ədəd tipini çıxarır."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: sərhədi görünən et\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut total = 0;\n    for index in 0..readings.len() {\n        total += readings[index];\n    }\n    println!(\"{total}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "İndeksləmə sərhəd qaydasını görünən edir, amma dövr `readings.len()`-dən əvvəl dayanmalıdır; son həddi daxil etmək massivdən kənar oxunuş yaradar.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: qiymətləri birbaşa gəz\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut warm = 0;\n    for temperature in readings {\n        if temperature >= 20 {\n            warm += 1;\n        }\n    }\n    println!(\"{warm}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "İkinci dövr qiymətləri birbaşa gəzir. Yalnız dəyişən sayğac `mut` olur, hər ölçü bağlaması isə dəyişməz qalır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Boş massiv təhlükəsizdir: hər iki dövr sıfır dəfə işləyir və cəm sıfır qalır. `0..=readings.len()` indeksləmədə təhlükəsiz deyil, çünki daxil edilən son hədd massivdən kənardadır."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "Nümunələri işə salmazdan əvvəl cəmi və 20-dən az olmayan ölçülərin sayını təxmin et. Sonra bir ölçünü dəyişib yenidən hesabla."
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "Boş massiv təhlükəsizdir: hər iki dövr sıfır dəfə işləyir və cəm sıfır qalır. `0..=readings.len()` indeksləmədə təhlükəsiz deyil, çünki daxil edilən son hədd massivdən kənardadır."
+    },
+    {
+      "type": "diagram",
+      "id": "rust_ranges_az",
+      "caption": "Uzunluğu 4 olan massiv → 0, 1, 2, 3 indeksləri → xaric edilən 4 indekslənmir.",
+      "alt": "Uzunluğu 4 olan massiv → 0, 1, 2, 3 indeksləri → xaric edilən 4 indekslənmir."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Bağlama `mut` olmadıqca dəyişməzdir.\n2. İndeksləmədə son hədd xaric olduğuna görə `0..len` işlət.\n3. İndeks lazım deyilsə qiymətləri birbaşa gəz.\n4. Boş girişləri və sərhədləri yoxla.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_rust_29096f3bb2_az.png",
@@ -18,74 +92,12 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "source": "https://github.com/ramo828/CodeSprout"
-    },
-    {
-      "type": "text",
-      "text": "Dərsin məqsədi\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` dəyişən yaradır, `mut` dəyərin dəyişməsinə icazə verir. `for` dövrü əmrləri təkrarlayır.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "İzah\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` dəyişən yaradır, `mut` dəyərin dəyişməsinə icazə verir. `for` dövrü əmrləri təkrarlayır.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Nümunə\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() {\n    let count = 3;\n    let mut total = 0;\n    for value in 0..count {\n        total += value;\n    }\n    println!(\"{total}\");\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Nəticə\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "3",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Yadda saxla",
-      "text": "Dəyişənlər standart olaraq dəyişməzdir; `mut` yalnız lazım olduqda yazın."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_rust_az.png",
-      "alt": "RUST kursunun tarixi və məqsədi",
-      "caption": "RUST kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "rust-binding",
+    "rust-mutability",
+    "rust-range"
+  ]
 }

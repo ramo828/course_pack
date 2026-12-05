@@ -1,188 +1,109 @@
 {
   "id": "sql_sql_select_ru",
-  "title": "SELECT: чтение данных",
+  "title": "SELECT: формирование полезного набора результатов",
   "difficulty": "easy",
   "testId": "sql_test_sql_select_ru",
   "sources": [
-    "https://www.iso.org/standard/76583.html",
-    "https://www.sqlite.org/docs.html",
-    "https://www.sqlite.org/about.html",
-    "https://www.sqlite.org/foreignkeys.html",
-    "https://www.postgresql.org/docs/current/",
-    "https://www.postgresql.org/docs/current/history.html",
-    "https://dev.mysql.com/doc/",
-    "https://www.mysql.com/about/",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/tutorial.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/history.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/sql-statements.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/load-data.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/using-explain.html",
-    "https://www.sqlite.org/lang_select.html",
-    "https://www.sqlite.org/lang_expr.html",
-    "https://www.sqlite.org/lang_corefunc.html",
-    "https://www.sqlite.org/lang_createtable.html",
-    "https://www.sqlite.org/lang_transaction.html",
-    "https://www.sqlite.org/lang_upsert.html",
-    "https://www.sqlite.org/lang_createtrigger.html",
-    "https://www.sqlite.org/windowfunctions.html",
-    "https://www.sqlite.org/cli.html",
-    "https://www.sqlite.org/eqp.html",
-    "https://www.postgresql.org/docs/current/tutorial-sql.html",
+    "https://www.postgresql.org/docs/current/tutorial-select.html",
     "https://www.postgresql.org/docs/current/queries.html",
-    "https://www.postgresql.org/docs/current/queries-with.html",
-    "https://www.postgresql.org/docs/current/functions.html",
-    "https://www.postgresql.org/docs/current/using-explain.html",
-    "https://www.postgresql.org/docs/current/sql-copy.html",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "https://www.postgresql.org/docs/current/sql-createtrigger.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-    "https://www.softwarehistory.org/relational-database-management-systems-the-formative-years/",
-    "https://www.ibm.com/think/topics/structured-query-language"
+    "https://www.sqlite.org/lang_select.html",
+    "https://sqlbolt.com/lesson/select_queries_with_constraints"
   ],
   "spans": [
     {
-      "type": "image",
-      "path": "images/course_visual_sql_concepts_2_ru.png",
-      "alt": "Выборка, фильтрация и сортировка запроса",
-      "caption": "Выборка, фильтрация и сортировка запроса",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Сценарий",
+      "text": "Отчёту магазина нужны товары в наличии, отсортированные по цене для сравнения и повторного заказа. Возврат всех столбцов и надежда на случайный порядок строк делают отчёт ненадёжным."
+    },
+    {
+      "type": "detail",
+      "title": "Модель",
+      "text": "Думай о запросе как о формировании набора результатов, а не изменении таблицы. `FROM` выбирает источник, `WHERE` фильтрует строки, `SELECT` оставляет нужные столбцы, `ORDER BY` упорядочивает итог. Это логический порядок объяснения, а не обещание физического порядка выполнения: оптимизатор может выбрать другой план."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_sql_select",
+      "caption": "FROM products → WHERE stock > 0 → SELECT нужные столбцы → ORDER BY price, name",
+      "alt": "FROM products → WHERE stock > 0 → SELECT нужные столбцы → ORDER BY price, name"
     },
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Этап 1 · Выбери столбцы и порядок\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "«SELECT: чтение данных» помогает решать конкретную задачу программы. Сначала определите входные данные и ожидаемый результат, затем проследите роль конструкции в примере. Изучайте её не только как синтаксис, но и с точки зрения читаемости, корректности, ресурсов и будущих изменений.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ВОПРОС: Что сделает этот пример? Сначала предположите результат.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР КОДА\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Сначала выбери нужные столбцы и явно задай сортировку. `AS product` меняет только имя столбца в результате, а не имя в таблице. Дополнительная сортировка по имени упорядочивает товары с одинаковой ценой.\n\n"
     },
     {
       "type": "code",
       "language": "sql",
-      "code": "SELECT name, price_cents / 100.0 AS price\nFROM products\nORDER BY name;",
+      "code": "SELECT name AS product, price_cents\nFROM products\nORDER BY price_cents, name;",
       "showCopyButton": true
     },
     {
+      "type": "code",
+      "language": "text",
+      "code": "Cocoa | 450\nTea | 450\nCoffee | 700",
+      "showCopyButton": false
+    },
+    {
       "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Этап 2 · Фильтруй до сортировки\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Возвращает названия и вычисленные цены товаров в порядке названий.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "text": "Теперь добавь условие наличия до сортировки. Запрос вернёт только доступные товары; целое число копеек позволяет не вносить округление с плавающей точкой в хранимую цену.\n\n"
     },
     {
-      "type": "text",
-      "text": "ОСНОВНОЕ ОБЪЯСНЕНИЕ\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT name AS product, price_cents\nFROM products\nWHERE stock > 0\nORDER BY price_cents, name;",
+      "showCopyButton": true
     },
     {
-      "type": "text",
-      "text": "SELECT формирует набор результатов. FROM задаёт источник; явный список столбцов понятнее и устойчивее, чем *, при изменении схемы. AS задаёт удобный псевдоним. Без ORDER BY порядок строк не гарантирован.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "РАЗБОР ВАЖНЫХ СТРОК\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Ключевая строка: `SELECT name, price_cents / 100.0 AS price`\nЧто она делает: Возвращает названия и вычисленные цены товаров в порядке названий.\nЗачем она нужна: Выбирайте только нужные столбцы: так результат понятнее, а изменения схемы менее неожиданны.\nЕсли пропустить или изменить: AS задаёт имя столбца результата, но не переименовывает столбец таблицы.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Типичная ошибка",
-      "text": "Преобразование цены в float может дать ошибку округления; сохраняйте точное представление для финансовых расчётов."
-    },
-    {
-      "type": "text",
-      "text": "ЗАПОМНИТЕ\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Возвращает названия и вычисленные цены товаров в порядке названий.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Полезный совет",
-      "text": "Выбирайте только нужные столбцы: так результат понятнее, а изменения схемы менее неожиданны."
-    },
-    {
-      "type": "detail",
-      "title": "Важная деталь",
-      "text": "AS задаёт имя столбца результата, но не переименовывает столбец таблицы."
+      "type": "code",
+      "language": "text",
+      "code": "Cocoa | 450\nTea | 450",
+      "showCopyButton": false
     },
     {
       "type": "warning",
-      "title": "Внимание",
-      "text": "Преобразование цены в float может дать ошибку округления; сохраняйте точное представление для финансовых расчётов."
+      "title": "Крайний случай и частая ошибка",
+      "text": "`WHERE stock > 0` не выбирает строки, где `stock` равен `NULL`: результат сравнения неизвестен, а не истинен. Если неизвестный остаток нужно включать, явно добавь `OR stock IS NULL`. Без `ORDER BY` порядок строк не гарантирован; отсутствие совпадений возвращает пустой результат, а не ошибку."
     },
     {
-      "type": "diagram",
-      "id": "sql_query_flow",
-      "caption": null
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_sql_ru.png",
-      "alt": "История и назначение курса SQL",
-      "caption": "Этапы развития курса SQL",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "tip",
+      "title": "Попробуй сам",
+      "text": "Как изменится второй результат, если остаток Cocoa станет нулевым? Затем убери `, name` из `ORDER BY`: почему нельзя гарантировать порядок товаров с одинаковой ценой?"
     },
     {
       "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "1. Выбирай только нужные столбцы.\n2. `AS` задаёт метку результата, а не меняет схему.\n3. Условия для строк помещай в `WHERE`.\n4. Если важен порядок, используй `ORDER BY` и добавь критерий для равенства.\n5. Для `NULL` используй `IS NULL`, а не `= NULL`.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Новые термины\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Проекция` — Выбор столбцов, которые вернёт запрос. `SELECT name, price_cents` выбирает два столбца, а не все поля. Пример: `SELECT name, price_cents`.\n`Набор результатов` — Строки и столбцы, созданные запросом. Отчёт использует сформированный результат, исходная таблица не меняется. Пример: `SELECT ... FROM products`.\n`Псевдоним столбца` — Временная метка столбца результата, заданная через `AS`. `product` переименовывает вывод `name`, не меняя поле таблицы. Пример: `name AS product`.\n`ORDER BY` — Часть запроса, задающая порядок результата. Сортировка по цене и имени стабильно упорядочивает одинаковые цены. Пример: `ORDER BY price_cents, name`.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте блок-схему шагов кода, потока управления и изменения ключевых данных.",
-  "firstUseTerms": [],
-  "estimatedMinutes": 8
+  "visual_description": "FROM products → WHERE stock > 0 → SELECT нужные столбцы → ORDER BY price, name",
+  "firstUseTerms": [
+    "sql-projection",
+    "sql-result-set",
+    "sql-column-alias",
+    "sql-order-by"
+  ],
+  "estimatedMinutes": 12
 }

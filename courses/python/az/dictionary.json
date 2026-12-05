@@ -145,11 +145,11 @@
           "output": "Aylin"
         },
         {
-          "term": "Lüğət comprehension",
+          "term": "Lüğət comprehension-ı",
           "kind": "syntax",
-          "short": "Iterable-dən ifadə və şərtlə yeni lüğət qurur.",
-          "detail": "`{key_expr: value_expr for item in iterable if condition}` formasıdır. Hər element üçün bir cüt yaradır; oxunması çətinləşirsə adi dövr yazın.",
-          "example": "squares = {n: n * n for n in range(1, 4)}\nprint(squares)",
+          "short": "İterasiya üzərində açar-dəyər ifadələrindən lüğət yaradır.",
+          "detail": "Boş lüğət və ayrıca təyinat dövrü əvəzinə çevirməni bir ifadədə göstərir.",
+          "example": "{name: value for name, value in zip(names, values)}",
           "output": "{1: 1, 2: 4, 3: 9}"
         }
       ]
@@ -255,11 +255,11 @@
           "output": "[1, 2] [3, 2, 1, 0]"
         },
         {
-          "term": "List comprehension",
+          "term": "Siyahı comprehension-ı",
           "kind": "syntax",
-          "short": "Iterable-dən qısa qayda ilə yeni list yaradır.",
-          "detail": "`[expression for item in iterable if condition]` formasındadır. Filtrləmə və çevirmə üçündür; çox iç-içə şərt oxunaqlılığı azaldır.",
-          "example": "squares = [n * n for n in range(4) if n % 2 == 0]\nprint(squares)",
+          "short": "Saxlanılan hər giriş elementi üçün ifadəni hesablayıb siyahı yaradır.",
+          "detail": "Dəyişdirilmiş dəyərləri `append` edən qısa dövrü əvəz edir.",
+          "example": "[round(x, 1) for x in values if x is not None]",
           "output": "[0, 4]"
         }
       ]
@@ -784,6 +784,188 @@
           "short": "Xəta yarada bilən kodu `try` daxilində, cavabı `except` daxilində saxlayır.",
           "detail": "Bu dərsdə çevirmə və sıfıra bölmə xətalarını idarə etmək üçün işlədilir.",
           "example": "except ValueError:"
+        },
+        {
+          "term": "mutable default argument",
+          "kind": "technical term",
+          "short": "Funksiya default-u kimi istifadə edilən və çağırışlar arasında təkrar işlənən dəyişdirilə bilən obyekt.",
+          "detail": "Default `def` icra olunanda hesablanır, hər çağırışda yox. `None` istifadə edib vəziyyəti çağırış daxilində yaradın.",
+          "example": "def record(event, events=None):"
+        },
+        {
+          "term": "object alias",
+          "kind": "technical term",
+          "short": "Eyni obyektə istinad edən ikinci ad.",
+          "detail": "Adlar surət saxlamır; bir alias vasitəsilə dəyişiklik o biri addan da görünür.",
+          "example": "other = events"
+        },
+        {
+          "term": "identity test",
+          "kind": "technical term",
+          "short": "`is` ilə iki adın eyni obyektə baxıb-baxmadığını yoxlama.",
+          "detail": "`None` kimi sentinel-lər üçün eynilik, dəyərləri müqayisə etmək üçün `==` işlədin.",
+          "example": "events is None"
+        },
+        {
+          "term": "Baza halı",
+          "kind": "technical term",
+          "short": "Rekursiv çağırışları dayandırıb məlum nəticə qaytaran şərt.",
+          "detail": "Çatılan baza halı olmazsa çağırışlar rekursiya limitinədək davam edir.",
+          "example": "if n == 0: return 0"
+        },
+        {
+          "term": "Rekursiv addım",
+          "kind": "technical term",
+          "short": "Girişi kiçildib funksiyanı yenidən çağıran hissə.",
+          "detail": "Hər addım baza halına doğru irəliləməlidir.",
+          "example": "return n + sum_to(n - 1)"
+        },
+        {
+          "term": "Çağırış steki",
+          "kind": "technical term",
+          "short": "Aktiv funksiya çağırışlarını, lokal dəyərləri və qayıdış nöqtələrini saxlayan icra quruluşu.",
+          "detail": "Dərin çağırışlar qayıdana qədər əvvəlkilər stekdə gözləyir.",
+          "example": "sum_to(3) → sum_to(2) → sum_to(1)"
+        },
+        {
+          "term": "Dilim (slice)",
+          "kind": "technical term",
+          "short": "Aralığı seçib yeni siyahı yaradır.",
+          "detail": "Başlanğıc, son və addım dəyərləri ilə siyahının hissəsinə baxmağa imkan verir.",
+          "example": "readings[1:]"
+        },
+        {
+          "term": "Səthi kopya",
+          "kind": "technical term",
+          "short": "Xarici siyahının yeni nüsxəsini yaradır.",
+          "detail": "İç-içə dəyişən obyektlər köhnə və yeni siyahı arasında paylaşıla bilər.",
+          "example": "snapshot = readings.copy()"
+        },
+        {
+          "term": "KeyError",
+          "kind": "technical term",
+          "short": "Lüğətdə olmayan açar `[]` ilə oxunanda yaranan xəta.",
+          "detail": "Gözlənilən olmayan açar üçün `get` və ya açarın mövcudluğunu yoxla.",
+          "example": "data['missing']"
+        },
+        {
+          "term": "Sıralama açarı (key)",
+          "kind": "technical term",
+          "short": "Hər elementdən müqayisə dəyəri çıxarır.",
+          "detail": "Qeydləri bütün obyektə görə deyil, seçilmiş sahəyə görə sıralamağa imkan verir.",
+          "example": "sorted(readings, key=lambda row: row[1])"
+        },
+        {
+          "term": "Stabil sıralama",
+          "kind": "technical term",
+          "short": "Bərabər açarlı elementlərin ilkin nisbi sırasını qoruyan sıralama.",
+          "detail": "Eyni temperaturda daxilolma ardıcıllığı dəyişmədən qalır.",
+          "example": "sorted(readings, key=lambda row: row[1])"
+        },
+        {
+          "term": "Hashable dəyər",
+          "kind": "technical term",
+          "short": "Hash-i dəyişməyən və set üzvü və ya lüğət açarı ola bilən dəyər.",
+          "detail": "Dəyişməz hash set-in elementi sonradan etibarlı tanımasına imkan verir.",
+          "example": "\"temp\""
+        },
+        {
+          "term": "Set fərqi",
+          "kind": "technical term",
+          "short": "Solda olub sağda olmayan elementləri seçir.",
+          "detail": "Gözlənilən və alınan sensor etiketlərində fərqli dəyərləri tapır.",
+          "example": "expected - received"
+        },
+        {
+          "term": "zip()",
+          "kind": "technical term",
+          "short": "İterasiyalardakı elementləri mövqeyə görə cütləşdirir və standartda ən qısa girişdə dayanır.",
+          "detail": "Paralel ad və ölçmələri cütləşdirir; strict=True fərqli uzunluqları rədd edə bilər.",
+          "example": "zip(names, values, strict=True)"
+        },
+        {
+          "term": "enumerate()",
+          "kind": "technical term",
+          "short": "Hər elementi artan indekslə birlikdə verir.",
+          "detail": "Hesabat sətirlərini nömrələmək üçün ayrıca sayğac saxlamağa ehtiyac qoymur.",
+          "example": "enumerate(values, start=1)"
+        },
+        {
+          "term": "Siyahı yaradan ifadə",
+          "kind": "technical term",
+          "short": "Saxlanılan hər giriş elementi üçün ifadəni hesablayıb siyahı yaradır.",
+          "detail": "Dəyişdirilmiş dəyərləri `append` edən qısa dövrü əvəz edir.",
+          "example": "[round(x, 1) for x in values if x is not None]"
+        },
+        {
+          "term": "Lüğət yaradan ifadə",
+          "kind": "technical term",
+          "short": "İterasiya üzərində açar-dəyər ifadələrindən lüğət yaradır.",
+          "detail": "Boş lüğət və ayrıca təyinat dövrü əvəzinə çevirməni bir ifadədə göstərir.",
+          "example": "{name: value for name, value in zip(names, values)}"
+        },
+        {
+          "term": "İterasiya oluna bilən obyekt",
+          "kind": "technical term",
+          "short": "Dəyərləri üzərində iterator təqdim edə bilən obyektdir.",
+          "detail": "Comprehension giriş mənbəyindən dəyərləri bu yolla götürür.",
+          "example": "for value in readings"
+        },
+        {
+          "term": "Iterator",
+          "kind": "technical term",
+          "short": "Növbəti elementi verən və cari mövqeyi saxlayan obyektdir.",
+          "detail": "`next()` jurnalı əvvələ qaytarmadan irəlilədir.",
+          "example": "next(stream, None)"
+        },
+        {
+          "term": "Generator",
+          "kind": "technical term",
+          "short": "Generator funksiyası və ya ifadəsi ilə yaradılan, dəyərləri ehtiyac olduqca verən iteratordur.",
+          "detail": "Jurnal oxuyucusu nəticə siyahısı yaratmadan hər çevrilmiş dəyəri ötürə bilər.",
+          "example": "def readings_from(log):"
+        },
+        {
+          "term": "yield",
+          "kind": "technical term",
+          "short": "Generatordan dəyər verir və funksiya davam edənə qədər icranı dayandırır.",
+          "detail": "Oxuyucu bir ölçməni qaytarır, dövr vəziyyətini saxlayır.",
+          "example": "yield round(float(line), 1)"
+        },
+        {
+          "term": "StopIteration",
+          "kind": "technical term",
+          "short": "Iteratorun növbəti elementi olmadığını bildirən siqnaldır.",
+          "detail": "`next` ehtiyat dəyərsiz çağırıldıqda tükənməni izah edir; `for` bunu özü idarə edir.",
+          "example": "next(stream)"
+        },
+        {
+          "term": "Generator ifadəsi",
+          "kind": "technical term",
+          "short": "Hər dəyəri tələb olunduqda hesablayan iterator yaradır.",
+          "detail": "Böyük axın üçün tam nəticə siyahısının yaddaşda ayrılmasının qarşısını alır.",
+          "example": "(round(x, 1) for x in values if x is not None)"
+        },
+        {
+          "term": "Parametr",
+          "kind": "technical term",
+          "short": "Funksiya tərifində çağıranın dəyərini qəbul edən yerli addır.",
+          "detail": "`values` `total` daxilində istifadə edilən giriş adıdır.",
+          "example": "def total(values):"
+        },
+        {
+          "term": "Arqument",
+          "kind": "technical term",
+          "short": "Funksiya çağırışında ötürülən dəyərdir.",
+          "detail": "`[18, 20, 22]` `values` parametri üçün arqumentdir.",
+          "example": "total([18, 20, 22])"
+        },
+        {
+          "term": "Qaytarılan nəticə",
+          "kind": "technical term",
+          "short": "`return` vasitəsilə funksiyadan çağırana göndərilən dəyərdir.",
+          "detail": "Çağıran cəmi yalnız çap etmək əvəzinə saxlaya və ya birləşdirə bilər.",
+          "example": "return result"
         }
       ]
     },

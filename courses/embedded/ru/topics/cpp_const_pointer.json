@@ -1,66 +1,103 @@
 {
   "id": "embedded_cpp_const_pointer_ru",
-  "title": "const и constexpr: неизменяемые значения и указатели",
+  "title": "const и constexpr: доступ только для чтения и указатели",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/language/cv.html",
-    "https://en.cppreference.com/w/cpp/language/constexpr.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/language/constexpr.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`const` ограничивает изменение значения через соответствующий путь доступа, но не обязательно делает сам объект неизменяемым. Указатель `const int* p` можно переназначить, однако менять значение через `p` нельзя. Если целевой объект сам не объявлен как `const`, его можно изменить через другой неконстантный путь доступа. Для `int* const p` адрес фиксирован, но объект можно менять через `p`, если он не `const`. Для `const int* const p` оба действия через `p` запрещены. Переменная `constexpr` должна иметь инициализатор-константное выражение и может использоваться там, где требуется константное выражение.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Arduino.h>\n\nint reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 600;\n  Serial.println(*fixedReadOnly);\n}\n\nvoid loop() {}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Важное замечание",
-      "text": "Следите, с какой стороны `*` находится `const`. Указатель не должен жить дольше объекта, на который ссылается; не изменяйте константное значение через указатель."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Основные этапы: const и constexpr: неизменяемые значения и указатели",
-      "nodes": [
-        "Объект",
-        "Указатель",
-        "Правило const",
-        "Разрешённая операция"
-      ],
-      "alt": "Основные этапы: const и constexpr: неизменяемые значения и указатели"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Ситуация: const и constexpr: доступ только для чтения и указатели\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "Одна функция должна только читать измерение ADC, а другая часть программы — калибровать его. `const` определяет, через какой путь доступа нельзя менять значение; неверное положение `const` в объявлении указателя меняет смысл ограничения.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "`const int* p` запрещает менять значение через указатель, но `p` можно направить на другой адрес. `int* const p` фиксирует адрес, однако позволяет менять цель, если она не const. `const int* const p` ограничивает оба действия. `constexpr` требует инициализатор — константное выражение времени компиляции."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_const_pointer_mental_model_ru",
+      "caption": "`const int* p`: адрес меняется, `*p` нельзя; `int* const q`: адрес постоянен, `*q` можно менять; `constexpr`: значение времени компиляции.",
+      "alt": "`const int* p`: адрес меняется, `*p` нельзя; `int* const q`: адрес постоянен, `*q` можно менять; `constexpr`: значение времени компиляции."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: передай значение\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "int reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  reading = 600; // разрешено: сам объект не const\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 700;\n  Serial.println(reading);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Представь `const int*` доступом только для чтения. Это не мешает другому неконстантному указателю менять объект; запись запрещена только через данный путь доступа.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: передай доступ к объекту\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "constexpr uint8_t sampleCount = 4;\nint reading = 512;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  for (uint8_t i = 0; i < sampleCount; ++i) {\n    Serial.println(*fixedReadOnly);\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Отдельно прочитай `const` слева и справа от `*`. Значение датчика, меняющееся во время работы, не должно быть `constexpr`; этот квалификатор предназначен для значений, известных при компиляции.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Запись через `const_cast` в объект, изначально объявленный const, приводит к неопределённому поведению. Изменяемый объект может меняться через другой неконстантный путь; `const` сам по себе не делает память доступной только для чтения."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Для `const int* p` и `int* const q` какой адрес можно менять, а какое целевое значение — записывать? Найди положение `const` относительно звёздочки."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Запись через `const_cast` в объект, изначально объявленный const, приводит к неопределённому поведению. Изменяемый объект может меняться через другой неконстантный путь; `const` сам по себе не делает память доступной только для чтения."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Проверяй, с какой стороны `*` стоит `const`.\n2. Различай указатель const и указатель на const.\n3. Не объявляй runtime-измерение датчика как `constexpr`.\n4. Не снимай const и не изменяй действительно константный объект.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Константный указатель — Указатель с неизменяемым адресом, который может менять неконстантную цель.\nУказатель на константу — Путь доступа через указатель, запрещающий изменять целевое значение.\nconstexpr — Квалификатор переменной или функции, требующий константного выражения при компиляции.\n"
     }
   ],
   "testId": "embedded_test_cpp_const_pointer_ru",
   "requires_visual": true,
-  "visual_description": "Покажите изменяемый int и указатель на него; сравните, какая операция ограничена для const int*, int* const и const int* const.",
-  "firstUseTerms": []
+  "visual_description": "`const int* p`: адрес меняется, `*p` нельзя; `int* const q`: адрес постоянен, `*q` можно менять; `constexpr`: значение времени компиляции.",
+  "firstUseTerms": [
+    "embedded-const-pointer",
+    "embedded-pointer-to-const",
+    "embedded-constexpr"
+  ]
 }

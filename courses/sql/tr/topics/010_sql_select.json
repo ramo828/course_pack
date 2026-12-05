@@ -1,188 +1,109 @@
 {
   "id": "sql_sql_select_tr",
-  "title": "SELECT: veriyi okuma",
+  "title": "SELECT: işe yarar bir sonuç kümesi oluşturma",
   "difficulty": "easy",
   "testId": "sql_test_sql_select_tr",
   "sources": [
-    "https://www.iso.org/standard/76583.html",
-    "https://www.sqlite.org/docs.html",
-    "https://www.sqlite.org/about.html",
-    "https://www.sqlite.org/foreignkeys.html",
-    "https://www.postgresql.org/docs/current/",
-    "https://www.postgresql.org/docs/current/history.html",
-    "https://dev.mysql.com/doc/",
-    "https://www.mysql.com/about/",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/tutorial.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/history.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/sql-statements.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/load-data.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/using-explain.html",
-    "https://www.sqlite.org/lang_select.html",
-    "https://www.sqlite.org/lang_expr.html",
-    "https://www.sqlite.org/lang_corefunc.html",
-    "https://www.sqlite.org/lang_createtable.html",
-    "https://www.sqlite.org/lang_transaction.html",
-    "https://www.sqlite.org/lang_upsert.html",
-    "https://www.sqlite.org/lang_createtrigger.html",
-    "https://www.sqlite.org/windowfunctions.html",
-    "https://www.sqlite.org/cli.html",
-    "https://www.sqlite.org/eqp.html",
-    "https://www.postgresql.org/docs/current/tutorial-sql.html",
+    "https://www.postgresql.org/docs/current/tutorial-select.html",
     "https://www.postgresql.org/docs/current/queries.html",
-    "https://www.postgresql.org/docs/current/queries-with.html",
-    "https://www.postgresql.org/docs/current/functions.html",
-    "https://www.postgresql.org/docs/current/using-explain.html",
-    "https://www.postgresql.org/docs/current/sql-copy.html",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "https://www.postgresql.org/docs/current/sql-createtrigger.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-    "https://www.softwarehistory.org/relational-database-management-systems-the-formative-years/",
-    "https://www.ibm.com/think/topics/structured-query-language"
+    "https://www.sqlite.org/lang_select.html",
+    "https://sqlbolt.com/lesson/select_queries_with_constraints"
   ],
   "spans": [
     {
-      "type": "image",
-      "path": "images/course_visual_sql_concepts_2_tr.png",
-      "alt": "Sorguda seçme, filtreleme ve sıralama adımları",
-      "caption": "Sorguda seçme, filtreleme ve sıralama adımları",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Sahne",
+      "text": "Mağaza raporunda stokta bulunan ürünler fiyata göre sıralanmalı; böylece çalışan karşılaştırma yapabilir veya sipariş verebilir. Tüm sütunları döndürmek ve tesadüfi satır sırasına güvenmek raporu kırılganlaştırır."
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Sorguyu tabloyu değiştirmek değil, sonuç kümesini biçimlendirmek olarak düşün. `FROM` okunacak kaynağı seçer, `WHERE` satırları filtreler, `SELECT` istenen sütunları projekte eder, `ORDER BY` sonucu sıralar. Bu mantıksal açıklamadır; veritabanının fiziksel çalışma sırası için garanti değildir."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_sql_select",
+      "caption": "FROM products → WHERE stock > 0 → SELECT istenen sütunlar → ORDER BY price, name",
+      "alt": "FROM products → WHERE stock > 0 → SELECT istenen sütunlar → ORDER BY price, name"
     },
     {
       "type": "text",
-      "text": "DERSİN AMACI\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Aşama 1 · Sütunları seç ve sırala\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "“SELECT: veriyi okuma” gerçek bir programlama problemine çözüm üretmek için kullanılır. Önce girdiyi ve beklenen sonucu belirleyin; sonra örnekteki yapının hangi işi üstlendiğini izleyin. Konuyu yalnızca sözdizimi olarak değil, okunabilirlik, doğruluk, kaynak kullanımı ve ilerideki değişikliklere etkisiyle değerlendirin.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu örneğin sonucu ne olacak? Önce kendin tahmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Önce gereken sütunları seç ve sıralamayı açıkça belirt. `AS product` yalnızca sonuç sütununun adını değiştirir, tabloda saklanan sütunu değil. Eşit fiyatlarda adla ikinci sıralama kararlı bir görüntüleme sağlar.\n\n"
     },
     {
       "type": "code",
       "language": "sql",
-      "code": "SELECT name, price_cents / 100.0 AS price\nFROM products\nORDER BY name;",
+      "code": "SELECT name AS product, price_cents\nFROM products\nORDER BY price_cents, name;",
       "showCopyButton": true
     },
     {
+      "type": "code",
+      "language": "text",
+      "code": "Cocoa | 450\nTea | 450\nCoffee | 700",
+      "showCopyButton": false
+    },
+    {
       "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Aşama 2 · Sıralamadan önce filtrele\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Ürün adını ve hesaplanan fiyatı ada göre sıralı döndürür.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "text": "Şimdi sıralamadan önce stok koşulunu ekle. Sorgu yalnızca mevcut ürünleri döndürür; kuruşları tamsayı saklamak fiyatlarda kayan nokta yuvarlamasını önler.\n\n"
     },
     {
-      "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT name AS product, price_cents\nFROM products\nWHERE stock > 0\nORDER BY price_cents, name;",
+      "showCopyButton": true
     },
     {
-      "type": "text",
-      "text": "SELECT bir sonuç tablosu üretir. FROM kaynağı belirtir; sütunları açıkça yazmak okunaklıdır ve şema değiştiğinde * kullanımından daha kararlıdır. AS ile geçici sütun adı verin. ORDER BY olmadan sonuç sırası garanti edilmez.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ÖNEMLİ SATIRLARIN AÇIKLAMASI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod satırı: `SELECT name, price_cents / 100.0 AS price`\nNe yapar: Ürün adını ve hesaplanan fiyatı ada göre sıralı döndürür.\nNeden seçildi: Yalnızca gereken sütunları seçin; bu, sonucu okumayı ve şema değişikliklerini yönetmeyi kolaylaştırır.\nAtlanır veya değiştirilirse: AS sonuç sütununun adını değiştirir, tablodaki sütunu değil.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "Fiyatı float'a çevirmek yuvarlama farkı yaratabilir; parasal işlemde temel saklama değerini koruyun."
-    },
-    {
-      "type": "text",
-      "text": "AKLINDA TUT\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Ürün adını ve hesaplanan fiyatı ada göre sıralı döndürür.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Önemli ipucu",
-      "text": "Yalnızca gereken sütunları seçin; bu, sonucu okumayı ve şema değişikliklerini yönetmeyi kolaylaştırır."
-    },
-    {
-      "type": "detail",
-      "title": "Önemli ayrıntı",
-      "text": "AS sonuç sütununun adını değiştirir, tablodaki sütunu değil."
+      "type": "code",
+      "language": "text",
+      "code": "Cocoa | 450\nTea | 450",
+      "showCopyButton": false
     },
     {
       "type": "warning",
-      "title": "Uyarı",
-      "text": "Fiyatı float'a çevirmek yuvarlama farkı yaratabilir; parasal işlemde temel saklama değerini koruyun."
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "`WHERE stock > 0`, `stock` değeri `NULL` olan satırları eşleştirmez; karşılaştırmanın sonucu doğru değil, bilinmeyendir. Bilinmeyen stok da alınacaksa kuralı `OR stock IS NULL` ile açıkça yaz. `ORDER BY` yoksa satır sırası garanti edilmez; eşleşme yoksa hata değil boş sonuç kümesi döner."
     },
     {
-      "type": "diagram",
-      "id": "sql_query_flow",
-      "caption": null
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_sql_tr.png",
-      "alt": "SQL kursunun tarihi ve amacı",
-      "caption": "SQL kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "tip",
+      "title": "Şimdi sen dene",
+      "text": "Cocoa stoğunu sıfırlarsan ikinci sonuç nasıl değişir? Ardından `ORDER BY` içinden `, name` bölümünü çıkar: eşit fiyatlı ürünlerden hangisinin önce geleceği neden garanti değildir?"
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "1. Yalnızca gereken sütunları seç.\n2. `AS` sonuç etiketidir, şema değişikliği değildir.\n3. Satır koşullarını `WHERE` bölümüne yaz.\n4. Görüntüleme sırası gerekiyorsa `ORDER BY` ve eşitlik için ek anahtar kullan.\n5. `NULL` için `= NULL` değil `IS NULL` kullan.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen kavramlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Projeksiyon` — Sorgunun döndüreceği sütunların seçimidir. `SELECT name, price_cents` tüm alanlar yerine iki sütun projekte eder. Örnek: `SELECT name, price_cents`.\n`Sonuç kümesi` — Sorgunun ürettiği satır ve sütunlardır. Rapor bu biçimlenmiş çıktıyı kullanır; kaynak tablo değişmez. Örnek: `SELECT ... FROM products`.\n`Sütun takma adı` — `AS` ile verilen geçici sonuç etiketidir. `product`, saklanan sütunu değiştirmeden `name` çıktısını adlandırır. Örnek: `name AS product`.\n`ORDER BY` — Sonuçların tanımlı bir sırada dönmesini isteyen bölümdür. Fiyat ve ada göre sıralama, eşit fiyatları kararlı gösterir. Örnek: `ORDER BY price_cents, name`.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kod adımlarını, kontrol akışını ve temel verilerin değişimini gösteren akış diyagramı.",
-  "firstUseTerms": [],
-  "estimatedMinutes": 8
+  "visual_description": "FROM products → WHERE stock > 0 → SELECT istenen sütunlar → ORDER BY price, name",
+  "firstUseTerms": [
+    "sql-projection",
+    "sql-result-set",
+    "sql-column-alias",
+    "sql-order-by"
+  ],
+  "estimatedMinutes": 12
 }

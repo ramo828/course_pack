@@ -1,164 +1,110 @@
 {
   "id": "cpp_functions_basics_tr",
-  "title": "İşlev aşırı yüklemesi ve referans parametreleri",
+  "title": "Fonksiyonlar, aşırı yükleme ve başvuru parametreleri",
   "difficulty": "easy",
   "testId": null,
   "sources": [
     "https://en.cppreference.com/w/cpp/language/functions",
     "https://en.cppreference.com/w/cpp/language/overload_resolution",
-    "https://eel.is/c++draft/",
-    "https://www.stroustrup.com/bs_faq.html#history"
+    "https://eel.is/c++draft/dcl.fct.default",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rf-in"
   ],
-  "estimatedMinutes": 20,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "detail",
-      "title": "Önceki üniteden geçiş",
-      "text": "Önceki ünitede “C++ temelleri” konusunu gördük. Şimdi “İşlevler” konusuna geçiyoruz; çünkü fonksiyonlar, işlemleri tekrar yazmadan yeniden kullanmayı sağlar."
+      "title": "Sahne",
+      "text": "Sensör raporu alan hesaplayıp yeni en yüksek ölçümü kaydediyor. Formülleri tekrarlamak düzeltmelerin farklılaşmasına yol açabilir; fonksiyon her işlem için bir sözleşme kurar ve çağırandaki etkisini görünür kılar."
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Fonksiyon çağrısında argümanlar parametrelere aktarılır ve sonuç döner. Derleyici, aynı adlı işlevler arasından argüman türleri ve dönüşümlere göre en uygun olanı seçer; atlanan argüman için varsayılan değer kullanılır. Başvuru parametresi çağıranın nesnesine bağlanır: `const T&` kopyalamadan okumayı, `T&` ise değiştirmeyi sağlar."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_cpp_functions",
+      "caption": "argüman türleri → aşırı yük çözümlemesi → seçilen fonksiyon\nçağıran nesnesi ── başvuru parametresi ──→ görünür değişiklik",
+      "alt": "argüman türleri → aşırı yük çözümlemesi → seçilen fonksiyon\nçağıran nesnesi ── başvuru parametresi ──→ görünür değişiklik"
     },
     {
       "type": "text",
-      "text": "DERSİN AMACI\n",
+      "text": "Aşama 1 · İşlemi türe göre seç\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste C++ işlev aşırı yüklemesini, varsayılan argümanları ve referans parametrelerini öğreneceksiniz.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "AÇIKLAMA\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bir işlev, parametre ve dönüş türleriyle çağrı sözleşmesini belirler. Aşırı yükleme aynı adı farklı parametre listeleriyle kullanır; seçim argüman türlerine göre yapılır. Varsayılan argüman, çağrıda atlanan parametreyi tamamlar. Referans parametresi işlevin çağıranın nesnesini değiştirmesini sağlar.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Çıktıyı tahmin edin.\n"
+      "text": "Önce birbiriyle ilişkili iki alan işlemi tanımla. `area(3)` tamsayı aşırı yüklemesiyle tam eşleşir; `area(3.0)` kayan noktalı sürümü seçer. İkinci argüman verilmediğinde yükseklik için varsayılan değer kullanılır.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) { return width * height; }\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << '\\n';\n}",
+      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) {\n    return width * height;\n}\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << ' '\n              << area(3.0, 2.0) << '\\n';\n}",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SONUÇ\n",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "9 3",
+      "code": "9 3 6",
       "showCopyButton": false
     },
     {
       "type": "text",
-      "text": "Argüman türü uygun işlev sürümünü seçer; referans parametresi çağıranın değerini değiştirebilir.\n\n"
-    },
-    {
-      "type": "diagram",
-      "id": "cpp_functions_basics_diagram",
-      "caption": "Argüman türü → işlev sürümü seçimi → sonuç",
-      "alt": "Argüman türü → işlev sürümü seçimi → sonuç"
-    },
-    {
-      "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "`area(3)` tam sayı sürümünü, `area(3.0)` double sürümünü seçer. Varsayılan argüman, uygun işlev sürümü seçildikten sonra uygulanır."
-    },
-    {
-      "type": "tip",
-      "title": "Aklında tut",
-      "text": "Aşırı yüklenmiş işlevleri ayırt edilebilir tutun ve referans parametresinin yan etkisini gözetin."
+      "text": "Aşama 2 · Değişikliği açıkça belirt\n",
+      "bold": true
     },
     {
       "type": "text",
-      "text": "İKİNCİ ÖRNEK\n",
-      "bold": true
+      "text": "Şimdi salt okunur girdiyi ve değiştirilen çıktıyı imzada ayır. `reading`, `const int&` ile okunur; `peak`, `int&` ile çağıranın değişkenine bağlanır ve kopya yerine o nesneyi günceller.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n\nvoid increment(int& value) { ++value; }\n\nint main() {\n    int value = 7;\n    increment(value);\n    std::cout << value << '\\n';\n}",
+      "code": "#include <iostream>\n\nvoid record_peak(const int& reading, int& peak) {\n    if (reading > peak) {\n        peak = reading;\n    }\n}\n\nint main() {\n    int peak = 18;\n    const int reading = 21;\n    record_peak(reading, peak);\n    std::cout << peak << '\\n';\n}",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SONUÇ\n",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "8",
+      "code": "21",
       "showCopyButton": false
     },
     {
       "type": "warning",
-      "title": "Güvenlik notu",
-      "text": "Değiştirilmeyen büyük nesneleri `const` referansla alın; değişiklik gerekiyorsa referansı açıkça belirtin. İşlev içindeki yerel bir nesneye referans döndürmeyin."
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "`int&` değiştirilebilir bir lvalue'a bağlanmalıdır; bu nedenle `record_peak(reading, 0)` ikinci parametre için geçersizdir. Fonksiyondan yerel bir nesneye başvuru döndürme: işlev bitince nesne yok olur. Küçük skaler girdilerde değere göre aktarmak genellikle daha basittir."
+    },
+    {
+      "type": "tip",
+      "title": "Şimdi sen dene",
+      "text": "Derlemeden önce üç `area` sonucunu tahmin et. Sonra `peak` parametresini değerle aktar: çağıranın yazdırdığı değişken yine değişir mi? Cevabını fonksiyon imzasıyla açıkla."
     },
     {
       "type": "text",
-      "text": "ÖZET\nAşırı yüklemeyi aynı işlemin ilişkili biçimleri için kullanın. Referans parametresi çağıranın durumunu değiştirebilir; bu yan etki API’de açık olmalıdır.\n"
-    },
-    {
-      "type": "text",
-      "text": "DERLEME KOMUTU\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic functions.cpp -o functions && ./functions",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "`inline`, küçük işlev tanımının birden fazla kaynak dosyasından eklenen header’da bulunmasına izin verir. Derleyiciyi çağrıyı mutlaka inline yapmaya zorlamaz; header tanımlarında ODR kurallarına uymaya yardımcı olur.\n"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "inline int twice(int value) { return 2 * value; }\n",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_cpp_tr.png",
-      "alt": "CPP kursunun tarihi ve amacı",
-      "caption": "CPP kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `C++ işlev aşırı yüklemesi` — Farklı parametre listelerine sahip işlevlerde aynı adı kullanma mekanizması. Bu derste: Bu derste C++ işlev aşırı yüklemesini, varsayılan argümanları ve referans parametrelerini öğreneceksiniz. Örnek: “Bu derste C++ işlev aşırı yüklemesini, varsayılan argümanları ve referans parametrelerini öğreneceksiniz.”.\n- `inline işlev` — Küçük işlev tanımının header’da birden fazla çeviri biriminde bulunmasına izin verir; derleyiciyi çağrıyı inline yapmaya zorlamaz. Bu derste: “İşlev aşırı yüklemesi ve referans parametreleri” örneğindeki `inline int twice(int n) { return 2 * n; }` satırı, `inline işlev` teriminin koddaki rolünü gösterir. Örnek:`inline int twice(int n) { return 2 * n; }`.\n- `varsayılan bağımsız değişken` — Çağıran değer vermediğinde parametre için önceden belirlenmiş değeri kullanır. Bu derste: “İşlev aşırı yüklemesi ve referans parametreleri” örneğindeki `int area(int side, int scale = 1);` satırı, `varsayılan bağımsız değişken` teriminin koddaki rolünü gösterir. Örnek:`int area(int side, int scale = 1);`.\n- `C++ başvurusu` — Var olan nesnenin başka adı; işaretçiden farklı olarak oluşturulurken nesneye bağlanmalıdır. Bu derste: “İşlev aşırı yüklemesi ve referans parametreleri” örneğindeki `int& ref = value;` satırı, `C++ başvurusu` teriminin koddaki rolünü gösterir. Örnek:`int& ref = value;`.\n",
-      "size": 16
+      "text": "1. Aşırı yükleri, türlerin açık seçim sağladığı ilişkili işlemlerde kullan.\n2. Varsayılan argüman ayrı bir aşırı yük değildir.\n3. Büyük ve salt okunur nesneler için `const T&` kullan.\n4. `T&` yalnızca çağıranın nesnesini değiştirmek istediğinde seç.\n5. Yerel bir nesneye başvuru döndürme.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen kavramlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Fonksiyon aşırı yüklemesi` — Parametre listeleri farklı olan aynı adlı fonksiyonlardır. Argüman türü alan hesabının uygun biçimini seçer. Örnek: `int area(int); double area(double, double = 1.0);`.\n`Aşırı yük çözümlemesi` — Derleyicinin uygun aşırı yükleri sıralayıp çağrı için en iyi eşleşmeyi seçmesidir. `area(3)`, dönüşüm gerektirmeyen tamsayı eşleşmesini seçer. Örnek: `area(3)`.\n`Varsayılan argüman` — Çağıran karşılık gelen argümanı vermediğinde kullanılan değerdir. İkinci parametre atlandığında yükseklik 1.0 olur. Örnek: `area(3.0)`.\n`Başvuru parametresi` — Ayrı bir kopya yerine çağıranın mevcut nesnesine bağlanan parametredir. `peak`, `int&` ile aktarıldığı için çağıran tarafta değişir. Örnek: `void update(int& value)`.\n`Sabit başvuru parametresi` — Kopyalamadan okumayı sağlayan ve bu parametre üzerinden değişikliği önleyen başvurudur. Sensör ölçümü `record_peak` içinde yalnızca okunur. Örnek: `const int& reading`.\n"
     }
   ],
   "firstUseTerms": [
     "cpp-function-overload",
-    "cpp-inline",
+    "cpp-overload-resolution",
     "cpp-default-argument",
-    "reference-cpp"
+    "cpp-reference-parameter",
+    "cpp-const-reference-parameter"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "argüman türleri → aşırı yük çözümlemesi → seçilen fonksiyon\nçağıran nesnesi ── başvuru parametresi ──→ görünür değişiklik"
 }

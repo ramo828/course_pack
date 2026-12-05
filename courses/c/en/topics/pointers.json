@@ -4,157 +4,95 @@
   "difficulty": "medium",
   "testId": null,
   "sources": [
-    "https://en.cppreference.com/c/language/pointer",
-    "https://en.cppreference.com/c/language/array",
-    "https://www.open-std.org/jtc1/sc22/wg14/",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.bell-labs.com/usr/dmr/www/chist.html"
+    "https://en.cppreference.com/w/c/language/pointer",
+    "https://en.cppreference.com/w/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
   "estimatedMinutes": 20,
   "spans": [
     {
       "type": "detail",
-      "title": "Bridge from the previous unit",
-      "text": "We just covered “Arrays and Strings”. Now we move to “Pointers” because pointers and addresses explain where values live and how they are accessed."
-    },
-    {
-      "type": "text",
-      "text": "LESSON GOAL\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Learn that pointers store memory addresses and how object lifetime affects safe use.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "EXPLANATION\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "A pointer is a variable that stores another object's memory address. In `int *pointer = &value`, `&value` gets the address and `*pointer` follows it to read the value. Only use that pointer while `value` still exists; never dereference a null or invalid address.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "What does the program print?\n"
+      "title": "Scenario",
+      "text": "A function that updates a score should change the caller's object, not a private copy. A pointer lets the function reach that object, but only while the object is alive."
     },
     {
       "type": "detail",
-      "title": "A short history of memory management",
-      "text": "Late-1950s Lisp systems helped establish automatic garbage collection as a practical programming technique. In C, the program manages explicitly allocated memory; C++ can instead tie a resource to an object lifetime with RAII. The contrast shows why ownership must be planned. Source: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "OUTPUT\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "7",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "The value is changed through its address; the function rejects a null pointer.\n\n"
+      "title": "Mental model",
+      "text": "Keep three things separate: `score` is the object, `&score` is its address, and `address` is a pointer variable storing that address. `*address` follows the stored address to the object. Arrays often convert to a pointer to their first element when passed to a function, so the element count must travel separately."
     },
     {
       "type": "diagram",
-      "id": "c_pointers_diagram",
-      "caption": "A pointer stores an address; dereferencing reaches the live object.",
-      "alt": "A pointer stores an address; dereferencing reaches the live object."
-    },
-    {
-      "type": "detail",
-      "title": "Common mistake",
-      "text": "Never dereference a null pointer or one that points to an object whose lifetime ended. When passing pointers to functions, define the null-check and object-lifetime contract."
-    },
-    {
-      "type": "tip",
-      "title": "Remember",
-      "text": "Use `&` to take an address and `*` to read the value at that address. A pointer is a variable that stores an address, not the address itself."
+      "id": "vitrine_c_pointers",
+      "caption": "score object ← address stored in address pointer → *address accesses score",
+      "alt": "score object ← address stored in address pointer → *address accesses score"
     },
     {
       "type": "text",
-      "text": "SECOND EXAMPLE\n",
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Take an address with `&`, store it in a pointer of the matching type, then dereference with `*` to update the same object. The printed value is 9 because no copy of `score` was made.\n\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 7;\n    int *address = &score;\n    *address = 9;\n    printf(\"%d\\n\", score);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "OUTPUT\n",
+      "text": "Step 2 · Refine the solution\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "When a function receives an array pointer, pass its length too. This helper rejects a null pointer and an empty array before reading element zero, and returns success separately from the value.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "8",
-      "showCopyButton": false
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int first_value(const int *values, size_t count, int *result) {\n    if (values == NULL || result == NULL || count == 0) return 0;\n    *result = values[0];\n    return 1;\n}\n\nint main(void) {\n    int readings[] = {18, 21, 19};\n    int first;\n    if (first_value(readings, 3, &first)) printf(\"%d\\n\", first);\n    return 0;\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Security note",
-      "text": "Before use, ensure a pointer refers to a valid object. A `NULL` check does not repair a dangling pointer."
+      "title": "Edge case and common mistake",
+      "text": "A null check does not repair a dangling pointer: the target object must still be alive. Index zero is valid only when `count > 0`; C does not check array bounds for you."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Before running the second program, predict what happens for `first_value(NULL, 3, &first)` and for `first_value(readings, 0, &first)`. Add one call that safely updates an `int` through a pointer."
     },
     {
       "type": "text",
-      "text": "SUMMARY\nDistinguish a pointer variable, the address stored in it, and the value at that address. Never access an object after its lifetime ends.\n"
-    },
-    {
-      "type": "text",
-      "text": "BUILD COMMAND\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_en.png",
-      "alt": "History and purpose of the C course",
-      "caption": "Development timeline for C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `Pointer` — A variable that stores where an object or function is located in memory. Used here: Now we move to “Pointers” because pointers and addresses explain where values live and how they are accessed. Example: `int* ptr = &value;`.\n- `Pointer dereference` — Following a pointer's address to read or change the object there. Used here: The “*ptr” line shows the role of `Pointer dereference` in the “Pointers: addresses and dereferencing” example. Example:“*ptr”.\n- `Address-of operator (&)` — Unary C/C++ operator that obtains an object's memory address. Used here: The “&value” line shows the role of `Address-of operator (&)` in the “Pointers: addresses and dereferencing” example. Example:“&value”.\n- `Null pointer` — A pointer that does not designate a valid object and must not be dereferenced. Used here: the function rejects a null pointer. Example: `nullptr`.\n",
-      "size": 16
+      "text": "1. `&x` obtains an address; `*p` accesses its object.\n2. Match pointer types to pointed-to objects.\n3. Pass length with an array pointer.\n4. Check null and empty cases.\n5. Never outlive the pointed-to object.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Pointer` — a variable holding an address; `dereference` — access to the live object at that address; `NULL` — no object is designated.\n"
     }
   ],
   "firstUseTerms": [
     "pointer",
     "pointer-dereference",
     "address-of-operator",
-    "null-pointer"
+    "null-pointer",
+    "dangling-pointer",
+    "array-to-pointer-conversion"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "The relationship between an object, its address, and a pointer that stores that address."
 }

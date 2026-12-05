@@ -5,583 +5,90 @@
   "testId": null,
   "sources": [
     "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
-    "https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place"
+    "https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects"
   ],
   "spans": [
     {
-      "type": "text",
-      "text": "WHY USE THIS?\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "A default expression is evaluated once when the function is defined. A mutable list, dict, or set can therefore become shared state across calls. Use a `None` sentinel and create a fresh object per call. If sharing is intentional, make it explicit rather than hiding it in a default.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "A default expression is evaluated once when the function is defined. A mutable list, dict, or set can therefore become shared state across calls. Use a ",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " sentinel and create a fresh object per call. If sharing is intentional, make it explicit rather than hiding it in a default.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Python evaluates a default argument once, when the function is defined—not on every call. Thus a default such as ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "items=[]",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " is shared across calls and can retain earlier data. Use ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " as the default and create a fresh list inside the function. The same pitfall applies to mutable dictionaries and sets.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_python_function_memory_en.png",
-      "alt": "Function calls and mutable defaults",
-      "caption": "Function calls and mutable defaults",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "diagram",
-      "id": "python_default_argument",
-      "caption": "Mutable default arguments in functions",
-      "alt": "Mutable default arguments in functions"
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value: str, items: list[str] | None = None) -> list[str]:\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`def add_item(value: str, items: list[str] | None = None) -> list[str]:` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`if items is None:` — Selects behavior for a condition; without branches, different cases follow the same path.\n`items = []` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`items.append(value)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`return items` — Sends a result to the caller; without it, a function usually returns None.\n`print(add_item('a'))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`print(add_item('b'))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value: str, items: list[str] | None = None) -> list[str]:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Selects behavior for a condition; without branches, different cases follow the same path.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sends a result to the caller; without it, a function usually returns None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Each call creates a new list, so the results are ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['a']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " and ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['b']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": ".\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Important tip",
-      "text": "Write `def add(value, items=None)`, then create a fresh list with `if items is None: items = []`."
-    },
-    {
-      "type": "warning",
-      "title": "Warning",
-      "text": "Immutable defaults such as tuples and `None` are usually safe, but nested mutable values can still be shared."
-    },
-    {
-      "type": "text",
-      "text": "PRACTICE EXAMPLE 2 · Mutable default arguments in functions\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=[]):\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['a', 'b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`def add_item(value, items=[]):` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`items.append(value)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`return items` — Sends a result to the caller; without it, a function usually returns None.\n`print(add_item('a'))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`print(add_item('b'))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=[]):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sends a result to the caller; without it, a function usually returns None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "PRACTICE EXAMPLE 3 · Mutable default arguments in functions\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=None):\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nfirst = add_item('a')\nsecond = add_item('b')\nprint(first is second)",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "False",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`def add_item(value, items=None):` — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n`if items is None:` — Selects behavior for a condition; without branches, different cases follow the same path.\n`items = []` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`items.append(value)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`return items` — Sends a result to the caller; without it, a function usually returns None.\n`first = add_item('a')` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`second = add_item('b')` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`print(first is second)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=None):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Creates reusable behavior; without the definition, callers cannot invoke or share this rule.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Selects behavior for a condition; without branches, different cases follow the same path.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Sends a result to the caller; without it, a function usually returns None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "first = add_item('a')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "second = add_item('b')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(first is second)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
+      "type": "detail",
+      "title": "Scenario",
+      "text": "A log helper should start a fresh event list for each import. If two calls quietly share one list, the second report contains the first import's events. The bug is not in `append`; it is in when the default object is created."
     },
     {
       "type": "detail",
-      "title": "Why it matters",
-      "text": "A default expression is evaluated once when the function is defined. A mutable list, dict, or set can therefore become shared state across calls. Use a `None` sentinel and create a fresh object per call. If sharing is intentional, make it explicit rather than hiding it in a default."
+      "title": "Mental model",
+      "text": "A Python name points to an object. A function's default expression is evaluated once when the `def` statement runs, so a mutable list becomes shared state. Rebinding a name is different from mutating the object; aliases see the same mutation."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_python_043_py_mutable_defaults",
+      "caption": "def runs once → one default list object ← call 1 / call 2; sentinel version → each call creates its own list",
+      "alt": "def runs once → one default list object ← call 1 / call 2; sentinel version → each call creates its own list"
     },
     {
       "type": "text",
-      "text": "COMMON MISTAKES\n",
-      "size": 20,
-      "color": "#C62828",
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Distinguish a variable name, indentation, and comment: whitespace affects syntax, while comments explain intent.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "Read the broken code in time order: Python creates one list when it defines `record`; the first call appends `boot`; the second call appends `ready` to that same object. The two printed results therefore grow together.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=[]):\n    events.append(event)\n    return events\n\nprint(record(\"boot\"))\nprint(record(\"ready\"))",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "Question: Which statement accurately describes “Mutable default arguments in functions”?\n",
-      "size": 16,
+      "text": "Step 2 · Refine the solution\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Answer: A default expression is evaluated once when the function is defined.\n\n",
-      "size": 16
+      "text": "Use `None` as a sentinel, then allocate `[]` inside the function. Each ordinary call receives a new object; when a caller intentionally supplies a list, the function still appends to that exact list.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=None):\n    if events is None:\n        events = []\n    events.append(event)\n    return events\n\nfirst = record(\"boot\")\nsecond = record(\"ready\")\nprint(first, second, first is second)",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Edge case and common mistake",
+      "text": "Do not replace `if events is None` with `if not events`: an explicitly supplied empty list is valid input and should not be silently replaced. `is` asks whether two names reference the same object; use `==` to compare contents."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Predict both lines from the first program. Then pass `shared = []` to the corrected function twice: what does `first is second` report, and why is that intentional sharing different from the hidden default?"
     },
     {
       "type": "text",
-      "text": "QUICK RECALL\n",
-      "size": 20,
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_python_en.png",
-      "alt": "History and purpose of the PYTHON course",
-      "caption": "Development timeline for PYTHON",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "1. Defaults are evaluated when `def` executes.\n2. Avoid mutable list/dict/set defaults.\n3. Create per-call state inside the function.\n4. Use `is None` for the sentinel test.\n5. Distinguish identity (`is`) from equality (`==`).\n\n"
     },
     {
       "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Terms first introduced here\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "`Mutable default` — a default object reused across calls; `alias` — another name for the same object; `is` tests identity, not equal contents.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a flowchart showing code steps, control flow, and how the key data changes.",
+  "visual_description": "A list created at function definition is shared across calls; a None sentinel creates a fresh list per call.",
   "estimatedMinutes": 14,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "python-mutable-default",
+    "python-aliasing",
+    "python-identity"
+  ]
 }

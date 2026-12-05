@@ -145,11 +145,11 @@
           "output": "Aylin"
         },
         {
-          "term": "Sözlük comprehension",
+          "term": "Sözlük üreticisi",
           "kind": "syntax",
-          "short": "Bir yinelenebilirden kısa bir ifadeyle yeni sözlük oluşturur.",
-          "detail": "Biçimi `{key_expr: value_expr for item in iterable if condition}` şeklindedir. Her öğe için bir çift üretir; okunması zorlaşırsa normal bir döngü kullanın.",
-          "example": "squares = {n: n * n for n in range(1, 4)}\nprint(squares)",
+          "short": "Bir yineleyici üzerindeki anahtar-değer ifadelerinden sözlük oluşturur.",
+          "detail": "Boş sözlük ve ayrı atama döngüsü yerine dönüşümü tek ifadede gösterir.",
+          "example": "{name: value for name, value in zip(names, values)}",
           "output": "{1: 1, 2: 4, 3: 9}"
         }
       ]
@@ -255,11 +255,11 @@
           "output": "[1, 2] [3, 2, 1, 0]"
         },
         {
-          "term": "List comprehension",
+          "term": "Liste üreticisi",
           "kind": "syntax",
-          "short": "Bir yinelenebilirden kısa bir ifadeyle yeni liste oluşturur.",
-          "detail": "Biçimi `[expression for item in iterable if condition]` şeklindedir. Filtreleme ve dönüştürme için kullanılır; çok sayıda iç içe koşul okunabilirliği azaltır.",
-          "example": "squares = [n * n for n in range(4) if n % 2 == 0]\nprint(squares)",
+          "short": "Tutulan her girdi öğesi için ifade hesaplayarak liste oluşturur.",
+          "detail": "Dönüştürülen değerleri `append` eden kısa bir döngünün yerini alır.",
+          "example": "[round(x, 1) for x in values if x is not None]",
           "output": "[0, 4]"
         }
       ]
@@ -791,6 +791,174 @@
           "short": "Program çalışırken ortaya çıkan ve normal akışı bozabilen hata nesnesidir.",
           "detail": "Bu ders, istisnaları `try/except` bloklarıyla yönetmeyi tanıtır.",
           "example": "except ValueError:"
+        },
+        {
+          "term": "mutable default argument",
+          "kind": "technical term",
+          "short": "Fonksiyon varsayılanı olarak kullanılan ve çağrılar arasında yeniden kullanılan değişebilir nesne.",
+          "detail": "Varsayılan, her çağrıda değil `def` çalışırken hesaplanır. `None` kullanıp durumu çağrı içinde oluşturun.",
+          "example": "def record(event, events=None):"
+        },
+        {
+          "term": "object alias",
+          "kind": "technical term",
+          "short": "Aynı nesneyi gösteren ikinci ad.",
+          "detail": "Adlar kopya içermez; bir takma ad üzerinden yapılan değişiklik diğerinden de görülür.",
+          "example": "other = events"
+        },
+        {
+          "term": "identity test",
+          "kind": "technical term",
+          "short": "`is` ile iki adın aynı nesneye başvurup başvurmadığını sınama.",
+          "detail": "`None` gibi sentinel değerlerde özdeşlik, değer karşılaştırmasında `==` kullanın.",
+          "example": "events is None"
+        },
+        {
+          "term": "Taban durumu",
+          "kind": "technical term",
+          "short": "Özyinelemeli çağrıları durdurup bilinen sonucu döndüren koşul.",
+          "detail": "Ulaşılabilir bir taban durumu yoksa çağrılar özyineleme sınırına dek sürer.",
+          "example": "if n == 0: return 0"
+        },
+        {
+          "term": "Özyinelemeli adım",
+          "kind": "technical term",
+          "short": "Girdiyi küçültüp fonksiyonu yeniden çağıran bölüm.",
+          "detail": "Her adım taban durumuna doğru ilerlemelidir.",
+          "example": "return n + sum_to(n - 1)"
+        },
+        {
+          "term": "Çağrı yığını",
+          "kind": "technical term",
+          "short": "Etkin fonksiyon çağrılarını, yerel değerleri ve dönüş noktalarını tutan çalışma zamanı yapısı.",
+          "detail": "Derin çağrılar dönene dek önceki çağrılar yığında bekler.",
+          "example": "sum_to(3) → sum_to(2) → sum_to(1)"
+        },
+        {
+          "term": "Dilim (slice)",
+          "kind": "technical term",
+          "short": "Bir aralık seçerek yeni liste oluşturur.",
+          "detail": "Başlangıç, bitiş ve adım ile listenin bir bölümünü seçer.",
+          "example": "readings[1:]"
+        },
+        {
+          "term": "Yüzeysel kopya",
+          "kind": "technical term",
+          "short": "Dış listenin yeni bir kopyasını oluşturur.",
+          "detail": "İç içe değiştirilebilir nesneler eski ve yeni liste arasında paylaşılabilir.",
+          "example": "snapshot = readings.copy()"
+        },
+        {
+          "term": "KeyError",
+          "kind": "technical term",
+          "short": "Sözlükte bulunmayan bir anahtar `[]` ile okununca oluşan hata.",
+          "detail": "Olmaması beklenen anahtar için `get` kullan veya varlığını denetle.",
+          "example": "data['missing']"
+        },
+        {
+          "term": "Sıralama anahtarı (key)",
+          "kind": "technical term",
+          "short": "Her öğeden karşılaştırma değerini çıkarır.",
+          "detail": "Kayıtları bütün nesne yerine seçilen alana göre sıralamayı sağlar.",
+          "example": "sorted(readings, key=lambda row: row[1])"
+        },
+        {
+          "term": "Kararlı sıralama",
+          "kind": "technical term",
+          "short": "Eşit anahtarlı öğelerin ilk göreli sırasını koruyan sıralama.",
+          "detail": "Aynı sıcaklıktaki ölçümlerin geliş sırası değişmez.",
+          "example": "sorted(readings, key=lambda row: row[1])"
+        },
+        {
+          "term": "Hashable değer",
+          "kind": "technical term",
+          "short": "Hash değeri değişmeyen ve küme öğesi veya sözlük anahtarı olabilen değer.",
+          "detail": "Kararlı hash, kümenin öğeyi daha sonra bulmasını sağlar.",
+          "example": "\"temp\""
+        },
+        {
+          "term": "Küme farkı",
+          "kind": "technical term",
+          "short": "Solda bulunup sağda bulunmayan öğeleri seçer.",
+          "detail": "Beklenen ve alınan sensör etiketleri arasındaki farkı bulur.",
+          "example": "expected - received"
+        },
+        {
+          "term": "zip()",
+          "kind": "technical term",
+          "short": "Yineleyicilerdeki öğeleri konumlarına göre eşler; varsayılan olarak en kısa girdide durur.",
+          "detail": "Paralel adları ve ölçümleri eşler; strict=True farklı uzunlukları reddedebilir.",
+          "example": "zip(names, values, strict=True)"
+        },
+        {
+          "term": "enumerate()",
+          "kind": "technical term",
+          "short": "Her öğeyi artan bir indeksle birlikte üretir.",
+          "detail": "Rapor satırlarını numaralamak için ayrı sayaç gereksinimini kaldırır.",
+          "example": "enumerate(values, start=1)"
+        },
+        {
+          "term": "Yinelenebilir nesne",
+          "kind": "technical term",
+          "short": "Değerleri için bir yineleyici sağlayabilen nesnedir.",
+          "detail": "Üretici ifade, girdideki değerleri bu kaynaktan alır.",
+          "example": "for value in readings"
+        },
+        {
+          "term": "Yineleyici",
+          "kind": "technical term",
+          "short": "Sıradaki öğeyi veren ve mevcut konumunu saklayan nesnedir.",
+          "detail": "`next()` akışı başa sarmadan ilerletir.",
+          "example": "next(stream, None)"
+        },
+        {
+          "term": "Üreteç",
+          "kind": "technical term",
+          "short": "Üreteç fonksiyonu veya ifadesiyle oluşturulan, değerleri ihtiyaç oldukça üreten yineleyicidir.",
+          "detail": "Günlük ayrıştırıcı, sonuç listesini oluşturmadan dönüştürülen değerleri aktarabilir.",
+          "example": "def readings_from(log):"
+        },
+        {
+          "term": "yield",
+          "kind": "technical term",
+          "short": "Üreteçten değer verir ve devam edilene kadar fonksiyonu askıya alır.",
+          "detail": "Ayrıştırıcı bir ölçümü verirken döngü durumunu korur.",
+          "example": "yield round(float(line), 1)"
+        },
+        {
+          "term": "StopIteration",
+          "kind": "technical term",
+          "short": "Yineleyicide sıradaki öğe kalmadığını bildiren sinyaldir.",
+          "detail": "`next` yedek değer olmadan çağrıldığında tükenmeyi açıklar; `for` bunu kendisi yönetir.",
+          "example": "next(stream)"
+        },
+        {
+          "term": "Üreteç ifadesi",
+          "kind": "technical term",
+          "short": "Her değeri istendiğinde hesaplayan bir yineleyici oluşturur.",
+          "detail": "Büyük akışlarda tam sonuç listesini bellekte ayırmayı önler.",
+          "example": "(round(x, 1) for x in values if x is not None)"
+        },
+        {
+          "term": "Parametre",
+          "kind": "technical term",
+          "short": "Fonksiyon tanımında çağıranın değerini alan yerel addır.",
+          "detail": "`values`, `total` içindeki girdi adıdır.",
+          "example": "def total(values):"
+        },
+        {
+          "term": "Argüman",
+          "kind": "technical term",
+          "short": "Fonksiyon çağrılırken verilen değerdir.",
+          "detail": "`[18, 20, 22]`, `values` parametresine aktarılan argümandır.",
+          "example": "total([18, 20, 22])"
+        },
+        {
+          "term": "Dönüş değeri",
+          "kind": "technical term",
+          "short": "`return` ile fonksiyondan çağırana gönderilen sonuçtur.",
+          "detail": "Çağıran toplamı yalnızca yazdırmak yerine saklayabilir veya birleştirebilir.",
+          "example": "return result"
         }
       ]
     },

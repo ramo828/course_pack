@@ -4,157 +4,95 @@
   "difficulty": "medium",
   "testId": null,
   "sources": [
-    "https://en.cppreference.com/c/language/pointer",
-    "https://en.cppreference.com/c/language/array",
-    "https://www.open-std.org/jtc1/sc22/wg14/",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.bell-labs.com/usr/dmr/www/chist.html"
+    "https://en.cppreference.com/w/c/language/pointer",
+    "https://en.cppreference.com/w/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
   "estimatedMinutes": 20,
   "spans": [
     {
       "type": "detail",
-      "title": "Переход от предыдущего раздела",
-      "text": "В предыдущем разделе мы изучили тему «Массивы и строки». Теперь переходим к «Указатели», потому что указатели и адреса объясняют, где хранятся значения и как к ним обращаться."
-    },
-    {
-      "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Изучите хранение адресов в указателях и безопасное использование с учётом времени жизни объектов.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ОБЪЯСНЕНИЕ\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Указатель — это переменная, хранящая адрес другого объекта в памяти. В записи `int *pointer = &value` выражение `&value` получает адрес, а `*pointer` читает значение по нему. Используйте указатель, только пока `value` существует; не разыменовывайте пустой или неверный адрес.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Что напечатает программа?\n"
+      "title": "Сценарий",
+      "text": "Функция, меняющая оценку, должна изменить объект вызывающего кода, а не скрытую копию. Указатель даёт доступ к этому объекту, пока сам объект существует."
     },
     {
       "type": "detail",
-      "title": "Краткая история управления памятью",
-      "text": "В системах Lisp конца 1950-х автоматическая сборка мусора стала практическим способом управления памятью. В C программа сама управляет явно выделенной памятью, а C++ может связать ресурс со временем жизни объекта с помощью RAII. Это сравнение показывает, почему владение ресурсами нужно продумывать заранее. Источник: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "РЕЗУЛЬТАТ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "7",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Значение изменяется через адрес; функция не разыменовывает NULL.\n\n"
+      "title": "Модель",
+      "text": "Разделяйте три вещи: `score` — объект, `&score` — его адрес, `address` — переменная-указатель с этим адресом. `*address` переходит к объекту. При передаче массива функция обычно получает указатель на первый элемент, поэтому длину передают отдельно."
     },
     {
       "type": "diagram",
-      "id": "c_pointers_diagram",
-      "caption": "Указатель хранит адрес; разыменование обращается к действующему объекту.",
-      "alt": "Указатель хранит адрес; разыменование обращается к действующему объекту."
-    },
-    {
-      "type": "detail",
-      "title": "Частая ошибка",
-      "text": "Не разыменовывайте нулевой указатель или указатель на объект, время жизни которого завершилось. При передаче указателя в функцию задайте правила проверки на `NULL` и времени жизни объекта."
-    },
-    {
-      "type": "tip",
-      "title": "Запомните",
-      "text": "Используйте `&`, чтобы получить адрес, и `*`, чтобы прочитать значение по нему. Указатель — это переменная, хранящая адрес, а не сам адрес."
+      "id": "vitrine_c_pointers",
+      "caption": "объект score ← адрес в указателе address → *address обращается к score",
+      "alt": "объект score ← адрес в указателе address → *address обращается к score"
     },
     {
       "type": "text",
-      "text": "ВТОРОЙ ПРИМЕР\n",
+      "text": "Шаг 1 · Начальный вариант\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Получите адрес оператором `&`, сохраните его в указателе подходящего типа и измените объект через `*`. Результат равен 9: копия `score` не создавалась.\n\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 7;\n    int *address = &score;\n    *address = 9;\n    printf(\"%d\\n\", score);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "РЕЗУЛЬТАТ\n",
+      "text": "Шаг 2 · Улучшаем решение\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Передавайте длину вместе с указателем на массив. Функция проверяет NULL и пустой массив до чтения элемента с индексом 0, а признак успеха возвращает отдельно от значения.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "8",
-      "showCopyButton": false
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int first_value(const int *values, size_t count, int *result) {\n    if (values == NULL || result == NULL || count == 0) return 0;\n    *result = values[0];\n    return 1;\n}\n\nint main(void) {\n    int readings[] = {18, 21, 19};\n    int first;\n    if (first_value(readings, 3, &first)) printf(\"%d\\n\", first);\n    return 0;\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Замечание по безопасности",
-      "text": "Перед использованием убедитесь, что указатель ссылается на допустимый объект. Проверка `NULL` не исправляет висячий указатель."
+      "title": "Граничный случай и типичная ошибка",
+      "text": "Проверка NULL не исправляет висячий указатель: целевой объект должен продолжать существовать. Индекс 0 допустим только при `count > 0`; C не проверяет границы массива."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуйте сами",
+      "text": "До запуска предскажите результат `first_value(NULL, 3, &first)` и `first_value(readings, 0, &first)`. Добавьте безопасный вызов, меняющий `int` через указатель."
     },
     {
       "type": "text",
-      "text": "ИТОГ\nРазличайте переменную-указатель, хранящийся в ней адрес и значение по этому адресу. Не обращайтесь к объекту после завершения его времени жизни.\n"
-    },
-    {
-      "type": "text",
-      "text": "КОМАНДА СБОРКИ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_ru.png",
-      "alt": "История и назначение курса C",
-      "caption": "Этапы развития курса C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `Указатель` — Переменная, хранящая место объекта или функции в памяти. В этом уроке: Указатель — это переменная, хранящая адрес другого объекта в памяти. Пример: `int* ptr = &value;`.\n- `Разыменование указателя` — Переход по адресу указателя для чтения или изменения объекта. В этом уроке: Пример кода в теме «Указатели: адрес и разыменование» показывает практическую роль термина «Разыменование указателя». Пример: `*ptr`.\n- `Оператор взятия адреса (&)` — Унарный оператор C/C++, получающий адрес объекта. В этом уроке: Строка «&value» показывает роль термина «Оператор взятия адреса (&)» в примере «Указатели: адрес и разыменование».  Пример:«&value».\n- `Нулевой указатель` — Указатель, не обозначающий допустимый объект; разыменовывать нельзя. В этом уроке: Не разыменовывайте нулевой указатель или указатель на объект, время жизни которого завершилось. Пример: `nullptr`.\n",
-      "size": 16
+      "text": "1. `&x` получает адрес, `*p` обращается к объекту.\n2. Согласуйте тип указателя и объекта.\n3. Передавайте длину массива отдельно.\n4. Проверяйте NULL и пустой случай.\n5. Не обращайтесь к объекту после конца его срока жизни.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Новые термины этого урока\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Указатель` — переменная с адресом; `разыменование` — доступ к существующему объекту по адресу; `NULL` — объект не указан.\n"
     }
   ],
   "firstUseTerms": [
     "pointer",
     "pointer-dereference",
     "address-of-operator",
-    "null-pointer"
+    "null-pointer",
+    "dangling-pointer",
+    "array-to-pointer-conversion"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "Связь между объектом, его адресом и указателем, хранящим этот адрес."
 }

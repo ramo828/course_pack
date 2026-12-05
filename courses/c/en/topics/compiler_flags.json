@@ -9,8 +9,82 @@
     "https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Scene: debug and release builds\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "A tiny C program works locally, but a release build hides a bug and is hard to debug. Separate compiler diagnostics from optimization and keep Debug and Release settings intentional.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "A compiler flag changes a build decision: `-std` selects the language version, warning flags ask for diagnostics, `-g` keeps debug information, and `-O` selects optimization. These flags affect compilation, not the C source's meaning by themselves."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: keep diagnostics and debug symbols\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -O0 -g main.c -o app-debug\n./app-debug",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Start with a strict, easy-to-debug build. Warnings expose suspicious code; `-O0 -g` keeps the generated program easier to inspect while stepping through it.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: build a tested release\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app-release\n./app-release\n\n# MSVC uses different option spellings:\ncl /std:c17 /W4 /O2 main.c",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "A release build can use `-O2` after tests pass. MSVC uses different option spellings; do not copy GCC/Clang flags into a Visual Studio command.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Optimization is not a correctness fix and can make debugging less direct. In CMake, `CMAKE_BUILD_TYPE` applies to single-configuration generators such as Makefiles/Ninja; multi-configuration generators select Debug or Release at build time."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "Remove `-Wall` from the debug command and introduce an unused variable. Which build makes the warning easiest to notice? Then explain why `-O2` does not replace tests."
+    },
+    {
+      "type": "warning",
+      "title": "Common trap",
+      "text": "Optimization is not a correctness fix and can make debugging less direct. In CMake, `CMAKE_BUILD_TYPE` applies to single-configuration generators such as Makefiles/Ninja; multi-configuration generators select Debug or Release at build time."
+    },
+    {
+      "type": "diagram",
+      "id": "c_build_flags_en",
+      "caption": "Source + standard + warnings + debug/optimization choices → compiler → Debug or Release executable.",
+      "alt": "Source + standard + warnings + debug/optimization choices → compiler → Debug or Release executable."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Select the intended C standard explicitly.\n2. Keep useful warnings enabled during development.\n3. Use debug symbols for a Debug build.\n4. Optimize a tested Release build and keep its settings separate.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_a6441ca461_en.png",
@@ -23,65 +97,18 @@
     },
     {
       "type": "text",
-      "text": "Lesson goal\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Compiler flags select the C standard, warnings, and optimization.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Explanation\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`-std=c17` selects C17. `-Wall -Wextra -Wpedantic` enables warnings. Use `-O0 -g` for debugging and commonly `-O2` for Release.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Example\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O0 -g main.c -o app\n./app\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app",
-      "showCopyButton": true
-    },
-    {
-      "type": "detail",
-      "title": "Important detail",
-      "text": "GCC/Clang flags differ from MSVC. With MSVC, select C17 using `/std:c17`; use `/W4 /Od /Zi` for debugging and `/W4 /O2` for Release."
-    },
-    {
-      "type": "tip",
-      "title": "Remember",
-      "text": "Keep Debug and Release builds separate."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_en.png",
-      "alt": "History and purpose of the C course",
-      "caption": "Development timeline for C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "Compiler flag — A command-line option that selects a language, diagnostic, debug, or build behavior.\nOptimization level — A build setting that controls transformations intended to improve runtime or code size.\nDebug symbols — Metadata that helps a debugger map machine instructions back to source code and variables.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-compiler-flag",
+    "c-optimization-level",
+    "c-debug-symbols"
+  ]
 }

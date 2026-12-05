@@ -1,62 +1,90 @@
 {
   "id": "embedded_test_arduino_arduino_analog_pwm_en",
-  "title": "ADC, PWM, and analog input",
+  "title": "ADC and PWM: map a sensor reading to LED brightness",
   "questions": [
     {
       "id": "arduino_arduino_analog_pwm_1",
-      "topicId": "embedded_arduino_arduino_analog_pwm_en",
-      "type": "multiple_choice",
-      "prompt": "Which statement gives the core rule for “ADC, PWM, and analog input”?",
+      "prompt": "What is the ratio of a PWM signal's HIGH time to its period called?",
       "options": [
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "Compile and upload are separate; a successful build does not guarantee the selected port is correct.",
-        "PWM duty cycle controls the fraction of time the output is high.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family."
+        "ADC reference",
+        "Duty cycle",
+        "Quantization",
+        "GPIO address"
       ],
-      "answer": "PWM duty cycle controls the fraction of time the output is high.",
-      "explanation": "PWM duty cycle controls the fraction of time the output is high.\nWhy: An ADC converts voltage to a digital value with board-specific range and resolution. PWM modulates a digital output; it is not necessarily a true DAC."
+      "answer": "Duty cycle",
+      "explanation": "Duty cycle is the percentage of each period spent HIGH and affects the average energy delivered to the LED.",
+      "topicId": "embedded_arduino_arduino_analog_pwm_en",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_analog_pwm_2",
-      "topicId": "embedded_arduino_arduino_analog_pwm_en",
-      "type": "multiple_choice",
-      "prompt": "When applying “ADC, PWM, and analog input” in a project, which action is recommended?",
+      "prompt": "Why map a UNO's analogRead() range of 0–1023 to analogWrite() range of 0–255?",
       "options": [
-        "Use the board's documented ADC range and calibrate raw values to physical units.",
-        "Verify board and port separately; a successful compile does not prove that the correct board was selected for upload.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "Peripheral and pin mappings depend on the board's MCU."
+        "To scale the raw ADC code into the PWM range",
+        "To change the UART speed",
+        "To calculate sensor temperature directly",
+        "To turn a GPIO into an analog input"
       ],
-      "answer": "Use the board's documented ADC range and calibrate raw values to physical units.",
-      "explanation": "Use the board's documented ADC range and calibrate raw values to physical units.\nWhy: An ADC converts voltage to a digital value with board-specific range and resolution. PWM modulates a digital output; it is not necessarily a true DAC."
+      "answer": "To scale the raw ADC code into the PWM range",
+      "explanation": "The linear mapping aligns two numeric ranges; it does not replace calibration into a physical sensor unit.",
+      "topicId": "embedded_arduino_arduino_analog_pwm_en",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_analog_pwm_3",
-      "topicId": "embedded_arduino_arduino_analog_pwm_en",
-      "type": "multiple_choice",
-      "prompt": "Which implementation detail matters in the “ADC, PWM, and analog input” example?",
+      "prompt": "How does PWM differ from a DAC output?",
       "options": [
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "An ADC converts voltage to a digital value with board-specific range and resolution",
-        "The datasheet and board schematic specify pin voltage, current, and alternate functions.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family."
+        "PWM is always a steady analog voltage",
+        "PWM creates an average effect with digital pulses, while a DAC can provide an analog level",
+        "A DAC is only a HIGH/LOW pin",
+        "There is no difference"
       ],
-      "answer": "An ADC converts voltage to a digital value with board-specific range and resolution",
-      "explanation": "An ADC converts voltage to a digital value with board-specific range and resolution\nWhy: An ADC converts voltage to a digital value with board-specific range and resolution. PWM modulates a digital output; it is not necessarily a true DAC."
+      "answer": "PWM creates an average effect with digital pulses, while a DAC can provide an analog level",
+      "explanation": "PWM varies pulses by duty cycle; a steady analog voltage may require a DAC or a suitable filter.",
+      "topicId": "embedded_arduino_arduino_analog_pwm_en",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_analog_pwm_4",
-      "topicId": "embedded_arduino_arduino_analog_pwm_en",
-      "type": "multiple_choice",
-      "prompt": "Which additional constraint or condition should be checked for “ADC, PWM, and analog input”?",
+      "prompt": "What pin property is required to dim an LED with analogWrite() on a UNO?",
       "options": [
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "Do not install drivers from unknown sources or connect peripherals that exceed the MCU voltage limits.",
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "Never connect 5 V directly to a 3.3 V ADC input; check the board's limits."
+        "The pin must be INPUT only",
+        "Every pin is guaranteed to support PWM",
+        "The selected pin must support PWM on the board",
+        "The ADC reference must be 3.3 V"
       ],
-      "answer": "Never connect 5 V directly to a 3.3 V ADC input; check the board's limits.",
-      "explanation": "Never connect 5 V directly to a 3.3 V ADC input; check the board's limits.\nWhy: An ADC converts voltage to a digital value with board-specific range and resolution. PWM modulates a digital output; it is not necessarily a true DAC."
+      "answer": "The selected pin must support PWM on the board",
+      "explanation": "PWM-capable pins vary by board and MCU; D9 supports PWM in the UNO example.",
+      "topicId": "embedded_arduino_arduino_analog_pwm_en",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "arduino_arduino_analog_pwm_5",
+      "prompt": "What is the duty cycle when a 1 ms period has a HIGH time of 250 µs?",
+      "options": [
+        "4%",
+        "25%",
+        "50%",
+        "75%"
+      ],
+      "answer": "25%",
+      "explanation": "Duty cycle = 250 / 1000 × 100 = 25%; this is about 64 on the UNO's 0–255 scale.",
+      "topicId": "embedded_arduino_arduino_analog_pwm_en",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "arduino_arduino_analog_pwm_6",
+      "prompt": "What protection is required when connecting an LED to a PWM output?",
+      "options": [
+        "Connect the LED directly to GPIO without a resistor",
+        "Use a series current-limiting resistor",
+        "Apply 5 V to an ADC pin",
+        "Remove the ground wire"
+      ],
+      "answer": "Use a series current-limiting resistor",
+      "explanation": "A series resistor limits LED and GPIO current; PWM does not make the current safe by itself.",
+      "topicId": "embedded_arduino_arduino_analog_pwm_en",
+      "type": "multiple_choice"
     }
   ]
 }

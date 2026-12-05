@@ -5,168 +5,94 @@
   "testId": "embedded_test_arduino_arduino_buses_en",
   "sources": [
     "https://docs.arduino.cc/learn/communication/wire/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/communication/wire/",
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2c.html"
   ],
   "estimatedMinutes": 18,
   "spans": [
     {
-      "type": "text",
-      "text": "LESSON PURPOSE\n",
-      "size": 22,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Goal: apply “I2C, SPI, and UART” to a real program or device. The key principle is: I2C selects devices by address on the bus. In a project, follow this guidance: Two I2C devices with the same address can conflict on one bus.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this example do? Predict the result first.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Wire.h>\nvoid setup() {\n    Serial.begin(115200);\n    Wire.begin();\n    Serial.println(\"I2C controller ready\");\n}\nvoid loop() { delay(1000); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "No output; initializes the Wire/I2C interface and serial port.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "UART is point-to-point serial, I2C is an addressed two-wire bus, and SPI uses clock and chip-select for fast transfers. Choose pins and electrical levels from the board documentation.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "IMPORTANT LINE BREAKDOWN\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Key line: `Wire.begin();`\nWhat it does: I2C selects devices by address on the bus.\nWhy it is used: Two I2C devices with the same address can conflict on one bus.\nIf omitted or changed: Two I2C devices with the same address can conflict on one bus.\n\n",
-      "size": 16
+      "type": "detail",
+      "title": "Scenario",
+      "text": "A sensor and a display need to share two signal wires. The sketch compiles, but the display stays blank because wiring, logic voltage, and the bus transaction are all part of the program's behavior."
     },
     {
       "type": "detail",
-      "title": "Common mistake",
-      "text": "Skipping this check before applying the rule: Two I2C devices with the same address can conflict on one bus."
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "I2C selects devices by address on the bus.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Important tip",
-      "text": "Two I2C devices with the same address can conflict on one bus."
-    },
-    {
-      "type": "text",
-      "text": "SECOND PRACTICAL EXAMPLE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Wire.h>\nvoid setup() { Serial.begin(115200); Wire.begin(); Serial.println(\"I2C ready\"); }\nvoid loop() { delay(1000); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SECOND EXAMPLE RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "I2C ready\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Important detail",
-      "text": "Choose pins and electrical levels from the board documentation."
-    },
-    {
-      "type": "warning",
-      "title": "Warning",
-      "text": "Pins, voltage/current limits, timing, and peripheral support are board-dependent; verify the exact board documentation before wiring or uploading."
+      "title": "Mental model",
+      "text": "I2C is an addressed bus: the controller starts a transfer and supplies SCL clock pulses; targets share SDA and respond at their addresses. The lines are open-drain, so pull-up resistors create the idle-high state. Every board and module must share ground and compatible logic levels."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Sensor data is processed by the MCU and, when needed, passed to a gateway and network service.",
-      "alt": "Sensor data is processed by the MCU and, when needed, passed to a gateway and network service."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "vitrine_embedded_arduino_arduino_buses",
+      "caption": "controller drives SCL → addressed target responds on SDA; pull-ups hold both open-drain lines high while idle",
+      "alt": "controller drives SCL → addressed target responds on SDA; pull-ups hold both open-drain lines high while idle"
     },
     {
       "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "First initialize the Wire peripheral. On an Arduino Uno R3, SDA is A4 and SCL is A5; other boards map these signals differently. This setup proves only that the controller is configured—it does not prove a target is wired or answering.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <Wire.h>\n\nvoid setup() {\n    Wire.begin();\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Step 2 · Refine the solution\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Send a short address phase and inspect `endTransmission()`. A zero status means the target acknowledged that address; it does not mean every later sensor read is correct. The example uses 0x48 as a sample 7-bit address—check the module datasheet and scan for conflicts.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <Wire.h>\n\nconstexpr uint8_t sensorAddress = 0x48;\n\nvoid setup() {\n    Serial.begin(115200);\n    Wire.begin();\n    Wire.beginTransmission(sensorAddress);\n    const uint8_t status = Wire.endTransmission();\n    Serial.println(status == 0 ? \"ACK\" : \"No ACK\");\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Edge case and common mistake",
+      "text": "Missing pull-ups can leave the bus floating; duplicate addresses can make targets conflict. Never pull a 3.3 V ESP32 input up to 5 V. For long wires or several devices, check bus capacitance and clock speed; use SPI when bandwidth or deterministic timing matters, and UART for a simple point-to-point link."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Predict the serial output when the sensor is disconnected, then reconnect it and verify SDA, SCL, common GND, address, and voltage one at a time. Which line supplies the clock, and which carries data?"
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Verify the exact board pin map.\n2. Share ground and compatible logic levels.\n3. Provide suitable pull-ups on SDA/SCL.\n4. Check the target's 7-bit address and ACK.\n5. Choose UART, I2C, or SPI for the real wiring and timing needs.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`I2C` — addressed two-wire bus; `SDA` carries data, `SCL` carries clock; pull-up resistors return open-drain lines to the safe logic-high voltage.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "visual_description": "I2C SDA/SCL lines, pull-up resistors, the controller-generated clock, and a shared ground.",
+  "firstUseTerms": [
+    "i2c",
+    "sda",
+    "scl",
+    "i2c-pull-up",
+    "i2c-ack"
+  ]
 }

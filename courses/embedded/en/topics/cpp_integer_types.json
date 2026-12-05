@@ -1,65 +1,104 @@
 {
   "id": "embedded_cpp_integer_types_en",
-  "title": "byte, int, uint8_t, and fixed-width types",
+  "title": "Integer types: byte, int, and fixed-width types",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/types/integer.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/types/size_t.html",
+    "https://docs.arduino.cc/language-reference/en/variables/data-types/byte/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Arduino `byte` is an alias for an unsigned 8-bit value from 0 to 255; `uint8_t` is explicitly 8 bits. `int` varies by board: often 16 bits on classic UNO and 32 bits on ESP32. Use `uint8_t` for protocol bytes, `uint32_t` for large counters, and `size_t` for sizes and indexes.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <stdint.h>\n\nbyte kitValue = 255;\nuint8_t protocolByte = 42;\nint boardInteger = -10;\nuint32_t uptimeMs = 0;\nsize_t itemCount = 3;\nbool enabled = true;",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Important note",
-      "text": "Unsigned types cannot represent negative values and wrap on overflow. `float` precision and ADC ranges vary by platform. Check valid ranges and `sizeof(type)`."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Key steps: byte, int, uint8_t, and fixed-width types",
-      "nodes": [
-        "Bits",
-        "Fixed width",
-        "Value range",
-        "Numeric value"
-      ],
-      "alt": "Key steps: byte, int, uint8_t, and fixed-width types"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Scene: Integer types: byte, int, and fixed-width types\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "A sensor packet reaches 255 bytes, but adding one more byte makes its counter unexpectedly return to zero. The cause is not the variable's name; it is how many bits it stores and what happens at the limit.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "Treat an integer type as a counter with a fixed number of slots. `uint8_t` has eight bits and represents 0–255; incrementing past 255 wraps modulo 256 to zero. The exact width of `int` depends on the board's toolchain. `size_t` is intended for object sizes and array indexes."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_integer_types_mental_model_en",
+      "caption": "uint8_t: 0 … 255 → +1 → 0; wider counter: uint16_t; array size/index: size_t.",
+      "alt": "uint8_t: 0 … 255 → +1 → 0; wider counter: uint16_t; array size/index: size_t."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: observe the width\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n\nvoid setup() {\n  Serial.begin(9600);\n  uint8_t packetLength = 255;\n  ++packetLength;\n  Serial.println(static_cast<unsigned int>(packetLength)); // 0: eight-bit wraparound\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Observe wraparound with a small 8-bit counter. This is defined unsigned arithmetic, not memory corruption, but the type may be too small for counting bytes beyond 255.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: match the range\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n#include <stddef.h>\n\nconst uint8_t payload[] = {0x10, 0x20, 0x30};\nconst size_t payloadSize = sizeof(payload) / sizeof(payload[0]);\n\nvoid setup() {\n  Serial.begin(9600);\n  uint16_t received = 255;\n  if (received < UINT16_MAX) {\n    ++received;\n  }\n  Serial.println(received);\n  for (size_t i = 0; i < payloadSize; ++i) {\n    Serial.println(static_cast<unsigned int>(payload[i]));\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Choose a wider `uint16_t` when the required range is larger, and check before incrementing at the limit. Keep an array's element count in `size_t`, which is designed to represent object sizes on that platform.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Converting a signed value to an unsigned type without checking its range can turn a negative number into a large positive value. An exact-width `uintN_t` type is available only when the platform provides it; check the toolchain and board documentation."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "A `uint8_t` starts at 250 and is incremented eight times. What value remains? Work it out within the 0–255 range."
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "Converting a signed value to an unsigned type without checking its range can turn a negative number into a large positive value. An exact-width `uintN_t` type is available only when the platform provides it; check the toolchain and board documentation."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Choose the smallest width that safely holds a protocol field.\n2. Do not assume `int` has the same width on every board.\n3. Use `size_t` for array sizes and indexes.\n4. Account for unsigned wraparound and signed conversions.\n"
+    },
+    {
+      "type": "text",
+      "text": "Key terms and commands first introduced in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Fixed-width integer type — An integer type whose bit width is specified exactly, such as uint8_t or uint32_t.\nUnsigned wraparound — Modulo arithmetic where an unsigned integer continues at zero after its maximum value.\nsize_t — A platform type intended to represent object sizes and array indexes.\n"
     }
   ],
   "testId": "embedded_test_cpp_integer_types_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "visual_description": "uint8_t: 0 … 255 → +1 → 0; wider counter: uint16_t; array size/index: size_t.",
+  "firstUseTerms": [
+    "embedded-fixed-width-integer",
+    "embedded-unsigned-wraparound",
+    "embedded-size-t"
+  ]
 }

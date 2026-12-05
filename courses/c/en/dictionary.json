@@ -163,6 +163,118 @@
           "short": "A C keyword that creates an alias for an existing type; it does not create a separate new type.",
           "detail": "Creates the Point type alias so later code can use Point without writing struct Point.",
           "example": "typedef struct {"
+        },
+        {
+          "term": "realloc()",
+          "kind": "technical term",
+          "short": "A standard C function that resizes a dynamically allocated block.",
+          "detail": "`realloc` may move the block. Store its result in a temporary pointer so failure does not lose the original allocation.",
+          "example": "int *grown = realloc(items, new_count * sizeof *items);"
+        },
+        {
+          "term": "allocation size overflow",
+          "kind": "technical term",
+          "short": "A size calculation that exceeds the representable range of `size_t`.",
+          "detail": "Check a count before multiplying by an element size; overflow can allocate less storage than the program later indexes.",
+          "example": "count <= SIZE_MAX / sizeof *items"
+        },
+        {
+          "term": "dangling pointer",
+          "kind": "technical term",
+          "short": "A pointer that no longer designates a live object or valid allocation.",
+          "detail": "After an object's lifetime ends or its allocation is freed, a pointer may still contain an address but must not be dereferenced. A NULL check does not detect this stale state.",
+          "example": "free(items); /* items is now dangling */"
+        },
+        {
+          "term": "array-to-pointer conversion",
+          "kind": "technical term",
+          "short": "In most expressions, an array is converted to a pointer to its first element.",
+          "detail": "The conversion does not carry the array length; a function that receives the pointer needs a separate count.",
+          "example": "first_value(readings, 3, &first);"
+        },
+        {
+          "term": "C int type",
+          "kind": "technical term",
+          "short": "A signed integer type for whole-number values within an implementation-defined range.",
+          "detail": "The lesson stores a whole sample count and warns that signed overflow is not safe.",
+          "example": "int samples = 4;"
+        },
+        {
+          "term": "C double type",
+          "kind": "technical term",
+          "short": "A floating-point type commonly used when a calculation needs a fractional value.",
+          "detail": "The sensor voltage keeps its fractional part in a double.",
+          "example": "double voltage = 21.75;"
+        },
+        {
+          "term": "C char type",
+          "kind": "technical term",
+          "short": "An integer type sized to represent character values.",
+          "detail": "The status letter is stored as a character constant.",
+          "example": "char status = 'A';"
+        },
+        {
+          "term": "printf format specifier",
+          "kind": "technical term",
+          "short": "A conversion in a printf format string that must match the corresponding argument type.",
+          "detail": "The example pairs %d, %f, and %c with int, double, and char values.",
+          "example": "printf(\"%d %.1f %c\", samples, voltage, status);"
+        },
+        {
+          "term": "C const qualifier",
+          "kind": "technical term",
+          "short": "Prevents writes through a particular qualified access path.",
+          "detail": "Other non-const aliases may still refer to the same object.",
+          "example": "const float *values"
+        },
+        {
+          "term": "C restrict qualifier",
+          "kind": "technical term",
+          "short": "A caller-provided aliasing contract for accesses based on a restricted pointer.",
+          "detail": "The caller must avoid conflicting access to modified objects during the relevant block execution.",
+          "example": "float * restrict output"
+        },
+        {
+          "term": "Undefined behavior",
+          "kind": "technical term",
+          "short": "Behavior for which the C standard imposes no requirements.",
+          "detail": "Signed integer overflow is one example; the program cannot rely on its result.",
+          "example": "INT_MAX + 1"
+        },
+        {
+          "term": "Implementation-defined behavior",
+          "kind": "technical term",
+          "short": "A permitted implementation choice that the implementation must document.",
+          "detail": "The signedness of plain char is an implementation-defined choice.",
+          "example": "CHAR_MIN"
+        },
+        {
+          "term": "Unspecified behavior",
+          "kind": "technical term",
+          "short": "One of several permitted outcomes, with no requirement to document which is chosen.",
+          "detail": "The evaluation order of independent function arguments is unspecified.",
+          "example": "f() + g()"
+        },
+        {
+          "term": "Compiler flag",
+          "kind": "technical term",
+          "short": "A command-line option that selects a language, diagnostic, debug, or build behavior.",
+          "detail": "Different compilers can use different option spellings.",
+          "example": "-std=c17 -Wall"
+        },
+        {
+          "term": "Optimization level",
+          "kind": "technical term",
+          "short": "A build setting that controls transformations intended to improve runtime or code size.",
+          "detail": "Higher optimization can make debugging less direct; it does not repair incorrect code.",
+          "example": "-O2"
+        },
+        {
+          "term": "Debug symbols",
+          "kind": "technical term",
+          "short": "Metadata that helps a debugger map machine instructions back to source code and variables.",
+          "detail": "The `-g` option requests debug information from GCC and Clang.",
+          "example": "-g"
         }
       ]
     },

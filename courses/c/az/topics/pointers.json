@@ -4,157 +4,95 @@
   "difficulty": "medium",
   "testId": null,
   "sources": [
-    "https://en.cppreference.com/c/language/pointer",
-    "https://en.cppreference.com/c/language/array",
-    "https://www.open-std.org/jtc1/sc22/wg14/",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.bell-labs.com/usr/dmr/www/chist.html"
+    "https://en.cppreference.com/w/c/language/pointer",
+    "https://en.cppreference.com/w/c/language/array",
+    "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
   "estimatedMinutes": 20,
   "spans": [
     {
       "type": "detail",
-      "title": "Əvvəlki bölmədən keçid",
-      "text": "Əvvəlki bölmədə “Massivlər və sətirlər” mövzusunu öyrəndik. İndi “Göstəricilər” mövzusuna keçirik, çünki göstəricilər və yaddaş ünvanları dəyərlərin harada saxlandığını anlamağa kömək edir."
-    },
-    {
-      "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə göstəricilərin yaddaş ünvanını saxladığını və obyekt ömrü ilə bağlı təhlükəsiz istifadəsini öyrənəcəksiniz.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "İZAH\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Göstərici başqa obyektin yaddaş ünvanını saxlayan dəyişəndir. `int *pointer = &value` sətrində `&value` ünvanı alır, `*pointer` isə həmin ünvandakı dəyəri oxuyur. Göstəricidən yalnız `value` hələ mövcud olduqda istifadə edin; boş və ya yanlış ünvanı dereferensiya etməyin.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Proqram nə çap edir?\n"
+      "title": "Səhnə",
+      "text": "Xalı yeniləyən funksiya çağıranın obyektini dəyişməlidir, ayrıca surəti yox. Göstərici funksiyaya həmin obyektə çatmağa imkan verir, amma yalnız obyekt yaşadığı müddətdə."
     },
     {
       "type": "detail",
-      "title": "Yaddaşın idarə edilməsindən qısa tarix",
-      "text": "1950-ci illərin sonlarında Lisp sistemləri avtomatik zibil toplamanı praktik proqramlaşdırma üsulu kimi inkişaf etdirdi. C-də ayrılmış yaddaş ünvanını proqramçı özü idarə edir; C++ isə resursu obyektin ömrünə bağlamaq üçün RAII-dən istifadə edə bilər. Bu fərq yaddaş sahibliyini niyə əvvəlcədən planlamaq lazım olduğunu göstərir. Mənbə: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 7;\n    int *pointer = &value;\n    printf(\"%d\\n\", *pointer);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "NƏTİCƏ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "7",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Dəyər ünvanı ilə dəyişdirilir; funksiya NULL göstəricini qəbul etmir.\n\n"
+      "title": "Mental model",
+      "text": "Üç şeyi ayırın: `score` obyekt, `&score` onun ünvanı, `address` isə bu ünvanı saxlayan göstəricidir. `*address` ünvanı izləyib obyektə çatır. Massiv funksiyaya ötürüləndə çox vaxt ilk elementə göstərici kimi çevrilir; element sayını ayrıca ötürmək lazımdır."
     },
     {
       "type": "diagram",
-      "id": "c_pointers_diagram",
-      "caption": "Göstərici ünvan saxlayır; dereferensiya canlı obyektə çatır.",
-      "alt": "Göstərici ünvan saxlayır; dereferensiya canlı obyektə çatır."
-    },
-    {
-      "type": "detail",
-      "title": "Tez-tez edilən səhv",
-      "text": "Boş və ya artıq ömrü bitmiş obyektə yönələn göstəricini dereferensiya etməyin. Funksiyaya göstərici ötürəndə `NULL` yoxlaması və obyektin ömrü qaydasını müəyyən edin."
-    },
-    {
-      "type": "tip",
-      "title": "Yadda saxla",
-      "text": "Ünvanı götürmək üçün `&`, həmin ünvandakı dəyəri oxumaq üçün `*` işlədilir. Göstərici ünvanı yox, ünvanı saxlayan dəyişəndir."
+      "id": "vitrine_c_pointers",
+      "caption": "score obyekti ← address göstəricisində saxlanan ünvan → *address score-a müraciət edir",
+      "alt": "score obyekti ← address göstəricisində saxlanan ünvan → *address score-a müraciət edir"
     },
     {
       "type": "text",
-      "text": "İKİNCİ NÜMUNƏ\n",
+      "text": "1-ci mərhələ · Sadə başlanğıc\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`&` ilə ünvanı alın, uyğun tipli göstəricidə saxlayın, `*` ilə müraciət edib eyni obyekti dəyişin. Çıxış 9 olur, çünki `score`-un surəti yaradılmır.\n\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void increment(int *value) {\n    if (value != NULL) {\n        ++*value;\n    }\n}\n\nint main(void) {\n    int value = 7;\n    increment(&value);\n    printf(\"%d\\n\", value);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 7;\n    int *address = &score;\n    *address = 9;\n    printf(\"%d\\n\", score);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "NƏTİCƏ\n",
+      "text": "2-ci mərhələ · Təhlükəsiz və genişləndirilmiş həll\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Funksiya massiv göstəricisi qəbul edirsə, uzunluğu da ötürün. Köməkçi funksiya sıfırıncı elementi oxumazdan əvvəl NULL göstəricini və boş massivi rədd edir; uğuru dəyərdən ayrıca qaytarır.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "8",
-      "showCopyButton": false
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic int first_value(const int *values, size_t count, int *result) {\n    if (values == NULL || result == NULL || count == 0) return 0;\n    *result = values[0];\n    return 1;\n}\n\nint main(void) {\n    int readings[] = {18, 21, 19};\n    int first;\n    if (first_value(readings, 3, &first)) printf(\"%d\\n\", first);\n    return 0;\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik qeydi",
-      "text": "Göstəricini istifadə etməzdən əvvəl onun etibarlı obyektə yönəldiyinə əmin olun; `NULL` yoxlaması sarkan göstəricini düzəltmir."
+      "title": "Sərhəd halı və tipik səhv",
+      "text": "NULL yoxlaması vaxtı bitmiş obyektə baxan dangling göstəricini düzəltmir: hədəf obyekt hələ mövcud olmalıdır. Sıfırıncı indeks yalnız `count > 0` olduqda doğrudur; C sərhədi sizin yerinizə yoxlamır."
+    },
+    {
+      "type": "tip",
+      "title": "Sən yoxla",
+      "text": "İkinci proqramdan əvvəl `first_value(NULL, 3, &first)` və `first_value(readings, 0, &first)` çağırışlarını təxmin edin. Sonra göstərici ilə `int` dəyərini təhlükəsiz dəyişən bir çağırış əlavə edin."
     },
     {
       "type": "text",
-      "text": "XÜLASƏ\nGöstəricinin ünvanını, göstəricidəki ünvanı və həmin ünvandakı dəyəri fərqləndirin. Heç vaxt ömrü bitmiş obyektə müraciət etməyin.\n"
-    },
-    {
-      "type": "text",
-      "text": "QURMA ƏMRİ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic pointers.c -o pointers && ./pointers",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_az.png",
-      "alt": "C kursunun tarixi və məqsədi",
-      "caption": "C kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `Göstərici (pointer)` — Obyektin və ya funksiyanın yaddaşda harada yerləşdiyini saxlayan dəyişən. Bu dərsdə: İndi “Göstəricilər” mövzusuna keçirik, çünki göstəricilər və yaddaş ünvanları dəyərlərin harada saxlandığını anlamağa kömək edir. Nümunə: `int* ptr = &value;`.\n- `Göstəricinin dereferensiyası` — Göstəricinin ünvanına gedərək oradakı obyekti oxumaq və ya dəyişmək. Bu dərsdə: “Göstəricilər: ünvan və dereferensiya” nümunəsindəki “*ptr” sətri `Göstəricinin dereferensiyası` termininin kodda rolunu göstərir. Nümunə:“*ptr”.\n- `Ünvan operatoru (&)` — C/C++ obyektinin yaddaş ünvanını alan unar operator. Bu dərsdə: “Göstəricilər: ünvan və dereferensiya” nümunəsindəki “&value” sətri `Ünvan operatoru (&)` termininin kodda rolunu göstərir. Nümunə:“&value”.\n- `Null göstərici` — Etibarlı obyekt göstərməyən və dereferensiya edilməməli göstərici. Bu dərsdə: funksiya NULL göstəricini qəbul etmir. Nümunə: `nullptr`.\n",
-      "size": 16
+      "text": "1. `&x` ünvanı alır, `*p` göstərilən obyektə müraciət edir.\n2. Göstərici tipi hədəf obyektin tipi ilə uyğun olmalıdır.\n3. Massiv göstəricisi ilə uzunluğu da ötürün.\n4. NULL və boş halı yoxlayın.\n5. Göstərilən obyektin ömrünü aşmayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən terminlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Göstərici` — ünvan saxlayan dəyişən; `dereference` — həmin ünvandakı mövcud obyektə müraciət; `NULL` — heç bir obyekt göstərilmir.\n"
     }
   ],
   "firstUseTerms": [
     "pointer",
     "pointer-dereference",
     "address-of-operator",
-    "null-pointer"
+    "null-pointer",
+    "dangling-pointer",
+    "array-to-pointer-conversion"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "Dəyər, onun ünvanı və həmin ünvana baxan göstərici arasındakı əlaqə."
 }

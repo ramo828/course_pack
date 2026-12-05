@@ -1,62 +1,90 @@
 {
   "id": "embedded_test_arduino_arduino_gpio_az",
-  "title": "Rəqəmsal GPIO giriş və çıxışı",
+  "title": "GPIO giriş və çıxışı: düymə ilə LED idarəsi",
   "questions": [
     {
       "id": "arduino_arduino_gpio_1",
-      "topicId": "embedded_arduino_arduino_gpio_az",
-      "type": "multiple_choice",
-      "prompt": "“Rəqəmsal GPIO giriş və çıxışı” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?",
+      "prompt": "INPUT_PULLUP ilə GND arasındakı düymə basıldıqda digitalRead() hansı səviyyəni qaytarır?",
       "options": [
-        "Periferiyalar və pin xəritəsi lövhənin MCU-sundan asılıdır.",
-        "Arduino UNO-dakı pin xəritəsini başqa MCU ailəsinə avtomatik tətbiq etməyin.",
-        "INPUT_PULLUP düymə basılmadıqda girişə daxili pull-up tətbiq edir.",
-        "Compile və upload iki ayrı mərhələdir: kod uğurla yığılsa da port səhv ola bilər."
+        "HIGH, çünki daxili rezistor pini qidalandırır",
+        "Pin rejimi dəyişmədiyi üçün əvvəlki dəyər",
+        "LOW, çünki düymə pini GND-yə qoşur",
+        "Hər dəfə təsadüfi dəyər"
       ],
-      "answer": "INPUT_PULLUP düymə basılmadıqda girişə daxili pull-up tətbiq edir.",
-      "explanation": "INPUT_PULLUP düymə basılmadıqda girişə daxili pull-up tətbiq edir.\nİzah: pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir. Giriş havada üzməməlidir: uyğun pull-up/pull-down seçin və düymə kontaktının titrəməsini nəzərə alın."
+      "answer": "LOW, çünki düymə pini GND-yə qoşur",
+      "explanation": "Basılmış düymə pini GND-yə çəkir; daxili pull-up yalnız düymə açıq olanda HIGH səviyyəsini saxlayır.",
+      "topicId": "embedded_arduino_arduino_gpio_az",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_gpio_2",
-      "topicId": "embedded_arduino_arduino_gpio_az",
-      "type": "multiple_choice",
-      "prompt": "“Rəqəmsal GPIO giriş və çıxışı” yanaşmasını real layihəyə tətbiq edərkən hansı addımı atmaq lazımdır?",
+      "prompt": "Düymə açıq olanda INPUT pininin üzməsi hansı problem yarada bilər?",
       "options": [
-        "Board və port seçimini ayrıca yoxlayın; kodun compile olması onun düzgün lövhəyə yükləndiyini göstərmir.",
-        "Arduino UNO-dakı pin xəritəsini başqa MCU ailəsinə avtomatik tətbiq etməyin.",
-        "Düymə girişini sabit səviyyəyə bağlamaq saxta dəyişiklikləri azaldır.",
-        "Periferiyalar və pin xəritəsi lövhənin MCU-sundan asılıdır."
+        "Pin avtomatik OUTPUT olur",
+        "Oxunuş elektrik səs-küyünə görə HIGH/LOW dəyişə bilər",
+        "GND gərginliyi artır",
+        "LED-in cərəyanı mütləq sıfır olur"
       ],
-      "answer": "Düymə girişini sabit səviyyəyə bağlamaq saxta dəyişiklikləri azaldır.",
-      "explanation": "Düymə girişini sabit səviyyəyə bağlamaq saxta dəyişiklikləri azaldır.\nİzah: pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir. Giriş havada üzməməlidir: uyğun pull-up/pull-down seçin və düymə kontaktının titrəməsini nəzərə alın."
+      "answer": "Oxunuş elektrik səs-küyünə görə HIGH/LOW dəyişə bilər",
+      "explanation": "Səviyyəsi müəyyən edilməyən giriş ətraf səs-küyünü antena kimi qəbul edib qeyri-sabit oxunuş verə bilər.",
+      "topicId": "embedded_arduino_arduino_gpio_az",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_gpio_3",
-      "topicId": "embedded_arduino_arduino_gpio_az",
-      "type": "multiple_choice",
-      "prompt": "“Rəqəmsal GPIO giriş və çıxışı” nümunəsində hansı implementasiya detalı vacibdir?",
+      "prompt": "ESP32 GPIO-ya qoşulmazdan əvvəl hansı elektrik xüsusiyyətini yoxlamaq vacibdir?",
       "options": [
-        "Arduino UNO-dakı pin xəritəsini başqa MCU ailəsinə avtomatik tətbiq etməyin.",
-        "Datasheet və lövhə sxemi pin gərginliyi, cərəyan və xüsusi funksiyaları dəqiqləşdirir.",
-        "Periferiyalar və pin xəritəsi lövhənin MCU-sundan asılıdır.",
-        "pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir"
+        "Yalnız Arduino UNO pin nömrəsini",
+        "Serial monitorun baud rate-ini",
+        "Lövhənin məntiq gərginliyi və GPIO hədlərini",
+        "Kodun rəng mövzusunu"
       ],
-      "answer": "pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir",
-      "explanation": "pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir\nİzah: pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir. Giriş havada üzməməlidir: uyğun pull-up/pull-down seçin və düymə kontaktının titrəməsini nəzərə alın."
+      "answer": "Lövhənin məntiq gərginliyi və GPIO hədlərini",
+      "explanation": "Bir çox ESP32 GPIO 5 V tolerant deyil; pinin gərginlik və cərəyan hədlərini lövhənin sənədlərindən yoxla.",
+      "topicId": "embedded_arduino_arduino_gpio_az",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_gpio_4",
-      "topicId": "embedded_arduino_arduino_gpio_az",
-      "type": "multiple_choice",
-      "prompt": "“Rəqəmsal GPIO giriş və çıxışı” tətbiqində hansı əlavə məhdudiyyəti və ya şərti yoxlamaq lazımdır?",
+      "prompt": "Düymənin INPUT_PULLUP girişinə qoşulduğu dövrədə LED-i düymə basılanda yandıran şərt hansıdır?",
       "options": [
-        "Məntiq səviyyəsi və GPIO limitləri lövhədən asılıdır; pinə təyin olunmuş cərəyanı aşmayın.",
-        "Naməlum mənbədən driver yükləməyin və MCU gərginlik səviyyəsini keçən periferiyanı qoşmayın.",
-        "Arduino UNO-dakı pin xəritəsini başqa MCU ailəsinə avtomatik tətbiq etməyin.",
-        "Periferiyalar və pin xəritəsi lövhənin MCU-sundan asılıdır."
+        "digitalRead(buttonPin) == HIGH",
+        "digitalRead(buttonPin) == INPUT_PULLUP",
+        "digitalRead(buttonPin) == LOW",
+        "pinMode(buttonPin, OUTPUT)"
       ],
-      "answer": "Məntiq səviyyəsi və GPIO limitləri lövhədən asılıdır; pinə təyin olunmuş cərəyanı aşmayın.",
-      "explanation": "Məntiq səviyyəsi və GPIO limitləri lövhədən asılıdır; pinə təyin olunmuş cərəyanı aşmayın.\nİzah: pinMode pin istiqamətini, digitalRead və digitalWrite isə məntiq səviyyəsini idarə edir. Giriş havada üzməməlidir: uyğun pull-up/pull-down seçin və düymə kontaktının titrəməsini nəzərə alın."
+      "answer": "digitalRead(buttonPin) == LOW",
+      "explanation": "Düymə basıldığında giriş GND-yə bağlanır və LOW oxunur; LED üçün bu vəziyyət true kimi şərh edilir.",
+      "topicId": "embedded_arduino_arduino_gpio_az",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "arduino_arduino_gpio_5",
+      "prompt": "pinMode(ledPin, OUTPUT) funksiyası LED çıxışında nəyi konfiqurasiya edir?",
+      "options": [
+        "LED-in nominal cərəyanını",
+        "Pinin rəqəmsal çıxış kimi işləməsini",
+        "Serial portun sürətini",
+        "Düymənin mexaniki bounce müddətini"
+      ],
+      "answer": "Pinin rəqəmsal çıxış kimi işləməsini",
+      "explanation": "pinMode istiqaməti müəyyən edir; LED və pinin elektrik hədlərinə uyğun rezistor və qoşulma ayrıca tələb olunur.",
+      "topicId": "embedded_arduino_arduino_gpio_az",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "arduino_arduino_gpio_6",
+      "prompt": "Düymə ilə hər keçiddə sayğac artırılırsa, kontakt bounce niyə ayrıca emal edilməlidir?",
+      "options": [
+        "Bir basış bir neçə sürətli HIGH/LOW keçidi yarada bilər",
+        "INPUT_PULLUP pini daimi söndürür",
+        "Bounce yalnız analogRead()-a təsir edir",
+        "Bounce GPIO gərginliyini standartlaşdırır"
+      ],
+      "answer": "Bir basış bir neçə sürətli HIGH/LOW keçidi yarada bilər",
+      "explanation": "Mexaniki kontakt bir dəfə basılanda qısa müddət titrəyir; debouncing bu keçidləri bir məntiqi basış kimi qruplaşdırır.",
+      "topicId": "embedded_arduino_arduino_gpio_az",
+      "type": "multiple_choice"
     }
   ]
 }

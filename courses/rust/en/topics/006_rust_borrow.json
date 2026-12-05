@@ -7,197 +7,99 @@
     "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
     "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
   ],
-  "estimatedMinutes": 24,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON PURPOSE\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Lesson scene\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Goal: apply “Borrowing and lifetime basics” to a real program or device. The key principle is: A reference accesses a borrowed value without taking ownership. In a project, follow this guidance: Prefer simple ownership, then shared references when appropriate.\n\n",
-      "size": 17,
-      "color": "#212121"
+      "text": "A log formatter must read a large String without taking it from its caller. Rust permits a temporary borrow, but the reference must not outlive the String it points into.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "Picture one owner holding the String and a temporary view borrowing it. Many shared `&T` views can read together; a mutable `&mut T` view must be exclusive. The compiler checks that the owner remains alive whenever a view is used. A lifetime describes that valid region and relationship; it does not extend storage."
     },
     {
       "type": "text",
-      "text": "QUESTION: What will this example do? Predict the result first.\n",
-      "size": 16,
-      "bold": true
+      "text": "\n"
     },
     {
       "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
+      "text": "Stage 1: see the compiler error\n",
       "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_rust_borrowing_en.png",
-      "alt": "Borrowing rules",
-      "caption": "Borrowing rules",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "type": "code",
       "language": "rust",
-      "code": "fn length(text: &str) -> usize { text.len() }\nfn main() {\n    let name = String::from(\"Rust\");\n    println!(\"{}\", length(&name));\n}",
+      "code": "fn main() {\n    let name = String::from(\"router: ready\");\n    let view = &name[..];\n    drop(name); // borrow is still used below\n    println!(\"{view}\");\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "This intentionally fails: `drop` takes ownership while `view` is still used. Rust rejects the dangling-reference risk at compile time, typically as E0505.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: borrow instead of moving\n",
       "bold": true
     },
     {
-      "type": "text",
-      "text": "4\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "type": "code",
+      "language": "rust",
+      "code": "fn byte_len(text: &str) -> usize {\n    text.len()\n}\n\nfn main() {\n    let name = String::from(\"router: ready\");\n    let size = byte_len(&name);\n    println!(\"{name}: {size} bytes\");\n}",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
+      "text": "`byte_len` borrows `&str`, so the caller remains the owner of `name`. The borrow ends after the call; no clone is needed just to inspect the text.\n\n"
     },
     {
-      "type": "text",
-      "text": "References let code access a value without taking ownership. Borrowing rules constrain simultaneous mutable and shared references; lifetime annotations describe relationships, not extend storage.\n\nBorrowing provides references without moving ownership. You may have many immutable `&T` references or one active mutable `&mut T`; conflicting access is rejected to prevent data races. A reference cannot outlive its owner.\n\nBorrowing provides reference access without transferring ownership. Many shared `&T` references or one exclusive `&mut T` may be active, constraining aliasing and data-race risks. A reference cannot outlive its owner, so the compiler rejects dangling references. Slices such as `&str` and `&[T]` view part of a collection without owning it; lifetime annotations describe these relationships rather than creating runtime lifetimes.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "IMPORTANT LINE BREAKDOWN\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Key line: `let name = String::from(\"Rust\");`\nWhat it does: A reference accesses a borrowed value without taking ownership.\nWhy it is used: Prefer simple ownership, then shared references when appropriate.\nIf omitted or changed: Unsafe code is not protected by the compiler's usual pointer and lifetime guarantees.\n\n",
-      "size": 16
+      "type": "code",
+      "language": "rust",
+      "code": "fn first<'a>(left: &'a str, _right: &str) -> &'a str {\n    left\n}\n\nfn main() {\n    println!(\"{}\", first(\"valid\", \"also valid\"));\n}",
+      "showCopyButton": true
     },
     {
       "type": "detail",
-      "title": "Common mistake",
-      "text": "Unsafe code is not protected by the compiler's usual pointer and lifetime guarantees."
+      "title": "Lifetime relationship",
+      "text": "The annotation ties the returned slice to `left`; it does not allocate or extend either input. Rust often infers simple relationships, while an explicit name makes the contract visible."
     },
     {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "A reference accesses a borrowed value without taking ownership.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Finish a shared read before creating a mutable borrow of the same String. A reference to a local value cannot be returned after that value is dropped."
     },
     {
       "type": "tip",
-      "title": "Important tip",
-      "text": "Prefer simple ownership, then shared references when appropriate."
-    },
-    {
-      "type": "text",
-      "text": "SECOND PRACTICAL EXAMPLE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn bytes(text: &str) -> usize { text.len() }\nfn main() { println!(\"{}\", bytes(\"safe\")); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SECOND EXAMPLE RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "4\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Important detail",
-      "text": "A reference cannot outlive its owner."
+      "title": "Try it",
+      "text": "Predict whether this is accepted: create `view = &name[..]`, print it, then append to `name`. Which borrow must end before the append?"
     },
     {
       "type": "warning",
-      "title": "Warning",
-      "text": "Unsafe code is not protected by the compiler's usual pointer and lifetime guarantees."
+      "title": "Common trap",
+      "text": "Finish a shared read before creating a mutable borrow of the same String. A reference to a local value cannot be returned after that value is dropped."
     },
     {
       "type": "diagram",
-      "id": "rust_ownership",
-      "caption": "Rust checks the relationship between a value's owner, its borrower, and the code using it at compile time.",
-      "alt": "Rust checks the relationship between a value's owner, its borrower, and the code using it at compile time."
+      "id": "rust_borrow_model_en",
+      "caption": "One String owner → temporary shared view → view ends before its owner is moved or mutated.",
+      "alt": "One String owner → temporary shared view → view ends before its owner is moved or mutated."
     },
     {
       "type": "text",
-      "text": "QUICK RECALL\n",
-      "size": 20,
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Question: Which statement gives the core rule for “Borrowing and lifetime basics”?\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Answer: A reference accesses a borrowed value without taking ownership.\n\n",
-      "size": 16
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_rust_en.png",
-      "alt": "History and purpose of the RUST course",
-      "caption": "Development timeline for RUST",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "- `borrowing` — Temporary access to a Rust value through a reference without taking ownership. Used here: It creates a borrow without transferring ownership from `owner`. Example: `let borrowed = &owner;`.\n- `Slice` — Borrows a view into part of a collection. Used here: It borrows the first part of the string without taking ownership. Example: `let part: &str = &name[..4];`.\n- `Lifetime` — Describes how long a reference remains valid. Used here: It ties the returned reference to the input reference’s lifetime. Example: `fn first<'a>(value: &'a str) -> &'a str { value }`.\n",
-      "size": 16
+      "text": "1. Pass `&str` when a function only reads text.\n2. Use `&mut T` only for exclusive mutation.\n3. A reference is valid only while its owner lives.\n4. Use compiler errors to locate conflicting access.\n"
     }
   ],
   "requires_visual": true,
   "visual_description": "Add a memory diagram showing stack/heap, lifetime, ownership, or data flow.",
-  "firstUseTerms": [
-    "borrowing",
-    "slice",
-    "lifetime"
-  ]
+  "firstUseTerms": []
 }

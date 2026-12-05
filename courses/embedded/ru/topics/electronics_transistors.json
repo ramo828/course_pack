@@ -2,69 +2,102 @@
   "id": "embedded_electronics_transistors_ru",
   "title": "Управление нагрузкой транзистором и MOSFET",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 16,
   "sources": [
     "https://learn.sparkfun.com/tutorials/transistors/all",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Транзистор переключает более мощную нагрузку слабым управляющим сигналом. BJT управляется током, MOSFET — напряжением на затворе.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_transistor_switch",
-      "caption": "Управление нагрузкой транзистором и MOSFET",
-      "alt": "Управление нагрузкой транзистором и MOSFET"
-    },
-    {
-      "type": "text",
-      "text": "Не подключайте мотор напрямую к выводу микроконтроллера. Подберите транзистор, защитный диод и отдельный источник.\n",
-      "size": 16,
+      "text": "Ситуация: Управление нагрузкой с помощью транзистора\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "\nСкетч Arduino\n"
+      "text": "Вывод микроконтроллера не является драйвером двигателя: он предназначен для небольшого управляющего сигнала. Транзистор позволяет этим сигналом переключать ток нагрузки от отдельного источника питания.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "Представь N-канальный MOSFET электронным ключом: напряжение на gate меняет проводимость пути drain-source. GPIO управляет ключом, но не питает нагрузку. Двигатель и катушка реле индуктивны; защитный диод даёт току путь при выключении."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_transistors_mental_model_ru",
+      "caption": "Внешний +V → двигатель → MOSFET D; MOSFET S → GND; GPIO → gate; flyback-диод: анод на D, катод на +V; земли питания и платы общие.",
+      "alt": "Внешний +V → двигатель → MOSFET D; MOSFET S → GND; GPIO → gate; flyback-диод: анод на D, катод на +V; земли питания и платы общие."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: собери путь\n",
+      "bold": true
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "const int switchPin = 8;\n\nvoid setup() {\n  pinMode(switchPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(switchPin, HIGH); // tranzistoru idarə et\n  delay(1000);\n  digitalWrite(switchPin, LOW);\n  delay(1000);\n}"
+      "code": "const uint8_t motorGate = 5;\n\nvoid setup() {\n  pinMode(motorGate, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(motorGate, HIGH); // только gate подходящего MOSFET\n  delay(1000);\n  digitalWrite(motorGate, LOW);\n  delay(1000);\n}",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nОжидаемое поведение\nПодключённая нагрузка переключается каждую секунду; текстовый вывод не создаётся.\n"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "text": "Начни с ключа по нижней стороне: положительный вывод двигателя подключи к подходящему внешнему источнику, отрицательный — к drain MOSFET, source — к GND. Управляй gate от GPIO, выбери logic-level MOSFET и объедини земли источника и платы.\n\n"
     },
     {
       "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Этап 2: проверь пределы и защиту\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t motorGate = 5;\n\nvoid setup() {\n  pinMode(motorGate, OUTPUT);\n  digitalWrite(motorGate, LOW); // при запуске нагрузка выключена\n}\n\nvoid loop() {\n  // Нужны внешний источник, подходящий MOSFET и flyback-диод.\n  digitalWrite(motorGate, HIGH);\n  delay(250);\n  digitalWrite(motorGate, LOW);\n  delay(750);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Подключи flyback-диод параллельно индуктивной нагрузке: катод к плюсу питания, анод к drain MOSFET. При выключении он создаёт путь для затухающего тока. Выбирай диод и MOSFET с подходящими пределами напряжения и тока.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Порог gate (VGS(th)) не означает, что MOSFET полностью открыт с малым сопротивлением. Проверь RDS(on) при напряжении GPIO платы; неподходящий транзистор перегреется и будет плохо переключать нагрузку."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "При выключении двигателя на drain появляется короткий выброс напряжения. Почему катод flyback-диода направлен к плюсу питания? Проследи путь, по которому стремится продолжить течь ток."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Порог gate (VGS(th)) не означает, что MOSFET полностью открыт с малым сопротивлением. Проверь RDS(on) при напряжении GPIO платы; неподходящий транзистор перегреется и будет плохо переключать нагрузку."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `BJT` — Биполярный транзистор, в котором ток базы управляет током коллектора; распространены типы NPN и PNP. В этом уроке: BJT управляется током, MOSFET — напряжением на затворе. Пример: «BJT управляется током, MOSFET — напряжением на затворе.». \n- `MOSFET (Metal-Oxide-Semiconductor Field-Effect Transistor)` — Полевой транзистор с управлением напряжением; при коммутации проверяют RDS(on), пределы VGS, заряд затвора и тепловые характеристики. В этом уроке: BJT управляется током, MOSFET — напряжением на затворе. Пример: «BJT управляется током, MOSFET — напряжением на затворе.». \n",
-      "size": 16
+      "text": "1. Не питай двигатель или катушку реле напрямую от GPIO.\n2. Подбирай драйвер по току нагрузки и напряжению GPIO.\n3. Для индуктивной нагрузки добавляй flyback-защиту.\n4. Объединяй GND внешнего источника и контроллера.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "MOSFET логического уровня — MOSFET, способный иметь низкое RDS(on) при напряжении GPIO микроконтроллера.\nFlyback-диод — Диод, создающий путь току индуктивной нагрузки при выключении ключа.\nОбщая земля — Соединение, задающее общий уровень отсчёта напряжения для разных источников.\n"
     }
   ],
   "testId": "embedded_test_electronics_transistors_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
+  "visual_description": "Внешний +V → двигатель → MOSFET D; MOSFET S → GND; GPIO → gate; flyback-диод: анод на D, катод на +V; земли питания и платы общие.",
   "firstUseTerms": [
-    "bjt",
-    "mosfet"
+    "embedded-logic-level-mosfet",
+    "embedded-flyback-diode",
+    "embedded-common-ground"
   ]
 }

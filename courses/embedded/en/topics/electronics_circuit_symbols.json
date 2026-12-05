@@ -2,7 +2,7 @@
   "id": "embedded_electronics_circuit_symbols_en",
   "title": "Circuit symbols: reading a schematic",
   "difficulty": "easy",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 14,
   "sources": [
     "https://learn.sparkfun.com/tutorials/how-to-read-a-schematic/all",
     "https://www.arduino.cc/en/about/"
@@ -10,45 +10,88 @@
   "spans": [
     {
       "type": "text",
-      "text": "Wires appear as lines and joined connections as dots. Recognizing resistor, capacitor, diode, and ground symbols helps explain how a circuit works. Do not assume crossing lines are connected unless the schematic shows a junction. Resistors are non-polar; electrolytic capacitors and diodes have an orientation.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_circuit_symbols",
-      "caption": "Circuit symbols: reading a schematic",
-      "alt": "Circuit symbols: reading a schematic"
-    },
-    {
-      "type": "text",
-      "text": "Labels such as R1 and C1 identify parts; they are not the parts' values. The bar in a diode symbol marks its cathode, and outward arrows on an LED symbol represent emitted light.\n",
-      "size": 16,
+      "text": "Scene: trace an indicator circuit\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "You are given a schematic for a small indicator and need to decide whether the LED and resistor are connected in one current path. Reading the drawing as a map of electrical nodes prevents wiring a plausible-looking but open circuit.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "A schematic represents electrical connections, not the physical positions of parts. A junction dot means wires share a node; an unmarked crossing usually does not. Component labels such as R1 identify parts, while their values are written separately."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: identify the parts\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "First identify the supply, ground, resistor, and LED. The diode bar marks the cathode; the LED arrows point outward to show emitted light. A resistor has no polarity.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: follow the connection\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Trace one continuous path from supply through the current-limiting resistor and LED back to ground. If the path breaks at a non-junction crossing, the circuit is open and current cannot flow.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Supply → R1 → LED anode; LED cathode → GND. A separate crossing without a junction dot is not connected.",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "A symbol alone does not specify a part's voltage, current, or power rating. Check the schematic's value labels and the component datasheet before powering a real circuit."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "In the text diagram, identify which crossing is connected and which component limits LED current. What would happen if the resistor were placed on a separate, unjoined branch?"
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "A symbol alone does not specify a part's voltage, current, or power rating. Check the schematic's value labels and the component datasheet before powering a real circuit."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_circuit_symbols_mental_model_en",
+      "caption": "Supply → R1 → LED anode; LED cathode → GND. A separate crossing without a junction dot is not connected.",
+      "alt": "Supply → R1 → LED anode; LED cathode → GND. A separate crossing without a junction dot is not connected."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Follow nets, not the visual placement of symbols.\n2. A junction dot indicates an electrical connection.\n3. Check polarity on diodes and electrolytic capacitors.\n4. Use the value label and datasheet, not the symbol, for ratings.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "Schematic junction — A marked point where schematic wires are electrically connected.\nReference designator — A short label that uniquely identifies a component in a schematic.\nPolarity — The required orientation of a component with distinct positive and negative terminals.\n"
     }
   ],
   "testId": "embedded_test_electronics_circuit_symbols_en",
   "requires_visual": true,
   "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "embedded-schematic-junction",
+    "embedded-reference-designator",
+    "embedded-component-polarity"
+  ]
 }

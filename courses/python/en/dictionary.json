@@ -329,6 +329,174 @@
           "short": "Keeps risky code in `try` and its error handler in `except`.",
           "detail": "This lesson uses the blocks to handle conversion and division errors.",
           "example": "except ValueError:"
+        },
+        {
+          "term": "mutable default argument",
+          "kind": "technical term",
+          "short": "A mutable object used as a function default and reused across calls.",
+          "detail": "Defaults are evaluated when `def` runs, not on each call. Use `None` and create fresh per-call state.",
+          "example": "def record(event, events=None):"
+        },
+        {
+          "term": "object alias",
+          "kind": "technical term",
+          "short": "A second name referring to the same object.",
+          "detail": "Mutating through one alias is visible through the other because names point to objects rather than containing copies.",
+          "example": "other = events"
+        },
+        {
+          "term": "identity test",
+          "kind": "technical term",
+          "short": "A check using `is` to ask whether two names refer to the same object.",
+          "detail": "Use identity for sentinels such as `None`; use `==` when comparing values.",
+          "example": "events is None"
+        },
+        {
+          "term": "Base case",
+          "kind": "technical term",
+          "short": "A condition that stops recursive calls and returns a known result.",
+          "detail": "Without a reachable base case, calls continue until the recursion limit.",
+          "example": "if n == 0: return 0"
+        },
+        {
+          "term": "Recursive step",
+          "kind": "technical term",
+          "short": "The part of a recursive function that reduces the input and calls itself.",
+          "detail": "Each step must make progress toward the base case.",
+          "example": "return n + sum_to(n - 1)"
+        },
+        {
+          "term": "Call stack",
+          "kind": "technical term",
+          "short": "The runtime structure that stores active function calls, their local values, and return points.",
+          "detail": "Recursive calls wait on the stack until deeper calls return.",
+          "example": "sum_to(3) → sum_to(2) → sum_to(1)"
+        },
+        {
+          "term": "Slice",
+          "kind": "technical term",
+          "short": "Selects a range and returns a new list.",
+          "detail": "Start, stop, and step select part of a sequence without changing the original.",
+          "example": "readings[1:]"
+        },
+        {
+          "term": "Shallow copy",
+          "kind": "technical term",
+          "short": "Creates a new outer list.",
+          "detail": "Nested mutable objects can still be shared by the old and new lists.",
+          "example": "snapshot = readings.copy()"
+        },
+        {
+          "term": "KeyError",
+          "kind": "technical term",
+          "short": "The error raised when indexing a dictionary with a missing key.",
+          "detail": "Use `get` or check membership when a key may be absent.",
+          "example": "data['missing']"
+        },
+        {
+          "term": "Sort key",
+          "kind": "technical term",
+          "short": "Extracts a comparison value from each item.",
+          "detail": "It lets records be ordered by a chosen field rather than by the whole object.",
+          "example": "sorted(readings, key=lambda row: row[1])"
+        },
+        {
+          "term": "Stable sort",
+          "kind": "technical term",
+          "short": "A sort that preserves the relative order of items with equal keys.",
+          "detail": "Readings at the same temperature keep their arrival order.",
+          "example": "sorted(readings, key=lambda row: row[1])"
+        },
+        {
+          "term": "Hashable value",
+          "kind": "technical term",
+          "short": "A value with a stable hash that can be a set member or dictionary key.",
+          "detail": "A stable hash lets the collection find the value reliably.",
+          "example": "\"temp\""
+        },
+        {
+          "term": "Set difference",
+          "kind": "technical term",
+          "short": "Selects items present in the left set but not the right.",
+          "detail": "It finds labels that differ between expected and received readings.",
+          "example": "expected - received"
+        },
+        {
+          "term": "zip()",
+          "kind": "technical term",
+          "short": "Pairs items from iterables by position, stopping at the shortest input by default.",
+          "detail": "Parallel labels and readings are paired; strict=True can reject unequal lengths.",
+          "example": "zip(names, values, strict=True)"
+        },
+        {
+          "term": "enumerate()",
+          "kind": "technical term",
+          "short": "Produces each iterable item together with an incrementing index.",
+          "detail": "It avoids a separate counter when a report numbers rows.",
+          "example": "enumerate(values, start=1)"
+        },
+        {
+          "term": "Iterable",
+          "kind": "technical term",
+          "short": "An object that can provide an iterator for its values.",
+          "detail": "The comprehension requests values from this input source.",
+          "example": "for value in readings"
+        },
+        {
+          "term": "Iterator",
+          "kind": "technical term",
+          "short": "An object that returns the next item and remembers its position.",
+          "detail": "`next()` advances the stream instead of restarting it.",
+          "example": "next(stream, None)"
+        },
+        {
+          "term": "Generator",
+          "kind": "technical term",
+          "short": "An iterator created by a generator function or expression; it produces values on demand.",
+          "detail": "The log parser can yield each converted value without building the result list.",
+          "example": "def readings_from(log):"
+        },
+        {
+          "term": "yield",
+          "kind": "technical term",
+          "short": "Produces a value from a generator and suspends the function until it is resumed.",
+          "detail": "The parser hands one reading to its caller and keeps its loop state.",
+          "example": "yield round(float(line), 1)"
+        },
+        {
+          "term": "StopIteration",
+          "kind": "technical term",
+          "short": "The signal raised when an iterator has no next item.",
+          "detail": "It explains why `next` without a default fails after exhaustion; `for` handles it automatically.",
+          "example": "next(stream)"
+        },
+        {
+          "term": "Generator expression",
+          "kind": "technical term",
+          "short": "Creates an iterator that computes each value only when requested.",
+          "detail": "It avoids allocating a full output list for a large stream.",
+          "example": "(round(x, 1) for x in values if x is not None)"
+        },
+        {
+          "term": "Parameter",
+          "kind": "technical term",
+          "short": "A local name in a function definition that receives a caller's value.",
+          "detail": "`values` is the input name available inside `total`.",
+          "example": "def total(values):"
+        },
+        {
+          "term": "Argument",
+          "kind": "technical term",
+          "short": "A value supplied when calling a function.",
+          "detail": "`[18, 20, 22]` is passed as the argument for `values`.",
+          "example": "total([18, 20, 22])"
+        },
+        {
+          "term": "Return value",
+          "kind": "technical term",
+          "short": "The result a function sends back with `return`.",
+          "detail": "The caller can store or combine the total instead of only displaying it.",
+          "example": "return result"
         }
       ]
     },
@@ -498,11 +666,11 @@
           "example": "dict.update()"
         },
         {
-          "term": "dictionary comprehension",
+          "term": "Dictionary comprehension",
           "kind": "concept",
           "short": "Builds a dictionary from key-value expressions over an iterable.",
-          "detail": "Builds a dictionary from key-value expressions over an iterable. In the active course it appears in examples for “dictionary comprehension”.",
-          "example": "dictionary comprehension"
+          "detail": "It expresses a mapping transformation without a separate empty dictionary and assignment loop.",
+          "example": "{name: value for name, value in zip(names, values)}"
         },
         {
           "term": "dictionary creation",
@@ -568,11 +736,11 @@
           "example": "key hashability"
         },
         {
-          "term": "list comprehension",
+          "term": "List comprehension",
           "kind": "concept",
-          "short": "Builds a list by evaluating an expression for each input item.",
-          "detail": "Builds a list by evaluating an expression for each input item.",
-          "example": "list comprehension"
+          "short": "Builds a list by evaluating an expression for each kept input item.",
+          "detail": "It replaces a short loop that appends transformed values.",
+          "example": "[round(x, 1) for x in values if x is not None]"
         },
         {
           "term": "list slicing",

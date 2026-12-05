@@ -5,583 +5,90 @@
   "testId": null,
   "sources": [
     "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
-    "https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place"
+    "https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects"
   ],
   "spans": [
     {
-      "type": "text",
-      "text": "NİYƏ LAZIMDIR?\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Default ifadə funksiya yarananda bir dəfə hesablanır. Mutable obyekt həmin funksiya obyektinə bağlı qalır; buna görə list/dict/set default-u çağırışlar arasında ortaq vəziyyət yarada bilər. `None` sentinel-i ilə hər çağırışda yeni obyekt yaradın. Qəsdən paylaşım lazımdırsa, onu gizli default əvəzinə açıq parametr və ya obyekt vəziyyəti edin.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "Default ifadə funksiya yarananda bir dəfə hesablanır. Mutable obyekt həmin funksiya obyektinə bağlı qalır; buna görə list/dict/set default-u çağırışlar arasında ortaq vəziyyət yarada bilər. ",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " sentinel-i ilə hər çağırışda yeni obyekt yaradın. Qəsdən paylaşım lazımdırsa, onu gizli default əvəzinə açıq parametr və ya obyekt vəziyyəti edin.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ƏSAS İZAH\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Python funksiyanın default arqumentini funksiya çağırılan hər dəfə deyil, funksiya tərif ediləndə bir dəfə yaradır. Buna görə ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "def add(value, items=[])",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " kimi siyahı default-u çağırışlar arasında paylaşılır və əvvəlki çağırışların məlumatı gözlənilmədən qala bilər. Təhlükəsiz qayda: ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " default-u istifadə edin və hər çağırışda yeni siyahı yaradın. Eyni qayda dict və set kimi dəyişdirilə bilən obyektlərə də aiddir.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_python_function_memory_az.png",
-      "alt": "Funksiya çağırışları və dəyişən dəyərlər",
-      "caption": "Funksiya çağırışları və dəyişən dəyərlər",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "diagram",
-      "id": "python_default_argument",
-      "caption": "Funksiyalarda mutable default arqument tələsi",
-      "alt": "Funksiyalarda mutable default arqument tələsi"
-    },
-    {
-      "type": "text",
-      "text": "SUAL: Bu kod nə çap edəcək? Əvvəl təxmin et, sonra işə sal.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value: str, items: list[str] | None = None) -> list[str]:\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "SƏTİR-SƏTİR İZAH\n`def add_item(value: str, items: list[str] | None = None) -> list[str]:` — Təkrar istifadə edilən funksiya yaradır; tərif olmasa onu çağırmaq və eyni qaydanı bölüşmək mümkün deyil.\n`if items is None:` — Şərtə uyğun davranışı seçir; budaq olmasa fərqli hallar fərqləndirilmədən eyni yolla işlənər.\n`items = []` — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n`items.append(value)` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n`return items` — Nəticəni çağırana verir; return olmasa funksiya adətən None qaytarar və endpoint cavabı itər.\n`print(add_item('a'))` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n`print(add_item('b'))` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value: str, items: list[str] | None = None) -> list[str]:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Təkrar istifadə edilən funksiya yaradır; tərif olmasa onu çağırmaq və eyni qaydanı bölüşmək mümkün deyil.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Şərtə uyğun davranışı seçir; budaq olmasa fərqli hallar fərqləndirilmədən eyni yolla işlənər.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Nəticəni çağırana verir; return olmasa funksiya adətən None qaytarar və endpoint cavabı itər.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "YADDA SAXLA\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Hər çağırış fərqli siyahı yaradır, ona görə nəticələr ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['a']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " və ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['b']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " olur.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Vacib ipucu",
-      "text": "`def add(value, items=None)` yazın; sonra `if items is None: items = []` ilə yeni obyekt yaradın."
-    },
-    {
-      "type": "warning",
-      "title": "Xəbərdarlıq",
-      "text": "Tuple və `None` kimi dəyişməz default-lar adətən təhlükəsizdir; amma dəyişdirilə bilən obyektin iç-içə üzvləri yenə paylaşıla bilər."
-    },
-    {
-      "type": "text",
-      "text": "PRAKTİK NÜMUNƏ 2 · Funksiyalarda mutable default arqument tələsi\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "SUAL: Bu kod nə çap edəcək? Əvvəl təxmin et, sonra işə sal.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=[]):\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['a', 'b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "SƏTİR-SƏTİR İZAH\n`def add_item(value, items=[]):` — Təkrar istifadə edilən funksiya yaradır; tərif olmasa onu çağırmaq və eyni qaydanı bölüşmək mümkün deyil.\n`items.append(value)` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n`return items` — Nəticəni çağırana verir; return olmasa funksiya adətən None qaytarar və endpoint cavabı itər.\n`print(add_item('a'))` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n`print(add_item('b'))` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=[]):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Təkrar istifadə edilən funksiya yaradır; tərif olmasa onu çağırmaq və eyni qaydanı bölüşmək mümkün deyil.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Nəticəni çağırana verir; return olmasa funksiya adətən None qaytarar və endpoint cavabı itər.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "PRAKTİK NÜMUNƏ 3 · Funksiyalarda mutable default arqument tələsi\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "SUAL: Bu kod nə çap edəcək? Əvvəl təxmin et, sonra işə sal.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=None):\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nfirst = add_item('a')\nsecond = add_item('b')\nprint(first is second)",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "False",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "SƏTİR-SƏTİR İZAH\n`def add_item(value, items=None):` — Təkrar istifadə edilən funksiya yaradır; tərif olmasa onu çağırmaq və eyni qaydanı bölüşmək mümkün deyil.\n`if items is None:` — Şərtə uyğun davranışı seçir; budaq olmasa fərqli hallar fərqləndirilmədən eyni yolla işlənər.\n`items = []` — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n`items.append(value)` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n`return items` — Nəticəni çağırana verir; return olmasa funksiya adətən None qaytarar və endpoint cavabı itər.\n`first = add_item('a')` — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n`second = add_item('b')` — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n`print(first is second)` — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=None):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Təkrar istifadə edilən funksiya yaradır; tərif olmasa onu çağırmaq və eyni qaydanı bölüşmək mümkün deyil.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Şərtə uyğun davranışı seçir; budaq olmasa fərqli hallar fərqləndirilmədən eyni yolla işlənər.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Nəticəni çağırana verir; return olmasa funksiya adətən None qaytarar və endpoint cavabı itər.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "first = add_item('a')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "second = add_item('b')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni ada bağlayır; bunu etməsək sonrakı sətirlərdə həmin hesablanmış dəyər əlçatan olmaz.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(first is second)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — İfadəni icra edir; print çıxışı göstərir, çağırışın özü isə yan təsir yarada bilər—sətir olmasa nəticə/əməliyyat baş verməz.\n\n",
-      "size": 15,
-      "color": "#37474F"
+      "type": "detail",
+      "title": "Səhnə",
+      "text": "Log köməkçisi hər idxal üçün yeni hadisə siyahısı yaratmalıdır. İki çağırış səssizcə eyni siyahını paylaşsa, ikinci hesabatda birincinin hadisələri də görünər. Səhv `append`-də deyil, default obyektin nə vaxt yaradılmasındadır."
     },
     {
       "type": "detail",
-      "title": "Niyə vacibdir?",
-      "text": "Default ifadə funksiya yarananda bir dəfə hesablanır. Mutable obyekt həmin funksiya obyektinə bağlı qalır; buna görə list/dict/set default-u çağırışlar arasında ortaq vəziyyət yarada bilər. `None` sentinel-i ilə hər çağırışda yeni obyekt yaradın. Qəsdən paylaşım lazımdırsa, onu gizli default əvəzinə açıq parametr və ya obyekt vəziyyəti edin."
+      "title": "Mental model",
+      "text": "Python adı obyektə bağlanır. Funksiyanın default ifadəsi `def` işləyəndə bir dəfə hesablanır; dəyişdirilə bilən siyahı buna görə paylaşılan vəziyyət olur. Adı başqa obyektə bağlamaqla obyektin özünü dəyişmək fərqli əməliyyatlardır; alias-lar eyni dəyişikliyi görür."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_python_043_py_mutable_defaults",
+      "caption": "def bir dəfə işləyir → bir default siyahısı ← 1-ci/2-ci çağırış; sentinel variantı → hər çağırış ayrıca siyahı yaradır",
+      "alt": "def bir dəfə işləyir → bir default siyahısı ← 1-ci/2-ci çağırış; sentinel variantı → hər çağırış ayrıca siyahı yaradır"
     },
     {
       "type": "text",
-      "text": "TEZ-TEZ BURAXILAN SƏHVLƏR\n",
-      "size": 20,
-      "color": "#C62828",
+      "text": "1-ci mərhələ · Sadə başlanğıc\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Dəyişən adı, girinti və şərhi bir-birindən ayırın; boşluq sintaksisə, şərh isə sənədləşdirməyə xidmət edir.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "Səhv kodu ardıcıllıqla izləyin: Python `record` tərif ediləndə bir siyahı yaradır; ilk çağırış `boot`, ikinci çağırış isə həmin obyektə `ready` əlavə edir. Buna görə çap olunan nəticələr birlikdə böyüyür.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=[]):\n    events.append(event)\n    return events\n\nprint(record(\"boot\"))\nprint(record(\"ready\"))",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "Sual: “Funksiyalarda mutable default arqument tələsi” mövzusunu dəqiq təsvir edən fikir hansıdır?\n",
-      "size": 16,
+      "text": "2-ci mərhələ · Təhlükəsiz və genişləndirilmiş həll\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Cavab: Default ifadə funksiya yarananda bir dəfə hesablanır.\n\n",
-      "size": 16
+      "text": "`None`-ı sentinel kimi istifadə edin, boş siyahını funksiyanın içində yaradın. Adi çağırışların hər biri yeni obyekt alır; çağıran siyahı ötürərsə, funksiya məhz həmin siyahıya əlavə edir.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=None):\n    if events is None:\n        events = []\n    events.append(event)\n    return events\n\nfirst = record(\"boot\")\nsecond = record(\"ready\")\nprint(first, second, first is second)",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Sərhəd halı və tipik səhv",
+      "text": "`if events is None` əvəzinə `if not events` yazmayın: çağıranın ötürdüyü boş siyahı düzgün girişdir və səssizcə əvəz edilməməlidir. `is` eyni obyektə baxılıb-baxılmadığını, `==` isə məzmun bərabərliyini yoxlayır."
+    },
+    {
+      "type": "tip",
+      "title": "Sən yoxla",
+      "text": "İlk proqramın hər iki sətrini təxmin edin. Sonra düzəldilmiş funksiyaya eyni `shared = []` siyahısını iki dəfə verin: `first is second` nə qaytaracaq və bu qəsdən paylaşım gizli default-dan nə ilə fərqlənir?"
     },
     {
       "type": "text",
-      "text": "ÖZÜNÜ YOXLA\n",
-      "size": 20,
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_python_az.png",
-      "alt": "PYTHON kursunun tarixi və məqsədi",
-      "caption": "PYTHON kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "1. Default ifadə `def` icra olunanda hesablanır.\n2. Dəyişən list/dict/set default-larından qaçın.\n3. Hər çağırışın vəziyyətini funksiyanın içində yaradın.\n4. Sentinel yoxlamasında `is None` işlədin.\n5. `is` eyniliyini, `==` məzmunu müqayisə edir.\n\n"
     },
     {
       "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "İlk dəfə keçən terminlər\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "`Dəyişdirilə bilən default` — çağırışlar arasında yenidən işlənən obyekt; `alias` — eyni obyektə başqa ad; `is` eyni obyekt olub-olmadığını yoxlayır.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Əlavə edin: kod addımlarını, idarəetmə axınını və əsas məlumatların dəyişməsini göstərən axın diaqramı.",
+  "visual_description": "Funksiya tərifində yaradılan siyahı obyektinin çağırışlar arasında paylaşılması və None ilə təzə siyahı yaradılması.",
   "estimatedMinutes": 14,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "python-mutable-default",
+    "python-aliasing",
+    "python-identity"
+  ]
 }

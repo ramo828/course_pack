@@ -1,62 +1,90 @@
 {
   "id": "embedded_test_arduino_arduino_gpio_en",
-  "title": "Digital GPIO input and output",
+  "title": "GPIO input and output: control an LED with a button",
   "questions": [
     {
       "id": "arduino_arduino_gpio_1",
-      "topicId": "embedded_arduino_arduino_gpio_en",
-      "type": "multiple_choice",
-      "prompt": "Which statement gives the core rule for “Digital GPIO input and output”?",
+      "prompt": "With a button between an INPUT_PULLUP pin and GND, what does digitalRead() return while pressed?",
       "options": [
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "Compile and upload are separate; a successful build does not guarantee the selected port is correct.",
-        "INPUT_PULLUP enables an internal pull-up for the idle input.",
-        "Peripheral and pin mappings depend on the board's MCU."
+        "HIGH because the internal resistor drives the pin",
+        "The previous value because pin mode is unchanged",
+        "LOW because the button connects the pin to GND",
+        "A random value every time"
       ],
-      "answer": "INPUT_PULLUP enables an internal pull-up for the idle input.",
-      "explanation": "INPUT_PULLUP enables an internal pull-up for the idle input.\nWhy: pinMode configures direction; digitalRead and digitalWrite handle logic levels. Inputs must not float: use a suitable pull-up/down and account for button bounce."
+      "answer": "LOW because the button connects the pin to GND",
+      "explanation": "Pressing the button pulls the pin to GND; the internal pull-up holds it HIGH only while the button is open.",
+      "topicId": "embedded_arduino_arduino_gpio_en",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_gpio_2",
-      "topicId": "embedded_arduino_arduino_gpio_en",
-      "type": "multiple_choice",
-      "prompt": "When applying “Digital GPIO input and output” in a project, which action is recommended?",
+      "prompt": "What can happen when an INPUT pin floats while a button is open?",
       "options": [
-        "Verify board and port separately; a successful compile does not prove that the correct board was selected for upload.",
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "Give a button input a defined idle level to reduce false transitions.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family."
+        "The pin automatically becomes OUTPUT",
+        "Electrical noise can make the reading change between HIGH and LOW",
+        "The GND voltage increases",
+        "The LED current always becomes zero"
       ],
-      "answer": "Give a button input a defined idle level to reduce false transitions.",
-      "explanation": "Give a button input a defined idle level to reduce false transitions.\nWhy: pinMode configures direction; digitalRead and digitalWrite handle logic levels. Inputs must not float: use a suitable pull-up/down and account for button bounce."
+      "answer": "Electrical noise can make the reading change between HIGH and LOW",
+      "explanation": "An input without a defined level can pick up surrounding electrical noise and produce unstable readings.",
+      "topicId": "embedded_arduino_arduino_gpio_en",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_gpio_3",
-      "topicId": "embedded_arduino_arduino_gpio_en",
-      "type": "multiple_choice",
-      "prompt": "Which implementation detail matters in the “Digital GPIO input and output” example?",
+      "prompt": "What should be checked before connecting a signal to an ESP32 GPIO?",
       "options": [
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "The datasheet and board schematic specify pin voltage, current, and alternate functions.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "pinMode configures direction; digitalRead and digitalWrite handle logic levels"
+        "Only the Arduino UNO pin number",
+        "The Serial Monitor baud rate",
+        "The board's logic voltage and GPIO limits",
+        "The code editor's color theme"
       ],
-      "answer": "pinMode configures direction; digitalRead and digitalWrite handle logic levels",
-      "explanation": "pinMode configures direction; digitalRead and digitalWrite handle logic levels\nWhy: pinMode configures direction; digitalRead and digitalWrite handle logic levels. Inputs must not float: use a suitable pull-up/down and account for button bounce."
+      "answer": "The board's logic voltage and GPIO limits",
+      "explanation": "Many ESP32 GPIOs are not 5 V tolerant; check the board documentation for pin voltage and current limits.",
+      "topicId": "embedded_arduino_arduino_gpio_en",
+      "type": "multiple_choice"
     },
     {
       "id": "arduino_arduino_gpio_4",
-      "topicId": "embedded_arduino_arduino_gpio_en",
-      "type": "multiple_choice",
-      "prompt": "Which additional constraint or condition should be checked for “Digital GPIO input and output”?",
+      "prompt": "With a button connected to an INPUT_PULLUP pin, which condition turns on the LED when pressed?",
       "options": [
-        "Logic levels and GPIO limits are board-specific; never exceed pin current ratings.",
-        "Peripheral and pin mappings depend on the board's MCU.",
-        "Do not assume Arduino UNO pin mappings apply to a different MCU family.",
-        "Do not install drivers from unknown sources or connect peripherals that exceed the MCU voltage limits."
+        "digitalRead(buttonPin) == HIGH",
+        "digitalRead(buttonPin) == INPUT_PULLUP",
+        "digitalRead(buttonPin) == LOW",
+        "pinMode(buttonPin, OUTPUT)"
       ],
-      "answer": "Logic levels and GPIO limits are board-specific; never exceed pin current ratings.",
-      "explanation": "Logic levels and GPIO limits are board-specific; never exceed pin current ratings.\nWhy: pinMode configures direction; digitalRead and digitalWrite handle logic levels. Inputs must not float: use a suitable pull-up/down and account for button bounce."
+      "answer": "digitalRead(buttonPin) == LOW",
+      "explanation": "Pressing the button connects the input to GND, so it reads LOW; the sketch treats that state as true.",
+      "topicId": "embedded_arduino_arduino_gpio_en",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "arduino_arduino_gpio_5",
+      "prompt": "What does pinMode(ledPin, OUTPUT) configure for the LED pin?",
+      "options": [
+        "The LED's rated current",
+        "The pin to operate as a digital output",
+        "The Serial port's baud rate",
+        "The button's mechanical bounce interval"
+      ],
+      "answer": "The pin to operate as a digital output",
+      "explanation": "pinMode sets direction; a suitable resistor and wiring for the LED and pin's electrical limits are still required.",
+      "topicId": "embedded_arduino_arduino_gpio_en",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "arduino_arduino_gpio_6",
+      "prompt": "Why must contact bounce be handled separately when each button edge increments a counter?",
+      "options": [
+        "One press can create several rapid HIGH/LOW transitions",
+        "INPUT_PULLUP permanently disables the pin",
+        "Bounce affects only analogRead()",
+        "Bounce standardizes the GPIO voltage"
+      ],
+      "answer": "One press can create several rapid HIGH/LOW transitions",
+      "explanation": "A mechanical contact may chatter briefly during one press; debouncing groups those transitions into one logical press.",
+      "topicId": "embedded_arduino_arduino_gpio_en",
+      "type": "multiple_choice"
     }
   ]
 }

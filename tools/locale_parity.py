@@ -78,6 +78,11 @@ def main() -> int:
             index_path = root / course["courseIndexes"][locale]
             index = read_json(index_path)
             entries = topic_entries(index.get("categories", []))
+            indexed_topic_ids = {
+                entry.get("id")
+                for entry in entries
+                if isinstance(entry.get("id"), str)
+            }
             signatures: dict[
                 str, tuple[str, tuple[tuple[str, ...], tuple[int, ...]]]
             ] = {}
@@ -123,7 +128,12 @@ def main() -> int:
                     if isinstance(question, dict)
                 )
                 for question in questions:
-                    if question.get("topicId") != topic_id:
+                    is_final = "program_test" in test_id or "course_exam" in test_id
+                    if is_final and question.get("topicId") not in indexed_topic_ids:
+                        errors.append(
+                            f"{course_id}/{locale}: final question topicId does not reference a course topic in {test_path}"
+                        )
+                    elif not is_final and question.get("topicId") != topic_id:
                         errors.append(
                             f"{course_id}/{locale}: question topicId mismatch in {test_path}"
                         )
@@ -144,6 +154,15 @@ def main() -> int:
                     for question in questions
                     if isinstance(question, dict)
                 )
+                if "program_test" in test_path.stem or "course_exam" in test_path.stem:
+                    for question in questions:
+                        if (
+                            isinstance(question, dict)
+                            and question.get("topicId") not in indexed_topic_ids
+                        ):
+                            errors.append(
+                                f"{course_id}/{locale}: final question topicId does not reference a course topic in {test_path}"
+                            )
                 if test_path.name not in test_names:
                     unindexed_stem = test_path.stem.removesuffix(f"_{locale}")
                     signatures[f"unindexed:{unindexed_stem}"] = (
@@ -195,7 +214,7 @@ def main() -> int:
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(report)
 

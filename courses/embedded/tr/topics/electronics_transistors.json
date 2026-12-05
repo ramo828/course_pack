@@ -2,69 +2,102 @@
   "id": "embedded_electronics_transistors_tr",
   "title": "Transistör ve MOSFET ile yük kontrolü",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 16,
   "sources": [
     "https://learn.sparkfun.com/tutorials/transistors/all",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Transistör, küçük bir kontrol sinyaliyle daha büyük bir yükü anahtarlayabilir. BJT akımla, MOSFET gate gerilimiyle kontrol edilir.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_transistor_switch",
-      "caption": "Transistör ve MOSFET ile yük kontrolü",
-      "alt": "Transistör ve MOSFET ile yük kontrolü"
-    },
-    {
-      "type": "text",
-      "text": "Motoru mikrodenetleyici pininden doğrudan beslemeyin. Yüke uygun transistör, koruma diyodu ve ayrı besleme kullanın.\n",
-      "size": 16,
+      "text": "Sahne: Transistörle yük anahtarlama\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "\nArduino örneği\n"
+      "text": "Bir mikrodenetleyici pininden motoru doğrudan sürmek güvenli değildir; pin yalnızca küçük bir kontrol sinyali içindir. Transistör, bu kontrol sinyaliyle ayrı bir kaynaktan gelen yük akımını anahtarlamayı sağlar.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "N-kanal MOSFET’i elektronik anahtar gibi düşün: gate gerilimi drain-source yolunun iletkenliğini değiştirir. GPIO yükü beslemez, yalnızca anahtarı kontrol eder. Motor ve röle bobini endüktif yüktür; kapanırken oluşan gerilim sıçramasını koruma diyodu sınırlar."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_transistors_mental_model_tr",
+      "caption": "Harici +V → motor → MOSFET D; MOSFET S → GND; GPIO → gate; flyback diyot: anot D’de, katot +V’de; kaynak ve kart GND’si ortaktır.",
+      "alt": "Harici +V → motor → MOSFET D; MOSFET S → GND; GPIO → gate; flyback diyot: anot D’de, katot +V’de; kaynak ve kart GND’si ortaktır."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: devreyi kur\n",
+      "bold": true
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "const int switchPin = 8;\n\nvoid setup() {\n  pinMode(switchPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(switchPin, HIGH); // tranzistoru idarə et\n  delay(1000);\n  digitalWrite(switchPin, LOW);\n  delay(1000);\n}"
+      "code": "const uint8_t motorGate = 5;\n\nvoid setup() {\n  pinMode(motorGate, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(motorGate, HIGH); // yalnızca uygun MOSFET gate'i\n  delay(1000);\n  digitalWrite(motorGate, LOW);\n  delay(1000);\n}",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\nBeklenen davranış\nBağlı yük 1 saniye aralıkla açılıp kapanır; metin çıktısı üretilmez.\n"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "text": "Önce alçak tarafta anahtarlama kur: motorun pozitif ucu uygun harici kaynağa, negatif ucu MOSFET drain ucuna, source ucu GND’ye bağlanır. GPIO gate’i kontrol eder; mantık seviyeli MOSFET seç ve kartla kaynağın toprağını ortakla.\n\n"
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Aşama 2: sınırları ve korumayı denetle\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t motorGate = 5;\n\nvoid setup() {\n  pinMode(motorGate, OUTPUT);\n  digitalWrite(motorGate, LOW); // yük başlangıçta kapalı\n}\n\nvoid loop() {\n  // Harici kaynak, uygun MOSFET ve flyback diyodu gerekir.\n  digitalWrite(motorGate, HIGH);\n  delay(250);\n  digitalWrite(motorGate, LOW);\n  delay(750);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Motor gibi endüktif yüke paralel flyback diyot ekle: katot pozitif beslemeye, anot MOSFET drain ucuna bağlanır. Böylece kapatma anında akım için güvenli bir yol oluşur; diyot ve MOSFET’i akım/gerilim sınırlarına göre seç.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "MOSFET’in gate eşiği (VGS(th)), düşük dirençle tamamen açıldığı anlamına gelmez. Kartın GPIO gerilimindeki RDS(on) değerini denetle; uygun olmayan parça ısınıp yükü zayıf sürebilir."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Motor kapanırken drain ucunda kısa bir gerilim sıçraması oluşuyor. Flyback diyodunun katodu neden pozitif beslemeye bakmalı? Kapatma anında akımın sürdürmek istediği yolu açıkla."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "MOSFET’in gate eşiği (VGS(th)), düşük dirençle tamamen açıldığı anlamına gelmez. Kartın GPIO gerilimindeki RDS(on) değerini denetle; uygun olmayan parça ısınıp yükü zayıf sürebilir."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `BJT` — Baz akımının kolektör akımını kontrol ettiği bipolar transistör; NPN ve PNP türleri bulunur. Bu derste: BJT akımla, MOSFET gate gerilimiyle kontrol edilir. Örnek: “BJT akımla, MOSFET gate gerilimiyle kontrol edilir.”.\n- `MOSFET (Metal-Oxide-Semiconductor Field-Effect Transistor)` — Giriş gerilimiyle kontrol edilen alan etkili transistördür; anahtarlamada RDS(on), VGS sınırları, gate yükü ve termal değerler incelenmelidir. Bu derste: BJT akımla, MOSFET gate gerilimiyle kontrol edilir. Örnek: “BJT akımla, MOSFET gate gerilimiyle kontrol edilir.”.\n",
-      "size": 16
+      "text": "1. Motoru veya röle bobinini GPIO’dan doğrudan besleme.\n2. Yük akımına ve GPIO gerilimine uygun sürücü seç.\n3. Endüktif yük için flyback koruması ekle.\n4. Harici kaynakla kart arasında ortak GND kur.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Mantık seviyeli MOSFET — Mikrodenetleyicinin GPIO geriliminde düşük RDS(on) sağlayabilen MOSFET.\nFlyback diyodu — Endüktif yük kapanırken oluşan akıma alternatif yol sağlayan diyot.\nOrtak toprak — Ayrı kaynaklardaki gerilim ölçümlerini aynı referans noktasına bağlayan GND bağlantısı.\n"
     }
   ],
   "testId": "embedded_test_electronics_transistors_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
+  "visual_description": "Harici +V → motor → MOSFET D; MOSFET S → GND; GPIO → gate; flyback diyot: anot D’de, katot +V’de; kaynak ve kart GND’si ortaktır.",
   "firstUseTerms": [
-    "bjt",
-    "mosfet"
+    "embedded-logic-level-mosfet",
+    "embedded-flyback-diode",
+    "embedded-common-ground"
   ]
 }

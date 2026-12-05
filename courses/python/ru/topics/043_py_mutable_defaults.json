@@ -5,583 +5,90 @@
   "testId": null,
   "sources": [
     "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
-    "https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place"
+    "https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects"
   ],
   "spans": [
     {
-      "type": "text",
-      "text": "ЗАЧЕМ ЭТО НУЖНО?\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Значение по умолчанию вычисляется один раз при определении функции. Поэтому изменяемый list, dict или set может стать общим состоянием между вызовами. Используйте `None` и создавайте новый объект при каждом вызове. Намеренное совместное состояние лучше сделать явным.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "Значение по умолчанию вычисляется один раз при определении функции. Поэтому изменяемый list, dict или set может стать общим состоянием между вызовами. Используйте ",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " и создавайте новый объект при каждом вызове. Намеренное совместное состояние лучше сделать явным.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ОСНОВНОЕ ОБЪЯСНЕНИЕ\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Python вычисляет значение по умолчанию один раз при определении функции. Поэтому список в ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "items=[]",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " общий для всех вызовов и может сохранять данные. Используйте ",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "None",
-      "size": 17,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " и создавайте новый список внутри функции. То же относится к изменяемым dict и set.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР КОДА\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_python_function_memory_ru.png",
-      "alt": "Вызовы функции и изменяемые значения",
-      "caption": "Вызовы функции и изменяемые значения",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "diagram",
-      "id": "python_default_argument",
-      "caption": "Изменяемые значения аргументов по умолчанию",
-      "alt": "Изменяемые значения аргументов по умолчанию"
-    },
-    {
-      "type": "text",
-      "text": "ВОПРОС: Что выведет этот код? Сначала предположите, затем запустите.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value: str, items: list[str] | None = None) -> list[str]:\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "ПОСТРОЧНОЕ ОБЪЯСНЕНИЕ\n`def add_item(value: str, items: list[str] | None = None) -> list[str]:` — Создаёт повторно используемую функцию; без определения её нельзя вызвать.\n`if items is None:` — Выбирает поведение по условию; без ветвей разные случаи обрабатывались бы одинаково.\n`items = []` — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n`items.append(value)` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n`return items` — Передаёт результат вызывающему коду; без return функция обычно вернёт None.\n`print(add_item('a'))` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n`print(add_item('b'))` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value: str, items: list[str] | None = None) -> list[str]:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Создаёт повторно используемую функцию; без определения её нельзя вызвать.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выбирает поведение по условию; без ветвей разные случаи обрабатывались бы одинаково.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Передаёт результат вызывающему коду; без return функция обычно вернёт None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "ЗАПОМНИТЕ\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Каждый вызов создаёт новый список; результаты — ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['a']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " и ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "['b']",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": ".\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Полезный совет",
-      "text": "Используйте `def add(value, items=None)`, затем создавайте новый список: `if items is None: items = []`."
-    },
-    {
-      "type": "warning",
-      "title": "Внимание",
-      "text": "Неизменяемые значения вроде tuple и `None` обычно безопасны, но вложенные изменяемые объекты всё равно могут разделяться."
-    },
-    {
-      "type": "text",
-      "text": "ПРАКТИЧЕСКИЙ ПРИМЕР 2 · Изменяемые значения аргументов по умолчанию\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ВОПРОС: Что выведет этот код? Сначала предположите, затем запустите.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=[]):\n    items.append(value)\n    return items\n\nprint(add_item('a'))\nprint(add_item('b'))",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "['a']\n['a', 'b']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "ПОСТРОЧНОЕ ОБЪЯСНЕНИЕ\n`def add_item(value, items=[]):` — Создаёт повторно используемую функцию; без определения её нельзя вызвать.\n`items.append(value)` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n`return items` — Передаёт результат вызывающему коду; без return функция обычно вернёт None.\n`print(add_item('a'))` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n`print(add_item('b'))` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=[]):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Создаёт повторно используемую функцию; без определения её нельзя вызвать.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Передаёт результат вызывающему коду; без return функция обычно вернёт None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('a'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(add_item('b'))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "ПРАКТИЧЕСКИЙ ПРИМЕР 3 · Изменяемые значения аргументов по умолчанию\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ВОПРОС: Что выведет этот код? Сначала предположите, затем запустите.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "def add_item(value, items=None):\n    if items is None:\n        items = []\n    items.append(value)\n    return items\n\nfirst = add_item('a')\nsecond = add_item('b')\nprint(first is second)",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "False",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "ПОСТРОЧНОЕ ОБЪЯСНЕНИЕ\n`def add_item(value, items=None):` — Создаёт повторно используемую функцию; без определения её нельзя вызвать.\n`if items is None:` — Выбирает поведение по условию; без ветвей разные случаи обрабатывались бы одинаково.\n`items = []` — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n`items.append(value)` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n`return items` — Передаёт результат вызывающему коду; без return функция обычно вернёт None.\n`first = add_item('a')` — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n`second = add_item('b')` — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n`print(first is second)` — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "def add_item(value, items=None):",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Создаёт повторно используемую функцию; без определения её нельзя вызвать.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "if items is None:",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выбирает поведение по условию; без ветвей разные случаи обрабатывались бы одинаково.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items = []",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "items.append(value)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "return items",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Передаёт результат вызывающему коду; без return функция обычно вернёт None.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "first = add_item('a')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "second = add_item('b')",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Связывает вычисленное выражение с именем; без присваивания результат нельзя использовать дальше.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(first is second)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Выполняет выражение: print показывает значение, вызов может иметь эффект; без строки действие не произойдёт.\n\n",
-      "size": 15,
-      "color": "#37474F"
+      "type": "detail",
+      "title": "Сценарий",
+      "text": "Помощник журнала должен создавать новый список событий для каждого импорта. Если два вызова незаметно используют один список, во втором отчёте окажутся события первого. Ошибка не в `append`, а во времени создания значения по умолчанию."
     },
     {
       "type": "detail",
-      "title": "Почему это важно",
-      "text": "Значение по умолчанию вычисляется один раз при определении функции. Поэтому изменяемый list, dict или set может стать общим состоянием между вызовами. Используйте `None` и создавайте новый объект при каждом вызове. Намеренное совместное состояние лучше сделать явным."
+      "title": "Модель",
+      "text": "Имя Python ссылается на объект. Выражение аргумента по умолчанию вычисляется один раз при выполнении `def`, поэтому изменяемый список становится общим состоянием. Перепривязать имя — не то же самое, что изменить объект; псевдонимы увидят одну мутацию."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_python_043_py_mutable_defaults",
+      "caption": "def выполняется один раз → один список по умолчанию ← оба вызова; с None → каждый вызов создаёт отдельный список",
+      "alt": "def выполняется один раз → один список по умолчанию ← оба вызова; с None → каждый вызов создаёт отдельный список"
     },
     {
       "type": "text",
-      "text": "ЧАСТЫЕ ОШИБКИ\n",
-      "size": 20,
-      "color": "#C62828",
+      "text": "Шаг 1 · Начальный вариант\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Различайте имя переменной, отступ и комментарий: отступ влияет на синтаксис, комментарий объясняет замысел.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "Проследите порядок: при определении `record` Python создаёт один список; первый вызов добавляет `boot`, второй добавляет `ready` в тот же объект. Поэтому оба результата накапливают данные.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=[]):\n    events.append(event)\n    return events\n\nprint(record(\"boot\"))\nprint(record(\"ready\"))",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "Вопрос: Какое утверждение точно описывает тему «Изменяемые значения аргументов по умолчанию»?\n",
-      "size": 16,
+      "text": "Шаг 2 · Улучшаем решение\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Ответ: Значение по умолчанию вычисляется один раз при определении функции.\n\n",
-      "size": 16
+      "text": "Используйте `None` как маркер, а пустой список создавайте внутри функции. Обычные вызовы получают разные объекты; если вызывающий код явно передал список, функция продолжит добавлять именно в него.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def record(event, events=None):\n    if events is None:\n        events = []\n    events.append(event)\n    return events\n\nfirst = record(\"boot\")\nsecond = record(\"ready\")\nprint(first, second, first is second)",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Граничный случай и типичная ошибка",
+      "text": "Не заменяйте `if events is None` на `if not events`: явно переданный пустой список — корректный ввод, его нельзя незаметно подменять. `is` проверяет идентичность объектов, `==` — равенство содержимого."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуйте сами",
+      "text": "Предскажите обе строки первой программы. Затем дважды передайте исправленной функции один `shared = []`: что покажет `first is second` и почему это намеренное совместное использование отличается от скрытого значения по умолчанию?"
     },
     {
       "type": "text",
-      "text": "ПРОВЕРЬТЕ СЕБЯ\n",
-      "size": 20,
+      "text": "Практические правила\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_python_ru.png",
-      "alt": "История и назначение курса PYTHON",
-      "caption": "Этапы развития курса PYTHON",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "1. Значение по умолчанию вычисляется при выполнении `def`.\n2. Избегайте изменяемых list/dict/set по умолчанию.\n3. Создавайте состояние вызова внутри функции.\n4. Проверяйте маркер через `is None`.\n5. `is` проверяет идентичность, `==` — содержимое.\n\n"
     },
     {
       "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Новые термины этого урока\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "`Изменяемое значение по умолчанию` — объект, повторно используемый между вызовами; псевдоним — другое имя того же объекта; `is` проверяет идентичность.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте блок-схему шагов кода, потока управления и изменения ключевых данных.",
+  "visual_description": "Список, созданный при определении функции, общий для вызовов; None позволяет создавать новый список при каждом вызове.",
   "estimatedMinutes": 14,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "python-mutable-default",
+    "python-aliasing",
+    "python-identity"
+  ]
 }

@@ -1,66 +1,103 @@
 {
   "id": "embedded_cpp_const_pointer_az",
-  "title": "const və constexpr: dəyişməz dəyərlər və göstəricilər",
+  "title": "const və constexpr: dəyişməz çıxış və göstəricilər",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/language/cv.html",
-    "https://en.cppreference.com/w/cpp/language/constexpr.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/language/constexpr.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`const` həmin çıxış yolu ilə dəyərin dəyişdirilməsini məhdudlaşdırır; bu, hədəf obyektin özünün mütləq dəyişməz olması demək deyil. `const int* p` başqa ünvana yönəldilə bilər, amma `p` vasitəsilə dəyər dəyişdirilə bilməz. Hədəf obyekt özü `const` deyilsə, başqa işarəli olmayan çıxış yolu ilə dəyişdirilə bilər. `int* const p`-də ünvan sabitdir, lakin obyekt `const` deyilsə, dəyəri `p` vasitəsilə dəyişmək olar. `const int* const p` olduqda bu iki əməliyyatın heç biri `p` vasitəsilə mümkün deyil. `constexpr` dəyişəninin başlanğıcı sabit ifadə olmalı və o, sabit ifadə tələb edən yerlərdə istifadə oluna bilər.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Arduino.h>\n\nint reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 600;\n  Serial.println(*fixedReadOnly);\n}\n\nvoid loop() {}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Vacib qeyd",
-      "text": "Ulduzun (`*`) hansı tərəfində `const` olduğuna diqqət edin. Göstərici hədəf obyektin ömründən artıq yaşamamalıdır; sabit dəyəri göstərici ilə dəyişməyin."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Əsas mərhələlər: const və constexpr: dəyişməz dəyərlər və göstəricilər",
-      "nodes": [
-        "Obyekt",
-        "Göstərici",
-        "const qaydası",
-        "İcazəli əməl"
-      ],
-      "alt": "Əsas mərhələlər: const və constexpr: dəyişməz dəyərlər və göstəricilər"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Səhnə: const və constexpr: dəyişməz çıxış və göstəricilər\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "ADC-dən gələn ölçməni bir funksiya yalnız oxumalı, digər hissə isə onu kalibrasiya etməlidir. `const` hansı çıxış yolu ilə dəyişiklik qadağan olunduğunu bildirir; göstəricidə `const`-un yerini səhv oxumaq kodun niyyətini tərsinə çevirə bilər.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "`const int* p` göstərici ilə dəyərin dəyişdirilməsini qadağan edir, amma `p` başqa ünvana yönələ bilər. `int* const p` ünvanı sabitləyir, hədəf obyekt const deyilsə dəyəri dəyişməyə imkan verir. `const int* const p` hər iki əməliyyatı məhdudlaşdırır. `constexpr` isə başlanğıc dəyərinin compile-time sabit ifadə olmasını tələb edir."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_const_pointer_mental_model_az",
+      "caption": "`const int* p`: ünvan dəyişə bilər, `*p` yazıla bilməz; `int* const q`: ünvan sabitdir, `*q` yazıla bilər; `constexpr`: compile-time dəyər.",
+      "alt": "`const int* p`: ünvan dəyişə bilər, `*p` yazıla bilməz; `int* const q`: ünvan sabitdir, `*q` yazıla bilər; `constexpr`: compile-time dəyər."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: dəyəri ötür\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "int reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  reading = 600; // mümkündür: obyektin özü const deyil\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 700;\n  Serial.println(reading);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "`const int*`-ı oxu icazəsi olan, yazı icazəsi olmayan baxış kimi düşün. Bu, başqa qeyri-const göstəricinin obyektin dəyərini dəyişməsinə mane olmur; yalnız həmin çıxış yolundan yazmağı qadağan edir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: obyektə çıxış ver\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "constexpr uint8_t sampleCount = 4;\nint reading = 512;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  for (uint8_t i = 0; i < sampleCount; ++i) {\n    Serial.println(*fixedReadOnly);\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Hər tipdə ulduzun sağ və solundakı `const`-u ayrıca oxu. Sensor dəyəri runtime-da dəyişirsə, onu `constexpr` elan etmə; `constexpr` yalnız compile-time sabit üçün uyğundur.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Həqiqətən `const` elan edilmiş obyektə `const_cast` ilə yazmaq müəyyən edilməmiş davranış yaradır. Obyekt əvvəlcə dəyişən olubsa, const-qualified çıxışdan kənar dəyişiklik mümkündür; `const` özü yaddaşı read-only etmir."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "`const int* p` və `int* const q` üçün hansının ünvanını dəyişə, hansının hədəf dəyərini dəyişə bilərsən? Hər deklarasiyada ulduzun sağındakı hissəni oxu."
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "Həqiqətən `const` elan edilmiş obyektə `const_cast` ilə yazmaq müəyyən edilməmiş davranış yaradır. Obyekt əvvəlcə dəyişən olubsa, const-qualified çıxışdan kənar dəyişiklik mümkündür; `const` özü yaddaşı read-only etmir."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. `const`-un `*`-ın hansı tərəfində olduğunu yoxla.\n2. Const göstərici ilə göstərici-const anlayışlarını ayır.\n3. Runtime sensor ölçməsini `constexpr` etmə.\n4. Həqiqətən const olan obyekti cast edib dəyişdirmə.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Göstərici-const — Ünvanı dəyişdirilə bilməyən, lakin const olmayan hədəfə yazan göstərici.\nConst göstərici — Const-qualified çıxış yolu ilə hədəf dəyərin dəyişdirilməsini qadağan edən göstərici.\nconstexpr — Compile-time sabit ifadə ilə başlanmalı olan dəyişən və ya funksiya kvalifikatoru.\n"
     }
   ],
   "testId": "embedded_test_cpp_const_pointer_az",
   "requires_visual": true,
-  "visual_description": "Bir dəyişə bilən int və ona işarə edən göstərici göstərin; const int*, int* const və const int* const üçün hansı əməliyyatın məhdudlaşdığını müqayisə edin.",
-  "firstUseTerms": []
+  "visual_description": "`const int* p`: ünvan dəyişə bilər, `*p` yazıla bilməz; `int* const q`: ünvan sabitdir, `*q` yazıla bilər; `constexpr`: compile-time dəyər.",
+  "firstUseTerms": [
+    "embedded-const-pointer",
+    "embedded-pointer-to-const",
+    "embedded-constexpr"
+  ]
 }

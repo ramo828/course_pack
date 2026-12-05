@@ -5,208 +5,92 @@
   "testId": null,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
-    "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+    "https://doc.rust-lang.org/rust-by-example/scope/move.html"
   ],
   "estimatedMinutes": 24,
   "spans": [
     {
       "type": "detail",
-      "title": "Əvvəlki bölmədən keçid",
-      "text": "Əvvəlki bölmədə “Rust-a giriş” mövzusunu öyrəndik. İndi “Rust əsasları” mövzusuna keçirik, çünki bu bölmə əvvəlki anlayışları yeni tətbiqdə birləşdirir."
-    },
-    {
-      "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
-      "size": 22,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsin məqsədi “Ownership və köçürmə” anlayışını praktik vəziyyətdə tətbiq etməyi öyrənməkdir. Əsas nəticə: String kimi `Copy` olmayan dəyərlər köçürülür; integer kimi `Copy` tiplər isə surətlənir. Heap-də yerləşmək təkbaşına bu davranışı müəyyən etmir. Real layihədə bu göstərişə əməl edin: Move-dan sonra əvvəlki dəyişən həmin dəyərə sahib olmur; kompilyator bunu yoxlayır.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SUAL: Bu nümunənin nəticəsi nə olacaq? Əvvəlcə özün təxmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_rust_ownership_az.png",
-      "alt": "Ownership və move",
-      "caption": "Ownership və move",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "title": "Səhnə",
+      "text": "Log sətri heap-də yerləşən `String`-də saxlanılır və köməkçi funksiyaya ötürülür. Çağıran və funksiya sətri səssizcə azad edə bilsəydi, təmizləməyə kimin cavabdeh olduğu bilinməzdi. Rust sahiblik qərarını çağırışda görünən edir."
     },
     {
       "type": "detail",
-      "title": "Rust-un sabit buraxılışı",
-      "text": "Rust 1.0 15 may 2015-ci ildə buraxıldı. Rəsmi elan sabit dil və kitabxana API-lərini vurğulayırdı; bu, ownership və borrow yoxlamalarının təhlükəsiz sistem proqramlaşdırması üçün uzunmüddətli müqavilə kimi təqdim olunmasına imkan verdi. Mənbə: https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() {\n    let first = String::from(\"Rust\");\n    let second = first;\n    println!(\"{second}\");\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Rust\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "ƏSAS İZAH\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Rust hər dəyər üçün sahib müəyyən edir; sahib scope-dan çıxanda resurs azad edilir. Bəzi tiplər move olur, Copy tipləri isə ucuz dəyər nüsxəsi kimi köçürülür.\n\nOwnership qaydası: hər dəyərin bir sahibi var; sahib scope-dan çıxanda resurs buraxılır. `let second = first` kimi String köçürüləndə `first` artıq istifadə edilmir. `Copy` tiplər (məsələn, i32) köçürülmək əvəzinə kopyalanır. Bu compile-time qaydadır və garbage collector tələb etmir.\n\nOwnership müəyyən edir ki, `Copy` olmayan dəyərə hansı binding sahibdir və resursu kim azad edir. `String` kimi `Copy` olmayan dəyərin təyini onu köçürür; integer kimi `Copy` tiplər surətlənə bilər. Dəyərin heap-də yerləşməsi təkbaşına köçürmə və ya surətlənmə qərarını vermir. `clone()` dəstəkləndikdə ayrıca nüsxəni açıq şəkildə yaradır.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "VACİB SƏTRLƏRİN İZAHI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod sətri: `let second = first;`\nNə edir: String kimi `Copy` olmayan dəyərlər köçürülür; integer kimi `Copy` tiplər isə surətlənir. Heap-də yerləşmək təkbaşına bu davranışı müəyyən etmir.\nNiyə seçilib: Move-dan sonra əvvəlki dəyişən həmin dəyərə sahib olmur; kompilyator bunu yoxlayır.\nBuraxılsa və ya dəyişdirilsə: Ownership yaddaşın əl ilə idarəsini əvəz edən dil qaydalarıdır; garbage collector istifadə etmir.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Yayğın səhv",
-      "text": "Bu qaydanı tətbiq etmədən əvvəl yoxlamanı buraxmaq: Move-dan sonra əvvəlki dəyişən həmin dəyərə sahib olmur; kompilyator bunu yoxlayır."
-    },
-    {
-      "type": "text",
-      "text": "YADDA SAXLA\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "String kimi `Copy` olmayan dəyərlər köçürülür; integer kimi `Copy` tiplər isə surətlənir. Heap-də yerləşmək təkbaşına bu davranışı müəyyən etmir.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Vacib ipucu",
-      "text": "Move-dan sonra əvvəlki dəyişən həmin dəyərə sahib olmur; kompilyator bunu yoxlayır."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ PRAKTİK NÜMUNƏ\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() { let original = String::from(\"move\"); let owned = original; println!(\"{owned}\"); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ NÜMUNƏNİN NƏTİCƏSİ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "move\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Vacib detal",
-      "text": "Ownership yaddaşın əl ilə idarəsini əvəz edən dil qaydalarıdır; garbage collector istifadə etmir."
-    },
-    {
-      "type": "warning",
-      "title": "Xəbərdarlıq",
-      "text": "Kod nümunələri fokuslanmış hissələrdir; seçilmiş toolchain və target-də compile/test edin, çünki API və diaqnostika versiyaya görə dəyişə bilər."
+      "title": "Mental model",
+      "text": "`Copy` olmayan dəyərin bir sahibi olur. `String` mənimsədiləndə sahibliyi köçürülür və köhnə ad istifadəyə bağlanır; beləliklə eyni ayırmanı iki sahibin azad etməsi mümkün olmur. `&T` oxumaq üçün, `&mut T` isə müstəsna yazma girişi verir. Sahib bütün istinadlardan uzunömürlü olmalıdır. Ömür istinadın etibarlı qaldığı hissədir; annotasiya yaddaşı uzatmır, istinadların əlaqəsini göstərir. Sadə hallarda müddəti kompilyator özü çıxarır."
     },
     {
       "type": "diagram",
-      "id": "rust_ownership",
-      "caption": "Dəyərin sahibi, borcalan və istifadə edən kod arasındakı əlaqə Rust-da compile zamanı yoxlanılır.",
-      "alt": "Dəyərin sahibi, borcalan və istifadə edən kod arasındakı əlaqə Rust-da compile zamanı yoxlanılır."
+      "id": "vitrine_rust_005_rust_ownership",
+      "caption": "first String-ə sahibdir → köçürmə → second sahibdir → &log görünüş borc verir → sahib scope-dan çıxıb buferi azad edir",
+      "alt": "first String-ə sahibdir → köçürmə → second sahibdir → &log görünüş borc verir → sahib scope-dan çıxıb buferi azad edir"
     },
     {
       "type": "text",
-      "text": "ÖZÜNÜ YOXLA\n",
-      "size": 20,
+      "text": "1-ci mərhələ · Sadə başlanğıc\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Sual: “Ownership və köçürmə” mövzusunda hansı fikir əsas qaydanı düzgün ifadə edir?\n",
-      "size": 16,
+      "text": "Kompilyator son sətri E0382 kimi xəta ilə rədd edir: `first` köçürülüb. Artıq sətir buferinin sahibi `second`-dir; `first`-dən istifadə yox olmuş yaddaşa girişə və ya ikiqat azad etməyə səbəb ola bilərdi.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let first = String::from(\"sensor log\");\n    let second = first;\n    println!(\"{first}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "2-ci mərhələ · Təhlükəsiz və genişləndirilmiş həll\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Cavab: String kimi `Copy` olmayan dəyərlər köçürülür; integer kimi `Copy` tiplər isə surətlənir. Heap-də yerləşmək təkbaşına bu davranışı müəyyən etmir.\n\n",
-      "size": 16
+      "text": "Köməkçi `&str` qəbul edir; çağıran sahibliyi vermir, yalnız baxış borc verir. Funksiya bitəndən sonra `log` işlək qalır. Dəyişiklik lazımdırsa, bir `&mut String` ötürün və eyni anda aktiv oxuma istinadlarını saxlamayın.\n\n"
     },
     {
-      "type": "image",
-      "path": "images/course_story_rust_az.png",
-      "alt": "RUST kursunun tarixi və məqsədi",
-      "caption": "RUST kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "code",
+      "language": "rust",
+      "code": "fn inspect(text: &str) {\n    println!(\"{} ({} bytes)\", text, text.len());\n}\n\nfn main() {\n    let log = String::from(\"sensor log\");\n    inspect(&log);\n    println!(\"{log}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Sərhəd halı və tipik səhv",
+      "text": "`String`-i klonlamaq ayrıca yaddaş ayırır və xərc yaradır; hər köçürmənin avtomatik həlli deyil. İstinad sahibindən uzun yaşaya bilməz, `&mut` isə istifadə zamanı yeganə olmalıdır."
+    },
+    {
+      "type": "tip",
+      "title": "Sən yoxla",
+      "text": "İlk proqramı iki yoldan biri ilə düzəldin: `second`-i çap edin və ya köçürmədən əvvəl `first`-dən borc götürün. Sonra ikinci `&log` əlavə edib iki oxu istinadının niyə mümkün olduğunu izah edin."
     },
     {
       "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `ownership (sahiblik)` — Rust-da dəyərin kimə məxsus olduğunu və sahiblik bitəndə resursun nə vaxt azad ediləcəyini müəyyən edən qaydalar. Bu dərsdə: “Ownership və köçürmə” nümunəsindəki `let owner = String::from(\"data\");` sətri `ownership (sahiblik)` termininin kodda rolunu göstərir. Nümunə:`let owner = String::from(\"data\");`.\n- `Köçürmə (move)` — Dəyərin sahibliyini yeni dəyişənə ötürür. Bu dərsdə: “Ownership və köçürmə” nümunəsindəki `let moved = owner;` sətri `Köçürmə (move)` termininin kodda rolunu göstərir. Nümunə:`let moved = owner;`.\n",
-      "size": 16
+      "text": "1. `Copy` olmayan hər dəyərin bir sahibi var.\n2. Köçürmə sahib olan adı dəyişir.\n3. Sahibliyi vermədən oxumaq üçün borc götürün.\n4. Yazmaq üçün bir müstəsna `&mut` istifadə edin.\n5. İstinad sahibindən uzun yaşamamalıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən terminlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Move` `Copy` olmayan dəyərin sahibliyini köçürür; `borrow` sahiblik almadan müvəqqəti giriş verir; ömür istinadın hansı müddətdə etibarlı qaldığını bildirir.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Əlavə edin: stack/heap və yaddaş ömrünü, sahiblik və ya məlumat axınını göstərən yaddaş diaqramı.",
+  "visual_description": "String dəyərinin tək sahibi, qısa müddətli borc götürmə və sahib scope-dan çıxanda yaddaşın azad edilməsi.",
   "firstUseTerms": [
     "ownership",
-    "move"
+    "move",
+    "borrowing",
+    "lifetime"
   ]
 }

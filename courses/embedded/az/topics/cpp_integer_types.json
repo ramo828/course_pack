@@ -1,65 +1,104 @@
 {
   "id": "embedded_cpp_integer_types_az",
-  "title": "byte, int, uint8_t və sabit ölçülü tiplər",
+  "title": "Tam ədədlər: byte, int və sabit enli tiplər",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/types/integer.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/types/size_t.html",
+    "https://docs.arduino.cc/language-reference/en/variables/data-types/byte/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`byte` Arduino-da 0–255 aralığında 8-bit unsigned dəyər üçün alias-dır; `uint8_t` dəqiq 8-bit tipdir. `int` lövhəyə görə ölçü dəyişir: klassik UNO-da çox vaxt 16-bit, ESP32-də 32-bit. Protokol və registrlər üçün `uint8_t`, böyük sayğac üçün `uint32_t`, massiv ölçüsü/indeksi üçün `size_t` seçin.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <stdint.h>\n\nbyte kitValue = 255;\nuint8_t protocolByte = 42;\nint boardInteger = -10;\nuint32_t uptimeMs = 0;\nsize_t itemCount = 3;\nbool enabled = true;",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Vacib qeyd",
-      "text": "Unsigned tip mənfi ədədi saxlamır; həddən artıq artım dövr edir. `float` dəqiqliyi və ADC diapazonu platformadan asılıdır. Dəyər aralığını və `sizeof(type)` nəticəsini yoxlayın."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Əsas mərhələlər: byte, int, uint8_t və sabit ölçülü tiplər",
-      "nodes": [
-        "Bitlər",
-        "Sabit en",
-        "Dəyər aralığı",
-        "Ədədi dəyər"
-      ],
-      "alt": "Əsas mərhələlər: byte, int, uint8_t və sabit ölçülü tiplər"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Səhnə: Tam ədədlər: byte, int və sabit enli tiplər\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "Sensor paketi bəzən 255 bayta çatır, amma növbəti bayt əlavə ediləndə ölçü gözlənilmədən sıfırlanır. Problemin səbəbi dəyişənin adı deyil, onun neçə bit saxlaması və həmin diapazon dolanda nə baş verməsidir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "Tam ədəd tipini sabit sayda xanadan ibarət sayğac kimi düşün. `uint8_t` səkkiz bitdir və 0–255 aralığını saxlayır; artırıldıqda 255-dən sonra modul 256 ilə 0-a qayıdır. `int`-in dəqiq eni lövhənin alət zəncirindən asılıdır. `size_t` obyekt ölçüsü və massiv indeksləri üçündür."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_integer_types_mental_model_az",
+      "caption": "uint8_t: 0 … 255 → +1 → 0; daha böyük sayğac: uint16_t; massiv ölçüsü/indeksi: size_t.",
+      "alt": "uint8_t: 0 … 255 → +1 → 0; daha böyük sayğac: uint16_t; massiv ölçüsü/indeksi: size_t."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: eni müşahidə et\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n\nvoid setup() {\n  Serial.begin(9600);\n  uint8_t packetLength = 255;\n  ++packetLength;\n  Serial.println(static_cast<unsigned int>(packetLength)); // 0: səkkiz bitlik wraparound\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Kiçik 8-bit sayğacda wraparound-u gör. Bu, dilin müəyyən etdiyi unsigned davranışdır, yaddaş xətası deyil; lakin 255-in üzərinə gələn baytları saymaq üçün bu tip uyğun olmaya bilər.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: diapazonu uyğunlaşdır\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n#include <stddef.h>\n\nconst uint8_t payload[] = {0x10, 0x20, 0x30};\nconst size_t payloadSize = sizeof(payload) / sizeof(payload[0]);\n\nvoid setup() {\n  Serial.begin(9600);\n  uint16_t received = 255;\n  if (received < UINT16_MAX) {\n    ++received;\n  }\n  Serial.println(received);\n  for (size_t i = 0; i < payloadSize; ++i) {\n    Serial.println(static_cast<unsigned int>(payload[i]));\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Sayğac diapazonunu böyütmək üçün uyğun enli `uint16_t` seç və daşmanı yoxla. Massivin element sayını `size_t` ilə saxla, çünki o, həmin platformada obyekt ölçülərini ifadə etmək üçün nəzərdə tutulub.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Sərhəd dəyərini yoxlamadan signed ədədi unsigned tipə çevirmək mənfi dəyəri böyük müsbət rəqəmə çevirə bilər. Dəqiq enli `uintN_t` tipi platformada mövcud olmadıqda həmin tipi kitabxana təqdim etmir; alət zəncirini və datasheet-i yoxla."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "`uint8_t` dəyişəni 250-dən başlayır və səkkiz dəfə artırılır. Son qiymət nə olacaq? Cavabı 0–255 diapazonuna görə hesabla."
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "Sərhəd dəyərini yoxlamadan signed ədədi unsigned tipə çevirmək mənfi dəyəri böyük müsbət rəqəmə çevirə bilər. Dəqiq enli `uintN_t` tipi platformada mövcud olmadıqda həmin tipi kitabxana təqdim etmir; alət zəncirini və datasheet-i yoxla."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Protokol sahəsinə lazım olan minimum eni seç.\n2. `int`-in bütün lövhələrdə eyni olduğunu fərz etmə.\n3. Massiv ölçüsü və indeks üçün `size_t` istifadə et.\n4. Unsigned diapazon dolanda wraparound-u və signed çevirmələri nəzərə al.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Sabit enli tam ədəd tipi — Bit eni standartla dəqiq müəyyən edilən tam ədəd tipi, məsələn uint8_t və uint32_t.\nUnsigned wraparound — Unsigned tam ədəd maksimum qiyməti keçəndə sıfırdan davam edən modul arifmetikası.\nsize_t — Obyekt ölçüsünü və massiv indeksini ifadə edən platforma tipidir.\n"
     }
   ],
   "testId": "embedded_test_cpp_integer_types_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı.",
-  "firstUseTerms": []
+  "visual_description": "uint8_t: 0 … 255 → +1 → 0; daha böyük sayğac: uint16_t; massiv ölçüsü/indeksi: size_t.",
+  "firstUseTerms": [
+    "embedded-fixed-width-integer",
+    "embedded-unsigned-wraparound",
+    "embedded-size-t"
+  ]
 }

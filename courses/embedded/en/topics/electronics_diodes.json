@@ -2,56 +2,102 @@
   "id": "embedded_electronics_diodes_en",
   "title": "Diodes and LEDs: direction, types, and uses",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 16,
   "sources": [
     "https://learn.sparkfun.com/tutorials/diodes/all",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "A diode mainly allows current in one direction. An LED emits light; its longer lead is usually the anode and the shorter lead the cathode.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_diode_types",
-      "caption": "Diodes and LEDs: direction, types, and uses",
-      "alt": "Diodes and LEDs: direction, types, and uses"
-    },
-    {
-      "type": "text",
-      "text": "Use a series resistor with an LED. A diode's stripe usually marks the cathode; confirm the part's datasheet.\n",
-      "size": 16,
+      "text": "Scene: Diodes and LEDs: direction, current, and safe wiring\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "An indicator LED on a panel stays dark. Check its orientation first, then trace the complete current path. The goal is not only to recognize a diode symbol, but to see which components current crosses between the supply and ground.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "Think of a diode as a one-way valve, but not an ideal one: it has a forward voltage drop and blocks reverse current only within its rated limit. An LED emits light. A series resistor limits current; the LED does not regulate its own current to a safe value."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_diodes_mental_model_en",
+      "caption": "GPIO / +5 V → 330 Ω resistor → LED anode → LED cathode → GND; the resistor is in series with the LED.",
+      "alt": "GPIO / +5 V → 330 Ω resistor → LED anode → LED cathode → GND; the resistor is in series with the LED."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: build the path\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(250);\n  digitalWrite(ledPin, LOW);\n  delay(250);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Draw the source, resistor, and LED as one series path: GPIO → resistor → LED anode → LED cathode → GND. A through-hole LED's longer lead is often the anode, but the package marking and datasheet are more reliable.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: check limits and protection\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const float supplyV = 5.0;\nconst float ledDropV = 2.0;\nconst float targetCurrentA = 0.009;\n\nvoid setup() {\n  Serial.begin(9600);\n  const float resistorOhms =\n      (supplyV - ledDropV) / targetCurrentA;\n  Serial.println(resistorOhms); // about 333 ohms\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "For a 5 V source, 2 V LED drop, and 9 mA target, estimate R = (5 − 2) / 0.009 ≈ 333 Ω. A standard 330 Ω resistor is close; still check both the GPIO and LED current limits.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Exceeding a diode's reverse-voltage or current rating can damage it. Never connect an LED directly to a GPIO without a resistor; the board's pin-current limit may be lower than the LED's limit."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "With the same source and a 2 V LED drop, would replacing 330 Ω with 470 Ω increase or decrease current? Explain using I = V/R."
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "Exceeding a diode's reverse-voltage or current rating can damage it. Never connect an LED directly to a GPIO without a resistor; the board's pin-current limit may be lower than the LED's limit."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Check anode and cathode orientation.\n2. Use a series current-limiting resistor with an LED.\n3. Subtract the LED's forward drop from the supply when estimating resistance.\n4. Check the diode and board current/voltage limits in their documentation.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `diode` — A semiconductor component that mainly conducts in one direction; real diodes have forward drop and reverse limits. Used here: A diode mainly allows current in one direction. Example: “A diode mainly allows current in one direction.”.\n- `datasheet` — A manufacturer's document specifying a part's pinout, electrical characteristics, limits, test conditions, and thermal data. Used here: A developer checks a board’s pinout and electrical limits in the datasheet. Example: “ATmega328P datasheet -> electrical characteristics”.\n",
-      "size": 16
+      "text": "Forward voltage drop — The voltage across a diode while it conducts in the forward direction.\nReverse voltage — Voltage applied across a diode in the direction where it blocks current.\nCurrent-limiting resistor — A series resistor that keeps current through an LED near a safe target.\n"
     }
   ],
   "testId": "embedded_test_electronics_diodes_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
+  "visual_description": "GPIO / +5 V → 330 Ω resistor → LED anode → LED cathode → GND; the resistor is in series with the LED.",
   "firstUseTerms": [
-    "diode",
-    "datasheet"
+    "embedded-forward-voltage-drop",
+    "embedded-reverse-voltage",
+    "embedded-current-limiting-resistor"
   ]
 }

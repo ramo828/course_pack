@@ -9,8 +9,82 @@
     "https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Səhnə: sazlama və buraxılış yığımları\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Kiçik C proqramı sənin kompüterində işləyir, amma buraxılış yığımı xətanı gizlədir və sazlanması çətindir. Kompilyator xəbərdarlıqlarını optimallaşdırmadan ayır, Debug və Release seçimlərini məqsədli saxla.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "Bayraq yığım qərarını dəyişir: `-std` dil versiyasını seçir, xəbərdarlıq bayraqları diaqnostika istəyir, `-g` sazlama məlumatını saxlayır, `-O` isə optimallaşdırma səviyyəsini seçir. Bayraqlar kompilyasiyaya təsir edir, C mənbəyinin mənasını öz-özünə dəyişmir."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: xəbərdarlıq və sazlama məlumatı\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -O0 -g main.c -o app-debug\n./app-debug",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Əvvəl ciddi və asan sazlanan yığım et. Xəbərdarlıqlar şübhəli kodu göstərir; `-O0 -g` addım-addım baxışı asanlaşdırır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: sınaqdan keçmiş buraxılış yığımı\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app-release\n./app-release\n\n# MSVC uses different option spellings:\ncl /std:c17 /W4 /O2 main.c",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Testlər keçəndən sonra Release yığımında `-O2` istifadə et. MSVC fərqli seçim yazılışlarından istifadə edir; GCC/Clang bayraqlarını Visual Studio əmrinə köçürmə.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Optimallaşdırma düzgünlüyü düzəltmir və sazlamanı çətinləşdirə bilər. CMake-də `CMAKE_BUILD_TYPE` Makefiles/Ninja kimi tək-konfiqurasiyalı generatorlar üçündür; çox-konfiqurasiyalı generator Debug/Release-i yığım zamanı seçir."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "Debug əmrindən `-Wall` bayrağını sil və istifadə olunmayan dəyişən əlavə et. Xəbərdarlığı hansı yığımda görmək asandır? Sonra `-O2`-nin niyə testləri əvəz etmədiyini izah et."
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "Optimallaşdırma düzgünlüyü düzəltmir və sazlamanı çətinləşdirə bilər. CMake-də `CMAKE_BUILD_TYPE` Makefiles/Ninja kimi tək-konfiqurasiyalı generatorlar üçündür; çox-konfiqurasiyalı generator Debug/Release-i yığım zamanı seçir."
+    },
+    {
+      "type": "diagram",
+      "id": "c_build_flags_az",
+      "caption": "Mənbə + standart + xəbərdarlıqlar + sazlama/optimallaşdırma seçimləri → kompilyator → Debug və ya Release proqramı.",
+      "alt": "Mənbə + standart + xəbərdarlıqlar + sazlama/optimallaşdırma seçimləri → kompilyator → Debug və ya Release proqramı."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. İstifadə olunan C standartını açıq seç.\n2. İnkişaf zamanı faydalı xəbərdarlıqları saxla.\n3. Debug yığımında sazlama məlumatı əlavə et.\n4. Test edilmiş Release yığımını optimallaşdır və seçimləri ayır.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_a6441ca461_az.png",
@@ -23,65 +97,18 @@
     },
     {
       "type": "text",
-      "text": "Dərsin məqsədi\n",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Kompilyator bayraqları C standartını, xəbərdarlıqları və optimallaşdırmanı seçir.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "İzah\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`-std=c17` C17-ni seçir. `-Wall -Wextra -Wpedantic` xəbərdarlıqlar verir. Sazlama üçün `-O0 -g`, Release üçün çox vaxt `-O2` istifadə edin.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Nümunə\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O0 -g main.c -o app\n./app\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app",
-      "showCopyButton": true
-    },
-    {
-      "type": "detail",
-      "title": "Vacib detal",
-      "text": "GCC/Clang bayraqları MSVC-dən fərqlidir. MSVC-də C17 üçün `/std:c17`, sazlama üçün `/W4 /Od /Zi`, Release üçün `/W4 /O2` istifadə edin."
-    },
-    {
-      "type": "tip",
-      "title": "Yadda saxla",
-      "text": "Debug və Release build-lərini ayrı saxlayın."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_az.png",
-      "alt": "C kursunun tarixi və məqsədi",
-      "caption": "C kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "Kompilyator bayrağı — Dil, diaqnostika, sazlama və ya yığım davranışını seçən əmr sətri seçimi.\nOptimallaşdırma səviyyəsi — İcra sürəti və ya proqram ölçüsünü yaxşılaşdırmağa yönələn çevirmələrin səviyyəsi.\nSazlama simvolları — Sazlayıcıya maşın əmrlərini mənbə kodu və dəyişənlərlə əlaqələndirməyə kömək edən metadata.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-compiler-flag",
+    "c-optimization-level",
+    "c-debug-symbols"
+  ]
 }

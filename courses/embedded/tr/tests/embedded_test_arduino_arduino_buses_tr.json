@@ -6,57 +6,57 @@
       "id": "arduino_arduino_buses_1",
       "topicId": "embedded_arduino_arduino_buses_tr",
       "type": "multiple_choice",
-      "prompt": "“I2C, SPI ve UART” konusunda hangi ifade temel kuralı doğru açıklar?",
+      "prompt": "Controller `Wire.beginTransmission(0x48)` çağırıyor ama yanıt alamıyor. Önce hangi denetim daha yararlıdır?",
       "options": [
-        "Derleme ve yükleme ayrı aşamalardır; kod derlense de port yanlış olabilir.",
-        "Arduino UNO pin haritasını başka MCU ailesine doğrudan uygulamayın.",
-        "Çevre birimleri ve pin eşlemesi kartın MCU'suna bağlıdır.",
-        "I2C aygıtları hatta adresle seçer."
+        "Bus adresini, SDA/SCL kablolarını, pull-up'ları ve gerilim uyumunu",
+        "Sketch'teki `delay(1000)` satırını",
+        "Serial Monitor penceresinin boyutunu",
+        "USB kablosunun rengini"
       ],
-      "answer": "I2C aygıtları hatta adresle seçer.",
-      "explanation": "I2C aygıtları hatta adresle seçer.\nAçıklama: UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur. Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir."
+      "answer": "Bus adresini, SDA/SCL kablolarını, pull-up'ları ve gerilim uyumunu",
+      "explanation": "Bus seviyesinde ACK yoksa önce fiziksel bağlantıyı ve adres uyumunu denetleyin. Programın derlenmesi kabloların ve lojik seviyelerin doğru olduğunu kanıtlamaz."
     },
     {
       "id": "arduino_arduino_buses_2",
       "topicId": "embedded_arduino_arduino_buses_tr",
       "type": "multiple_choice",
-      "prompt": "“I2C, SPI ve UART” yaklaşımını projeye uygularken hangi adım atılmalıdır?",
+      "prompt": "`Wire.endTransmission()` sıfır döndürdüğünde ne doğrulanır?",
       "options": [
-        "Ortak I2C hattında aynı adresli iki modül çakışabilir.",
-        "Arduino UNO pin haritasını başka MCU ailesine doğrudan uygulamayın.",
-        "Çevre birimleri ve pin eşlemesi kartın MCU'suna bağlıdır.",
-        "Kart ve port seçimini ayrı ayrı doğrulayın; kodun derlenmesi doğru karta yüklendiğini kanıtlamaz."
+        "Target adres/iletim aşamasına ACK verdi; sensör verisinin anlamı ayrıca doğrulanmalıdır",
+        "Her ölçüm kalibre edilmiştir",
+        "I2C hatları artık 5 V'tur",
+        "Bütün target'lar aynı adresi kullanır"
       ],
-      "answer": "Ortak I2C hattında aynı adresli iki modül çakışabilir.",
-      "explanation": "Ortak I2C hattında aynı adresli iki modül çakışabilir.\nAçıklama: UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur. Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir."
+      "answer": "Target adres/iletim aşamasına ACK verdi; sensör verisinin anlamı ayrıca doğrulanmalıdır",
+      "explanation": "ACK yalnızca o iletim aşamasında yanıt alındığını gösterir. Veri kaydını okumak, bayt sayısını kontrol etmek ve sensör değerinin beklenen aralıkta olduğunu doğrulamak ayrı adımlardır."
     },
     {
       "id": "arduino_arduino_buses_3",
       "topicId": "embedded_arduino_arduino_buses_tr",
       "type": "multiple_choice",
-      "prompt": "“I2C, SPI ve UART” örneğinde hangi uygulama ayrıntısı önemlidir?",
+      "prompt": "I2C, SPI ve UART arasındaki pratik farkı hangi açıklama doğru verir?",
       "options": [
-        "Arduino UNO pin haritasını başka MCU ailesine doğrudan uygulamayın.",
-        "UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur",
-        "Veri sayfası ve kart şeması pin gerilimi, akımı ve işlevlerini açıklar.",
-        "Çevre birimleri ve pin eşlemesi kartın MCU'suna bağlıdır."
+        "I2C adresli iki hat, SPI clock ve chip-select, UART ise eşleşen baud ile noktadan noktaya hatlar kullanır",
+        "Üçü de aynı iki telli adreslemeyi kullanır",
+        "UART her zaman controller'dan clock alır",
+        "SPI'da target seçmek için sinyal yoktur"
       ],
-      "answer": "UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur",
-      "explanation": "UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur\nAçıklama: UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur. Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir."
+      "answer": "I2C adresli iki hat, SPI clock ve chip-select, UART ise eşleşen baud ile noktadan noktaya hatlar kullanır",
+      "explanation": "İletişim seçimi kablo sayısı, hız, target sayısı ve zamanlama gereksinimine bağlıdır; pin adlarını kartın belgesiyle doğrulayın."
     },
     {
       "id": "arduino_arduino_buses_4",
       "topicId": "embedded_arduino_arduino_buses_tr",
       "type": "multiple_choice",
-      "prompt": "“I2C, SPI ve UART” uygulamasında hangi ek koşul veya sınırlama denetlenmelidir?",
+      "prompt": "3,3 V ESP32 hattını 5 V'a çeken bir I2C modülünü bağlamadan önce hangi güvenli adım atılmalıdır?",
       "options": [
-        "Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir.",
-        "Bilinmeyen kaynaktan sürücü indirmeyin ve MCU gerilim sınırını aşan çevre birimi bağlamayın.",
-        "Çevre birimleri ve pin eşlemesi kartın MCU'suna bağlıdır.",
-        "Arduino UNO pin haritasını başka MCU ailesine doğrudan uygulamayın."
+        "Pull-up gerilimini ve ESP32 pininin izin verilen seviyesini denetlemek",
+        "Daha uzun kablo seçmek",
+        "SDA ve SCL'yi birleştirmek",
+        "ACK gelene kadar pine 5 V vermek"
       ],
-      "answer": "Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir.",
-      "explanation": "Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir.\nAçıklama: UART noktadan noktaya seri bağlantı, I2C adresli iki telli hat, SPI ise clock ve chip-select kullanan hızlı bir veri yoludur. Pin ve elektrik düzeyleri kart belgesine göre seçilmelidir."
+      "answer": "Pull-up gerilimini ve ESP32 pininin izin verilen seviyesini denetlemek",
+      "explanation": "ESP32 GPIO'ları 5 V toleranslı olmayabilir. Pull-up direncinin hangi besleme hattına bağlı olduğunu ve iki aygıtın lojik seviyelerini şemadan kontrol edin; ortak GND tek başına yeterli değildir."
     }
   ]
 }

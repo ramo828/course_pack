@@ -1,172 +1,106 @@
 {
   "id": "embedded_arduino_arduino_gpio_ru",
-  "title": "Цифровые входы и выходы GPIO",
+  "title": "Входы и выходы GPIO: управление LED кнопкой",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_arduino_gpio_ru",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html"
   ],
-  "estimatedMinutes": 18,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Ситуация: Входы и выходы GPIO: управление LED кнопкой\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Цель урока — применить тему «Цифровые входы и выходы GPIO» в программе или устройстве. Основной принцип: INPUT_PULLUP включает внутреннюю подтяжку входа. В проекте следуйте рекомендации: Задайте входу кнопки устойчивый уровень, чтобы уменьшить ложные переключения.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "ВОПРОС: Что сделает этот пример? Сначала предположите результат.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР КОДА\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n}\nvoid loop() {\n  bool pressed = digitalRead(buttonPin) == LOW;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "ОЖИДАЕМЫЙ РЕЗУЛЬТАТ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Вывода нет; при `INPUT_PULLUP` нажатая кнопка даёт LOW на входе.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "ОСНОВНОЕ ОБЪЯСНЕНИЕ\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "pinMode задаёт направление, digitalRead/digitalWrite работают с логическим уровнем. Не оставляйте вход плавающим; используйте pull-up/down и учитывайте дребезг.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "РАЗБОР ВАЖНЫХ СТРОК\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Ключевая строка: `bool pressed = digitalRead(buttonPin) == LOW;`\nЧто она делает: INPUT_PULLUP включает внутреннюю подтяжку входа.\nЗачем она нужна: Задайте входу кнопки устойчивый уровень, чтобы уменьшить ложные переключения.\nЕсли пропустить или изменить: Уровни и пределы GPIO зависят от платы; не превышайте допустимый ток вывода.\n\n",
-      "size": 16
+      "text": "Кнопка на панели должна включать LED, но входной вывод может не иметь устойчивого уровня HIGH или LOW, если его ничто не задаёт. Определи электрический уровень входа и используй выход только для нагрузки в пределах его номиналов.\n\n"
     },
     {
       "type": "detail",
-      "title": "Типичная ошибка",
-      "text": "Уровни и пределы GPIO зависят от платы; не превышайте допустимый ток вывода."
-    },
-    {
-      "type": "text",
-      "text": "ЗАПОМНИТЕ\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "INPUT_PULLUP включает внутреннюю подтяжку входа.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Полезный совет",
-      "text": "Задайте входу кнопки устойчивый уровень, чтобы уменьшить ложные переключения."
-    },
-    {
-      "type": "text",
-      "text": "ВТОРОЙ ПРАКТИЧЕСКИЙ ПРИМЕР\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nconst int ledPin = LED_BUILTIN;\nvoid setup() { pinMode(buttonPin, INPUT_PULLUP); pinMode(ledPin, OUTPUT); }\nvoid loop() { digitalWrite(ledPin, digitalRead(buttonPin) == LOW); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "РЕЗУЛЬТАТ ВТОРОГО ПРИМЕРА\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "При нажатии кнопки LED загорается; подключение, вывод и полярность зависят от платы.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Важная деталь",
-      "text": "Не оставляйте вход плавающим; используйте pull-up/down и учитывайте дребезг."
-    },
-    {
-      "type": "warning",
-      "title": "Внимание",
-      "text": "Уровни и пределы GPIO зависят от платы; не превышайте допустимый ток вывода."
+      "title": "Ментальная модель",
+      "text": "Представь GPIO электрическим выводом с двумя режимами: INPUT измеряет напряжение и имеет высокое сопротивление; OUTPUT выдаёт HIGH или LOW. Неподключённый вход может плавать. INPUT_PULLUP удерживает его внутренним резистором в HIGH; нажатие кнопки, соединяющей вывод с GND, даёт LOW — активный низкий уровень."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Данные датчика обрабатываются в MCU и при необходимости передаются шлюзу и сетевому сервису.",
-      "alt": "Данные датчика обрабатываются в MCU и при необходимости передаются шлюзу и сетевому сервису."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "arduino_gpio_button_ru",
+      "caption": "INPUT_PULLUP удерживает вывод в HIGH; кнопка соединяет его с GND → LOW → pressed.",
+      "alt": "INPUT_PULLUP удерживает вывод в HIGH; кнопка соединяет его с GND → LOW → pressed."
     },
     {
       "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Этап 1: неопределённый вход\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(buttonPin, INPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == HIGH;\n  Serial.println(pressed);\n  // При разомкнутой кнопке вход может плавать.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Простой пример INPUT может работать при подключённой кнопке, но открытая кнопка не задаёт входу определённый путь. Электрические помехи меняют чтение и создают ложные нажатия.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: внутренний pull-up\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\nconst uint8_t ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Подключи кнопку между выводом и GND, затем выбери `INPUT_PULLUP`. В отпущенном состоянии читается HIGH, при нажатии — LOW. Имя `pressed` для условия LOW явно показывает активный низкий уровень.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Механические контакты кнопки могут дребезжать, поэтому каждый переход LOW/HIGH не обязательно означает отдельное нажатие. GPIO ESP32 обычно работают с 3,3 В, и многие модели не толерантны к 5 В; проверь пределы конкретной платы."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Если кнопка соединяет D2 с GND, что возвращает `digitalRead(buttonPin)` при нажатии — HIGH или LOW? Запиши условие включения LED."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Механические контакты кнопки могут дребезжать, поэтому каждый переход LOW/HIGH не обязательно означает отдельное нажатие. GPIO ESP32 обычно работают с 3,3 В, и многие модели не толерантны к 5 В; проверь пределы конкретной платы."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "1. Задавай кнопочному входу определённый уровень покоя.\n2. С INPUT_PULLUP нажатие означает LOW.\n3. Проверяй пределы напряжения и тока GPIO в документации платы.\n4. Обрабатывай дребезг отдельно от логического уровня.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "GPIO — Вывод общего назначения, который программа настраивает как вход или выход.\nВнутренний pull-up резистор — Резистор, удерживающий вход в заданном уровне HIGH при отпущенной кнопке.\nПлавающий вход — Цифровой вход, не подключённый к определённому уровню HIGH или LOW.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
-  "firstUseTerms": []
+  "visual_description": "INPUT_PULLUP удерживает вывод в HIGH; кнопка соединяет его с GND → LOW → pressed.",
+  "firstUseTerms": [
+    "embedded-gpio",
+    "embedded-internal-pull-up",
+    "embedded-floating-input"
+  ]
 }

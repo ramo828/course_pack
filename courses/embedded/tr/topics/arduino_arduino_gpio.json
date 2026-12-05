@@ -1,172 +1,106 @@
 {
   "id": "embedded_arduino_arduino_gpio_tr",
-  "title": "Dijital GPIO giriş ve çıkışı",
+  "title": "GPIO girişi ve çıkışı: düğmeyle LED kontrolü",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_arduino_gpio_tr",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html"
   ],
-  "estimatedMinutes": 18,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Sahne: GPIO girişi ve çıkışı: düğmeyle LED kontrolü\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dersin amacı “Dijital GPIO giriş ve çıkışı” kavramını gerçek bir durumda uygulamayı öğrenmektir. Temel sonuç: INPUT_PULLUP buton bırakıldığında dahili pull-up uygular. Gerçek projede şu öneriyi izleyin: Buton girişini sabit düzeye bağlamak sahte değişimleri azaltır.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SORU: Bu örneğin sonucu ne olacak? Önce kendin tahmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n}\nvoid loop() {\n  bool pressed = digitalRead(buttonPin) == LOW;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "INPUT_PULLUP kullanılırken düğmeye basıldığında giriş LOW okunur ve LED yanar.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "pinMode pin yönünü; digitalRead ve digitalWrite mantık düzeyini belirler. Giriş boşta kalmamalı; uygun pull-up/pull-down kullanın ve buton sıçramasını hesaba katın.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ÖNEMLİ SATIRLARIN AÇIKLAMASI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod satırı: `bool pressed = digitalRead(buttonPin) == LOW;`\nNe yapar: INPUT_PULLUP buton bırakıldığında dahili pull-up uygular.\nNeden seçildi: Buton girişini sabit düzeye bağlamak sahte değişimleri azaltır.\nAtlanır veya değiştirilirse: Mantık seviyesi ve GPIO sınırları karta bağlıdır; pine izin verilenden fazla akım vermeyin.\n\n",
-      "size": 16
+      "text": "Paneldeki düğme LED’i yakmalı; ancak giriş pinine hiçbir şey bağlanmadığında sabit HIGH veya LOW görülmeyebilir. Girişin elektrik seviyesini belirlemek ve çıkış pinini yalnızca uygun yük için kullanmak gerekir.\n\n"
     },
     {
       "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "Mantık seviyesi ve GPIO sınırları karta bağlıdır; pine izin verilenden fazla akım vermeyin."
-    },
-    {
-      "type": "text",
-      "text": "AKLINDA TUT\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "INPUT_PULLUP buton bırakıldığında dahili pull-up uygular.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Önemli ipucu",
-      "text": "Buton girişini sabit düzeye bağlamak sahte değişimleri azaltır."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ UYGULAMALI ÖRNEK\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nconst int ledPin = LED_BUILTIN;\nvoid setup() { pinMode(buttonPin, INPUT_PULLUP); pinMode(ledPin, OUTPUT); }\nvoid loop() { digitalWrite(ledPin, digitalRead(buttonPin) == LOW); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ ÖRNEĞİN SONUCU\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Düğmeye basıldığında LED yanar; bağlantı, pin ve LED polaritesi karta bağlıdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Önemli ayrıntı",
-      "text": "Giriş boşta kalmamalı; uygun pull-up/pull-down kullanın ve buton sıçramasını hesaba katın."
-    },
-    {
-      "type": "warning",
-      "title": "Uyarı",
-      "text": "Mantık seviyesi ve GPIO sınırları karta bağlıdır; pine izin verilenden fazla akım vermeyin."
+      "title": "Zihinsel model",
+      "text": "GPIO’yu iki modlu bir elektrik kapısı gibi düşün: INPUT gerilimi ölçer ve yüksek empedanslıdır; OUTPUT HIGH veya LOW üretir. Bağlantısız giriş tıpkı boşta kalan bir kablo gibi davranabilir. INPUT_PULLUP dahili dirençle boşta HIGH tutar; düğme GND’ye bağlandığında okuma LOW olur, yani mantık aktif düşüktür."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Sensör verisi MCU'da işlenir; gerektiğinde ağ geçidine ve ağ hizmetine iletilir.",
-      "alt": "Sensör verisi MCU'da işlenir; gerektiğinde ağ geçidine ve ağ hizmetine iletilir."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "arduino_gpio_button_tr",
+      "caption": "INPUT_PULLUP dahili dirençle pini HIGH tutar; düğmeye basılınca pin GND’ye çekilir → LOW → pressed.",
+      "alt": "INPUT_PULLUP dahili dirençle pini HIGH tutar; düğmeye basılınca pin GND’ye çekilir → LOW → pressed."
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Aşama 1: tanımsız giriş\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(buttonPin, INPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == HIGH;\n  Serial.println(pressed);\n  // Düğme açıkken giriş boşta kalabilir.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Basit INPUT örneği, düğme pine bağlandığında çalışabilir; ancak düğme açıkken girişin tanımlı bir elektrik yolu yoktur. Çevresel gürültü okumayı değiştirebilir ve rastgele basışlar görülebilir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: dahili pull-up\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\nconst uint8_t ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Düğmeyi pin ile GND arasına bağla ve `INPUT_PULLUP` seç. Düğme bırakıldığında HIGH, basıldığında LOW okunur. LOW koşulunu `pressed` adıyla belirtmek aktif-düşük mantığı kodda görünür kılar.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Düğme kontağı mekanik sıçrama oluşturabilir; her LOW/HIGH geçişi ayrı bir basış sayılmamalıdır. Ayrıca ESP32 GPIO’ları genellikle 3,3 V düzeyindedir ve birçok model 5 V toleranslı değildir; kartın pin sınırlarını denetle."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Düğme D2 ile GND arasındaysa basıldığında `digitalRead(buttonPin)` HIGH mı LOW mu döndürür? LED’i yakan koşulu yaz."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Düğme kontağı mekanik sıçrama oluşturabilir; her LOW/HIGH geçişi ayrı bir basış sayılmamalıdır. Ayrıca ESP32 GPIO’ları genellikle 3,3 V düzeyindedir ve birçok model 5 V toleranslı değildir; kartın pin sınırlarını denetle."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "1. Düğme girişine tanımlı bir boşta seviyesi ver.\n2. INPUT_PULLUP kullanırken basılı durum LOW’dur.\n3. GPIO gerilim ve akım sınırlarını kart veri sayfasından denetle.\n4. Düğme sıçramasını mantık seviyesinden ayrı ele al.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "GPIO — Yazılımla giriş veya çıkış olarak yapılandırılabilen genel amaçlı pin.\nDahili pull-up direnci — Düğme açıkken giriş pinini tanımlı HIGH seviyesinde tutan direnç.\nBoşta kalan giriş — Belirli bir HIGH/LOW kaynağına bağlı olmayan dijital giriş.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "visual_description": "INPUT_PULLUP dahili dirençle pini HIGH tutar; düğmeye basılınca pin GND’ye çekilir → LOW → pressed.",
+  "firstUseTerms": [
+    "embedded-gpio",
+    "embedded-internal-pull-up",
+    "embedded-floating-input"
+  ]
 }

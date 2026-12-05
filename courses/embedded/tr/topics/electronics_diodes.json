@@ -2,56 +2,102 @@
   "id": "embedded_electronics_diodes_tr",
   "title": "Diyot ve LED: yön, türler ve kullanım",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 16,
   "sources": [
     "https://learn.sparkfun.com/tutorials/diodes/all",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Diyot akımı çoğunlukla tek yönde geçirir. LED ışık yayan diyottur; uzun bacak genellikle anot, kısa bacak katottur.\n\n",
-      "size": 16
+      "text": "Sahne: Diyot ve LED: yön, akım ve güvenli bağlantı\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Paneldeki LED yanmıyor: önce yönünü, sonra akım yolunu denetlemelisin. Amaç yalnızca diyot simgesini tanımak değil; kaynaktan toprağa kadar akımın hangi parçalardan geçtiğini anlamak.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Diyotu tek yönlü bir vana gibi düşün, ama ideal vana sayma: ileri yönde gerilim düşümü vardır, ters yönde ise yalnızca belirli bir sınıra kadar akımı engeller. LED ışık yayan diyottur. Seri direnç akımı sınırlar; LED kendi başına akımı güvenli düzeyde tutmaz."
     },
     {
       "type": "diagram",
-      "id": "electronics_diode_types",
-      "caption": "Diyot ve LED: yön, türler ve kullanım",
-      "alt": "Diyot ve LED: yön, türler ve kullanım"
+      "id": "electronics_diodes_mental_model_tr",
+      "caption": "GPIO / +5 V → 330 Ω direnç → LED anodu → LED katodu → GND; direnç LED ile seri bağlıdır.",
+      "alt": "GPIO / +5 V → 330 Ω direnç → LED anodu → LED katodu → GND; direnç LED ile seri bağlıdır."
     },
     {
       "type": "text",
-      "text": "LED'i seri dirençle bağlayın. Diyottaki bant çoğunlukla katodu gösterir; kesin işareti veri sayfasından doğrulayın.\n",
-      "size": 16,
+      "text": "Aşama 1: devreyi kur\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(250);\n  digitalWrite(ledPin, LOW);\n  delay(250);\n}",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Önce kaynağı, direnci ve LED’i tek bir seri yol olarak çiz: GPIO → direnç → LED anodu → LED katodu → GND. Delikli LED’lerde uzun bacak çoğunlukla anot olsa da gövde işareti ve veri sayfası daha güvenilirdir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: sınırları ve korumayı denetle\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const float supplyV = 5.0;\nconst float ledDropV = 2.0;\nconst float targetCurrentA = 0.009;\n\nvoid setup() {\n  Serial.begin(9600);\n  const float resistorOhms =\n      (supplyV - ledDropV) / targetCurrentA;\n  Serial.println(resistorOhms); // yaklaşık 333 ohm\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "5 V kaynak, 2 V LED düşümü ve 9 mA hedef akım için yaklaşık direnç değerini hesapla: R = (5 − 2) / 0,009 ≈ 333 Ω. Standart 330 Ω seçilebilir; yine de GPIO ve LED akım sınırlarını denetle.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Diyotun ters gerilim veya akım sınırını aşmak parçayı bozabilir. LED’i dirençsiz GPIO’ya bağlama; kartın pin akım sınırı LED sınırından daha düşük olabilir."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Aynı kaynakta LED’in ileri gerilim düşümü 2 V kalırken 330 Ω yerine 470 Ω seçersen akım artar mı azalır mı? I = V/R ilişkisiyle açıkla."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Diyotun ters gerilim veya akım sınırını aşmak parçayı bozabilir. LED’i dirençsiz GPIO’ya bağlama; kartın pin akım sınırı LED sınırından daha düşük olabilir."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `diyot` — Akımı esas olarak tek yönde ileten yarı iletken bileşen; gerçek diyodun ileri düşümü ve ters sınırları vardır. Bu derste: Diyot akımı çoğunlukla tek yönde geçirir. Örnek: “Diyot akımı çoğunlukla tek yönde geçirir.”.\n- `datasheet (veri sayfası)` — Parçanın pinlerini, elektrik özelliklerini, sınırlarını, test koşullarını ve termal bilgilerini veren üretici belgesi. Bu derste: Tabloda kartın pinleri ve elektrik sınırları incelenir. Örnek: “ATmega328P datasheet -> electrical characteristics”.\n",
-      "size": 16
+      "text": "1. Anot ve katot yönünü denetle.\n2. LED için seri akım sınırlama direnci kullan.\n3. Hesapta LED’in ileri gerilim düşümünü kaynaktan çıkar.\n4. Veri sayfasında diyot ve kartın akım/gerilim sınırlarını denetle.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İleri gerilim düşümü — Diyot ileri yönde akım geçirirken uçlarında oluşan gerilim.\nTers gerilim — Diyotun akım geçirmediği yönde üzerine uygulanan gerilim.\nAkım sınırlama direnci — Seri bağlanarak LED akımını güvenli sınıra yakın tutan direnç.\n"
     }
   ],
   "testId": "embedded_test_electronics_diodes_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
+  "visual_description": "GPIO / +5 V → 330 Ω direnç → LED anodu → LED katodu → GND; direnç LED ile seri bağlıdır.",
   "firstUseTerms": [
-    "diode",
-    "datasheet"
+    "embedded-forward-voltage-drop",
+    "embedded-reverse-voltage",
+    "embedded-current-limiting-resistor"
   ]
 }

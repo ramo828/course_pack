@@ -1,164 +1,110 @@
 {
   "id": "cpp_functions_basics_az",
-  "title": "Funksiya yüklənməsi və istinad parametrləri",
+  "title": "Funksiyalar, yüklənmə və istinad parametrləri",
   "difficulty": "easy",
   "testId": null,
   "sources": [
     "https://en.cppreference.com/w/cpp/language/functions",
     "https://en.cppreference.com/w/cpp/language/overload_resolution",
-    "https://eel.is/c++draft/",
-    "https://www.stroustrup.com/bs_faq.html#history"
+    "https://eel.is/c++draft/dcl.fct.default",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rf-in"
   ],
-  "estimatedMinutes": 20,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "detail",
-      "title": "Əvvəlki bölmədən keçid",
-      "text": "Əvvəlki bölmədə “C++ əsasları” mövzusunu öyrəndik. İndi “Funksiyalar” mövzusuna keçirik, çünki funksiyalar əməliyyatları təkrar yazmadan istifadə etməyə imkan verir."
+      "title": "Səhnə",
+      "text": "Sensor hesabatı sahəni hesablayır və yeni maksimum göstəricini qeydə alır. Düsturları təkrar yazmaq düzəlişlərin fərqli olmasına səbəb ola bilər; funksiya əməliyyatın müqaviləsini müəyyən edir və çağırana təsiri aydın göstərir."
+    },
+    {
+      "type": "detail",
+      "title": "Düşüncə modeli",
+      "text": "Funksiya çağırışında arqumentlər parametrlərə ötürülür və nəticə qaytarılır. Eyni adlı funksiyalar arasından kompilyator arqument tipləri və çevirmələrə görə uyğun olanı seçir; susulan arqument üçün standart dəyər istifadə olunur. İstinad parametri çağıranın obyektinə bağlanır: `const T&` kopyalamadan oxumağa, `T&` isə dəyişməyə imkan verir."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_cpp_functions",
+      "caption": "arqument tipləri → overload seçimi → uyğun funksiya\nçağıranın obyekti ── istinad parametri ──→ görünən dəyişiklik",
+      "alt": "arqument tipləri → overload seçimi → uyğun funksiya\nçağıranın obyekti ── istinad parametri ──→ görünən dəyişiklik"
     },
     {
       "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
+      "text": "Mərhələ 1 · Əməliyyatı tipə görə seç\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə C++ funksiyalarının yüklənməsini, standart arqumentləri və istinad parametrlərini öyrənəcəksiniz.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "İZAH\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Funksiya parametr və qaytarılma tipləri ilə çağırış müqaviləsini müəyyən edir. Bu mexanizm fərqli parametr siyahılı funksiyalara eyni addan istifadə etməyə imkan verir; uyğun variant arqumentlərin tiplərinə əsasən seçilir. Standart arqument çağırışda buraxılmış parametrə qiymət verir. İstinad parametri vasitəsilə funksiya çağıranın obyektini dəyişə bilər.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Çıxışı təxmin edin.\n"
+      "text": "Əvvəl əlaqəli iki sahə əməliyyatını yaz. `area(3)` tam ədəd funksiyasına dəqiq uyğun gəlir, `area(3.0)` isə həqiqi ədəd variantını seçir. İkinci arqument verilmədikdə hündürlük üçün standart dəyər işlənir.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) { return width * height; }\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << '\\n';\n}",
+      "code": "#include <iostream>\n\nint area(int side) { return side * side; }\ndouble area(double width, double height = 1.0) {\n    return width * height;\n}\n\nint main() {\n    std::cout << area(3) << ' ' << area(3.0) << ' '\n              << area(3.0, 2.0) << '\\n';\n}",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "NƏTİCƏ\n",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "9 3",
+      "code": "9 3 6",
       "showCopyButton": false
     },
     {
       "type": "text",
-      "text": "Arqumentin tipi uyğun yüklənmiş funksiyanı seçir; istinad parametri çağıranın dəyərini dəyişir.\n\n"
-    },
-    {
-      "type": "diagram",
-      "id": "cpp_functions_basics_diagram",
-      "caption": "Arqument tipi → funksiya variantının seçimi → nəticə",
-      "alt": "Arqument tipi → funksiya variantının seçimi → nəticə"
-    },
-    {
-      "type": "detail",
-      "title": "Tez-tez edilən səhv",
-      "text": "`area(3)` tam ədədli funksiyanı, `area(3.0)` isə double variantını seçir. Standart arqument yalnız uyğun funksiya variantı müəyyən edildikdən sonra tətbiq olunur."
-    },
-    {
-      "type": "tip",
-      "title": "Yadda saxla",
-      "text": "Funksiya variantlarını bir-birindən aydın fərqləndirin və istinad parametrinin yan təsirini nəzərə alın."
+      "text": "Mərhələ 2 · Dəyişikliyi açıq göstər\n",
+      "bold": true
     },
     {
       "type": "text",
-      "text": "İKİNCİ NÜMUNƏ\n",
-      "bold": true
+      "text": "İndi yalnız oxunan girişlə dəyişdirilən nəticəni funksiya imzasında ayır. `reading` `const int&` ilə oxunur; `peak` isə `int&` vasitəsilə çağıranın dəyişəninə bağlanır və kopya əvəzinə həmin dəyəri yeniləyir.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n\nvoid increment(int& value) { ++value; }\n\nint main() {\n    int value = 7;\n    increment(value);\n    std::cout << value << '\\n';\n}",
+      "code": "#include <iostream>\n\nvoid record_peak(const int& reading, int& peak) {\n    if (reading > peak) {\n        peak = reading;\n    }\n}\n\nint main() {\n    int peak = 18;\n    const int reading = 21;\n    record_peak(reading, peak);\n    std::cout << peak << '\\n';\n}",
       "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "NƏTİCƏ\n",
-      "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "8",
+      "code": "21",
       "showCopyButton": false
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik qeydi",
-      "text": "Dəyişdirilməyən böyük obyektləri `const` istinadla qəbul edin; dəyişiklik nəzərdə tutulursa istinadı açıq göstərin. Funksiya daxilində lokal obyektə istinad qaytarmayın."
+      "title": "Kənar hal və yayğın səhv",
+      "text": "`int&` dəyişdirilə bilən lvalue-a bağlanmalıdır; buna görə `record_peak(reading, 0)` ikinci parametr üçün yanlışdır. Funksiyadan yerli dəyişənə istinad qaytarma: funksiya bitəndə həmin obyekt silinir. Kiçik skalyar girişlərdə dəyər üzrə ötürmə adətən daha sadədir."
+    },
+    {
+      "type": "tip",
+      "title": "Sən yoxla",
+      "text": "Kompilyasiyadan əvvəl `area` çağırışlarının üç nəticəsini təxmin et. Sonra `peak` parametrini dəyər üzrə ötür: ekranda çağıranın dəyişəni yenə dəyişəcəkmi? Cavabı imzaya əsasən izah et."
     },
     {
       "type": "text",
-      "text": "XÜLASƏ\nYükləməni eyni əməliyyatın uyğun variantları üçün işlədin. İstinad parametri çağıranın vəziyyətini dəyişə bilər; bu yan təsiri API-də aydın göstərin.\n"
-    },
-    {
-      "type": "text",
-      "text": "QURMA ƏMRİ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic functions.cpp -o functions && ./functions",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "`inline` kiçik funksiya tərifinin header-da bir neçə mənbə faylından görünməsinə imkan verir. Bu, kompilyatora çağırışı mütləq inline etməyi əmr etmir; əsasən header-da ODR baxımından təhlükəsiz tərif üçündür.\n"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "inline int twice(int value) { return 2 * value; }\n",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_cpp_az.png",
-      "alt": "CPP kursunun tarixi və məqsədi",
-      "caption": "CPP kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Praktik qaydalar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `C++ funksiya yüklənməsi` — Eyni addan fərqli parametr siyahıları olan funksiyalar üçün istifadə etmə mexanizmi. Bu dərsdə: “Funksiya yüklənməsi və istinad parametrləri” nümunəsindəki `int area(int); double area(double);` sətri `C++ funksiya yüklənməsi` termininin kodda rolunu göstərir. Nümunə:`int area(int); double area(double);`.\n- `inline funksiya` — Kiçik funksiya tərifinin header-da bir neçə translation unit-də görünməsinə imkan verir; kompilyatora çağırışı inline etməyi məcbur etmir. Bu dərsdə: “Funksiya yüklənməsi və istinad parametrləri” nümunəsindəki `inline int twice(int n) { return 2 * n; }` sətri `inline funksiya` termininin kodda rolunu göstərir. Nümunə:`inline int twice(int n) { return 2 * n; }`.\n- `standart arqument` — Çağıran arqument verməyəndə parametr üçün əvvəlcədən təyin edilmiş dəyərdən istifadə edir. Bu dərsdə: Bu dərsdə C++ funksiyalarının yüklənməsini, standart arqumentləri və istinad parametrlərini öyrənəcəksiniz. Nümunə: “Bu dərsdə C++ funksiyalarının yüklənməsini, standart arqumentləri və istinad parametrlərini öyrənəcəksiniz.”.\n- `C++ istinadı` — Mövcud obyektin başqa adı; göstəricidən fərqli olaraq yaradılarkən obyektə bağlanmalıdır. Bu dərsdə: “Funksiya yüklənməsi və istinad parametrləri” nümunəsindəki `int& ref = value;` sətri `C++ istinadı` termininin kodda rolunu göstərir. Nümunə:`int& ref = value;`.\n",
-      "size": 16
+      "text": "1. Yüklənmiş funksiyalar əlaqəli əməliyyatlar üçün aydın seçim yaratmalıdır.\n2. Standart arqument ayrıca overload deyil.\n3. Böyük, yalnız oxunan obyekt üçün `const T&` seç.\n4. `T&` yalnız çağıranın obyektini dəyişmək istəyəndə işlət.\n5. Yerli obyektə istinad qaytarma.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən anlayışlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Funksiya yüklənməsi` — Fərqli parametr siyahıları olan eyni adlı funksiyalardır. Arqument tipi sahə hesablamasının uyğun variantını seçir. Nümunə: `int area(int); double area(double, double = 1.0);`.\n`Yüklənmənin həlli` — Kompilyator uyğun funksiyaları müqayisə edib ən yaxşı çağırış variantını seçir. `area(3)` çevirmə tələb etməyən tam ədəd variantını seçir. Nümunə: `area(3)`.\n`Standart arqument` — Çağıran uyğun arqumenti ötürmədikdə istifadə edilən dəyərdir. İkinci parametr buraxıldıqda hündürlük 1.0 olur. Nümunə: `area(3.0)`.\n`İstinad parametri` — Ayrı kopya əvəzinə çağıranın mövcud obyektinə bağlanan parametrdir. `peak` `int&` ilə ötürüldüyünə görə çağıran kodda dəyişir. Nümunə: `void update(int& value)`.\n`Const istinad parametri` — Kopyalamadan oxumağa imkan verən, parametr vasitəsilə dəyişikliyi qadağan edən istinaddır. `record_peak` daxilində sensor göstəricisi yalnız oxunur. Nümunə: `const int& reading`.\n"
     }
   ],
   "firstUseTerms": [
     "cpp-function-overload",
-    "cpp-inline",
+    "cpp-overload-resolution",
     "cpp-default-argument",
-    "reference-cpp"
+    "cpp-reference-parameter",
+    "cpp-const-reference-parameter"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "arqument tipləri → overload seçimi → uyğun funksiya\nçağıranın obyekti ── istinad parametri ──→ görünən dəyişiklik"
 }

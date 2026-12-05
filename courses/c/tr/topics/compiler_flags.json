@@ -9,8 +9,82 @@
     "https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Sahne: hata ayıklama ve sürüm derlemeleri\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Küçük C programı yerelde çalışıyor, ancak Release derlemesi hatayı gizliyor ve hata ayıklamayı zorlaştırıyor. Derleyici tanılamalarını optimizasyondan ayır; Debug ve Release ayarlarını bilinçli seç.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Bir derleyici seçeneği derleme kararını değiştirir: `-std` dil sürümünü seçer, uyarı seçenekleri tanılama ister, `-g` hata ayıklama bilgisini saklar, `-O` optimizasyon düzeyini seçer. Bunlar derlemeyi etkiler; tek başına C kaynağının anlamını değiştirmez."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: tanılama ve hata ayıklama bilgisini koru\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -O0 -g main.c -o app-debug\n./app-debug",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Önce sıkı ve hata ayıklaması kolay bir derleme yap. Uyarılar şüpheli kodu gösterir; `-O0 -g` adım adım incelemeyi kolaylaştırır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: test edilmiş sürümü derle\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app-release\n./app-release\n\n# MSVC uses different option spellings:\ncl /std:c17 /W4 /O2 main.c",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Testler geçtikten sonra Release derlemesinde `-O2` kullan. MSVC farklı seçenek yazımları kullanır; GCC/Clang seçeneklerini Visual Studio komutuna kopyalama.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Optimizasyon doğruluk hatasını düzeltmez ve hata ayıklamayı zorlaştırabilir. CMake’de `CMAKE_BUILD_TYPE`, Makefiles/Ninja gibi tek yapılandırmalı üreteçlere uygulanır; çok yapılandırmalı üreteç Debug veya Release’i derleme sırasında seçer."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Debug komutundan `-Wall` seçeneğini kaldırıp kullanılmayan bir değişken ekle. Uyarıyı hangi derlemede fark etmek kolay? `-O2` neden testlerin yerini tutmaz, açıkla."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Optimizasyon doğruluk hatasını düzeltmez ve hata ayıklamayı zorlaştırabilir. CMake’de `CMAKE_BUILD_TYPE`, Makefiles/Ninja gibi tek yapılandırmalı üreteçlere uygulanır; çok yapılandırmalı üreteç Debug veya Release’i derleme sırasında seçer."
+    },
+    {
+      "type": "diagram",
+      "id": "c_build_flags_tr",
+      "caption": "Kaynak + standart + uyarılar + hata ayıklama/optimizasyon seçimleri → derleyici → Debug veya Release çalıştırılabilir dosyası.",
+      "alt": "Kaynak + standart + uyarılar + hata ayıklama/optimizasyon seçimleri → derleyici → Debug veya Release çalıştırılabilir dosyası."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Kullanılan C standardını açıkça seç.\n2. Geliştirme sırasında yararlı uyarıları açık tut.\n3. Debug derlemesine hata ayıklama bilgisi ekle.\n4. Test edilmiş Release derlemesini optimize et ve ayarları ayır.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_a6441ca461_tr.png",
@@ -23,65 +97,18 @@
     },
     {
       "type": "text",
-      "text": "Dersin amacı\n",
+      "text": "İlk kez geçen terim ve komutlar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Derleyici bayrakları C standardını, uyarıları ve optimizasyonu seçer.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Açıklama\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`-std=c17` C17’yi seçer. `-Wall -Wextra -Wpedantic` uyarıları açar. Hata ayıklamak için `-O0 -g`, Release için genellikle `-O2` kullanın.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Örnek\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic -O0 -g main.c -o app\n./app\n\ngcc -std=c17 -Wall -Wextra -Wpedantic -O2 main.c -o app",
-      "showCopyButton": true
-    },
-    {
-      "type": "detail",
-      "title": "Önemli ayrıntı",
-      "text": "GCC/Clang bayrakları MSVC’den farklıdır. MSVC’de C17 için `/std:c17`, hata ayıklamak için `/W4 /Od /Zi`, Release için `/W4 /O2` kullanın."
-    },
-    {
-      "type": "tip",
-      "title": "Aklında tut",
-      "text": "Debug ve Release derlemelerini ayrı tutun."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_tr.png",
-      "alt": "C kursunun tarihi ve amacı",
-      "caption": "C kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "Derleyici seçeneği — Dil, tanılama, hata ayıklama veya derleme davranışını seçen komut satırı parametresi.\nOptimizasyon düzeyi — Çalışma süresini veya kod boyutunu iyileştirmeyi amaçlayan dönüşümlerin düzeyi.\nHata ayıklama sembolleri — Hata ayıklayıcının makine komutlarını kaynak kod ve değişkenlerle ilişkilendirmesine yardım eden üstveri.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-compiler-flag",
+    "c-optimization-level",
+    "c-debug-symbols"
+  ]
 }

@@ -4,182 +4,92 @@
   "difficulty": "medium",
   "testId": "sql_test_sql_indexes_az",
   "sources": [
-    "https://www.iso.org/standard/76583.html",
-    "https://www.sqlite.org/docs.html",
-    "https://www.sqlite.org/about.html",
-    "https://www.sqlite.org/foreignkeys.html",
-    "https://www.postgresql.org/docs/current/",
-    "https://www.postgresql.org/docs/current/history.html",
-    "https://dev.mysql.com/doc/",
-    "https://www.mysql.com/about/",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/tutorial.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/history.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/sql-statements.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/load-data.html",
-    "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/using-explain.html",
-    "https://www.sqlite.org/lang_select.html",
-    "https://www.sqlite.org/lang_expr.html",
-    "https://www.sqlite.org/lang_corefunc.html",
-    "https://www.sqlite.org/lang_createtable.html",
-    "https://www.sqlite.org/lang_transaction.html",
-    "https://www.sqlite.org/lang_upsert.html",
-    "https://www.sqlite.org/lang_createtrigger.html",
-    "https://www.sqlite.org/windowfunctions.html",
-    "https://www.sqlite.org/cli.html",
     "https://www.sqlite.org/eqp.html",
-    "https://www.postgresql.org/docs/current/tutorial-sql.html",
-    "https://www.postgresql.org/docs/current/queries.html",
-    "https://www.postgresql.org/docs/current/queries-with.html",
-    "https://www.postgresql.org/docs/current/functions.html",
     "https://www.postgresql.org/docs/current/using-explain.html",
-    "https://www.postgresql.org/docs/current/sql-copy.html",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-    "https://www.postgresql.org/docs/current/sql-createtrigger.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
-    "https://www.softwarehistory.org/relational-database-management-systems-the-formative-years/",
-    "https://www.ibm.com/think/topics/structured-query-language"
+    "https://use-the-index-luke.com/sql/anatomy"
   ],
   "spans": [
     {
-      "type": "image",
-      "path": "images/course_visual_sql_concepts_4_az.png",
-      "alt": "Cədvəllər açarlarla bağlanır; parametrli sorğu təhlükəsizdir",
-      "caption": "Cədvəllər açarlarla bağlanır; parametrli sorğu təhlükəsizdir",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Səhnə",
+      "text": "Aylıq hesabat böyüyən qeydiyyat cədvəlini `student_id` üzrə süzür və getdikcə ləngiyir. İndeks yoxlanılan sətirləri azalda bilər, amma yaddaş tutur və yazma əməliyyatlarına əlavə iş gətirir."
+    },
+    {
+      "type": "detail",
+      "title": "Düşüncə modeli",
+      "text": "Cədvəl skanı sətirləri bir-bir yoxlamağa bənzəyir. İndeks açar dəyərini sətir mövqeyinə bağlayan ayrıca sıralanmış quruluşdur; çox vaxt B-ağacdan istifadə olunur. Sorğu planlayıcısı onun sərfəli olub-olmadığını təxmin edir; cədvəlin ölçüsü, seçicilik, statistika və verilənlər bazası mühərriki nəticəyə təsir edir."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_sql_indexes",
+      "caption": "cədvəl sətirləri ──skan──→ hər sətri yoxla\nindeks açarı ──axtarış──→ uyğun sətir mövqeləri ──→ sətirləri oxu",
+      "alt": "cədvəl sətirləri ──skan──→ hər sətri yoxla\nindeks açarı ──axtarış──→ uyğun sətir mövqeləri ──→ sətirləri oxu"
     },
     {
       "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Mərhələ 1 · Sadə sorğudan başla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "“İndekslər və EXPLAIN” real proqramda konkret problemi həll etmək üçün seçilir. Əvvəl giriş və gözlənilən nəticəni müəyyənləşdirin, sonra nümunədəki anlayışın hansı işi gördüyünü izləyin. Bu mövzu kursda tək sintaksis deyil: oxunaqlılıq, düzgünlük, resurs istifadəsi və gələcək dəyişikliklərə təsiri ilə birlikdə öyrənilməlidir.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SUAL: Bu nümunənin nəticəsi nə olacaq? Əvvəlcə özün təxmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
+      "text": "Əvvəl real sorğunu və kiçik cədvəli qur. Uyğun indeks yoxdursa mühərrik hər sətri yoxlaya bilər; cəmi bir neçə sətir olduqda bu sadə skan yenə daha sürətli ola bilər.\n\n"
     },
     {
       "type": "code",
       "language": "sql",
-      "code": "CREATE INDEX idx_enrollments_student\nON enrollments(student_id);\n\nEXPLAIN QUERY PLAN\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;",
+      "code": "CREATE TABLE enrollments (student_id INTEGER, course_id TEXT);\nINSERT INTO enrollments VALUES (7, 'SQL'), (8, 'C'), (7, 'Rust');\nEXPLAIN QUERY PLAN\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Mərhələ 2 · Həlli dəqiqləşdir\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "İndeks student_id üzrə axtarış üçün namizəddir; planın seçilməsi məlumat və mühərrikdən asılıdır.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "text": "Süzgəcdə işlənən sütuna indeks yarat və planı yenidən soruş. Konkret bir plan mətnini gözləmə; planlayıcı skanın daha ucuz olduğunu hesablayarsa indeksdən istifadə etməyə bilər.\n\n"
     },
     {
-      "type": "text",
-      "text": "ƏSAS İZAH\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "İndeks seçilən sütunlar üzrə axtarışı sürətləndirə bilən əlavə verilənlər strukturudur. PRIMARY KEY və UNIQUE çox vaxt indeks yaradır; digər indeksləri tez-tez süzülən və birləşdirilən sütunlara görə düşünün. EXPLAIN və mühərrikin analiz alətləri sorğu planını göstərir. İndeks oxunu sürətləndirə bilər, amma disk sahəsi tutur və INSERT/UPDATE/DELETE zamanı yenilənməlidir.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "VACİB SƏTRLƏRİN İZAHI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod sətri: `CREATE INDEX idx_enrollments_student`\nNə edir: İndeks student_id üzrə axtarış üçün namizəddir; planın seçilməsi məlumat və mühərrikdən asılıdır.\nNiyə seçilib: Əvvəl real sorğu planını və ölçməni yoxlayın; bütün sütunlara kor-koranə indeks əlavə etməyin.\nBuraxılsa və ya dəyişdirilsə: Çoxsütunlu indeksdə sütunların sırası vacibdir və hansı sorğulara kömək edəcəyi mühərrikdən asılıdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Yayğın səhv",
-      "text": "İndeksin olması optimizatorun onu seçəcəyinə zəmanət vermir; kiçik cədvəldə tam skan daha ucuz ola bilər."
-    },
-    {
-      "type": "text",
-      "text": "YADDA SAXLA\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "İndeks student_id üzrə axtarış üçün namizəddir; planın seçilməsi məlumat və mühərrikdən asılıdır.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Vacib ipucu",
-      "text": "Əvvəl real sorğu planını və ölçməni yoxlayın; bütün sütunlara kor-koranə indeks əlavə etməyin."
-    },
-    {
-      "type": "detail",
-      "title": "Vacib detal",
-      "text": "Çoxsütunlu indeksdə sütunların sırası vacibdir və hansı sorğulara kömək edəcəyi mühərrikdən asılıdır."
+      "type": "code",
+      "language": "sql",
+      "code": "CREATE INDEX idx_enrollments_student\nON enrollments(student_id);\nEXPLAIN QUERY PLAN\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;\nSELECT course_id\nFROM enrollments\nWHERE student_id = 7;",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Xəbərdarlıq",
-      "text": "İndeksin olması optimizatorun onu seçəcəyinə zəmanət vermir; kiçik cədvəldə tam skan daha ucuz ola bilər."
+      "title": "Kənar hal və yayğın səhv",
+      "text": "İndeks sürət zəmanəti deyil: istifadə olunmaya, disk tuta və INSERT/UPDATE/DELETE əməliyyatlarını ləngidə bilər. `(student_id, course_id)` birləşik indeksi adətən ilk sütun `student_id` ilə süzən sorğulara kömək edir; yalnız `course_id` ilə süzməyə uyğun olmaya bilər."
     },
     {
-      "type": "image",
-      "path": "images/course_story_sql_az.png",
-      "alt": "SQL kursunun tarixi və məqsədi",
-      "caption": "SQL kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "tip",
+      "title": "Sən yoxla",
+      "text": "`(student_id, course_id)` indeksinin aparıcı sütunundan istifadə edən sorğunu təxmin et. Sonra real ölçülü cədvəldə indeksdən əvvəl və sonra `EXPLAIN QUERY PLAN` nəticələrini müqayisə et; üç sətirdə niyə SCAN seçilə bilər?"
     },
     {
       "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `database index (verilənlər bazası indeksi)` — Sorğuların uyğun sətirləri daha tez tapmasına kömək edən əlavə verilənlər strukturu; yazma və yaddaş xərcini artıra bilər. Bu dərsdə: `CREATE INDEX idx_events_time ON events(created_at);` `created_at` sütununda axtarışı sürətləndirə biləcək indeks yaradır; əlavə yaddaş və yazma xərcini də nəzərə almaq lazımdır. Nümunə: `CREATE INDEX idx_events_time ON events(created_at);`.\n",
-      "size": 16
+      "text": "1. İndeks əlavə etməzdən əvvəl ölç.\n2. Tez-tez seçici süzgəclərdə və JOIN-lərdə işlənən sütunları nəzərdən keçir.\n3. Planı real məlumat həcmi ilə yoxla.\n4. Yaddaş və yazma xərclərini də hesabla.\n5. Birləşik indeksdə soldakı ilk sütunlardan başla.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə işlənən anlayışlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Sorğu planı` — mühərrikin seçdiyi icra yolu; `EXPLAIN QUERY PLAN`. `Seçicilik` — şərtə uyğun sətirlərin payı; az sətir qaytaran şərt indeksdən daha çox faydalana bilər.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Ayrıca vizual vacib deyil; kiçik işlək kod nümunəsi və gözlənilən nəticə mövzunu aydın göstərir.",
+  "visual_description": "cədvəl sətirləri ──skan──→ hər sətri yoxla\nindeks açarı ──axtarış──→ uyğun sətir mövqeləri ──→ sətirləri oxu",
   "firstUseTerms": [
-    "sql-index"
+    "sql-index",
+    "sql-query-plan",
+    "sql-selectivity"
   ],
   "estimatedMinutes": 10
 }

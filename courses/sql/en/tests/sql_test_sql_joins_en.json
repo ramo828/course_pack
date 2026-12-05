@@ -6,57 +6,57 @@
       "id": "sql_sql_joins_1",
       "topicId": "sql_sql_joins_en",
       "type": "multiple_choice",
-      "prompt": "Which statement gives the core rule for “JOIN: combining related tables”?",
+      "prompt": "Ada has two enrollments and Bo has none. What should an INNER JOIN return?",
       "options": [
-        "All students appear; course_id is NULL for a student with no enrollment.",
-        "Start with a small, readable SELECT query; connect it to an application only after you understand its result.",
-        "SQLite often runs inside the application; MySQL and PostgreSQL commonly run as separate server processes.",
-        "The query returns Ada and 42 in two columns."
+        "Two rows for Ada and no row for Bo",
+        "Exactly one row for every student",
+        "Every possible student-course pair",
+        "Only NULL values"
       ],
-      "answer": "All students appear; course_id is NULL for a student with no enrollment.",
-      "explanation": "All students appear; course_id is NULL for a student with no enrollment.\nWhy: JOIN combines related tables. INNER JOIN keeps matching rows; LEFT JOIN keeps all left-side rows and fills unmatched right-side values with NULL. RIGHT JOIN keeps all right-side rows, while FULL OUTER JOIN keeps unmatched rows from both sides; support varies by DBMS. CROSS JOIN produces every possible pair. A self join relates rows within the same table. ON states the relationship explicitly; a one-to-many relationship can produce several result rows for one left-side row."
+      "answer": "Two rows for Ada and no row for Bo",
+      "explanation": "A join emits a row for each match. INNER JOIN omits Bo because there is no match and returns Ada once per enrollment."
     },
     {
       "id": "sql_sql_joins_2",
       "topicId": "sql_sql_joins_en",
       "type": "multiple_choice",
-      "prompt": "When applying “JOIN: combining related tables” in a project, which action is recommended?",
+      "prompt": "A report must retain every student, including students with no enrollment. Which join fits?",
       "options": [
-        "Start with a small, readable SELECT query; connect it to an application only after you understand its result.",
-        "State join keys explicitly and predict how many matches each row can have.",
-        "Choose an engine by checking whether you need a server, concurrent writes, and the required operational features.",
-        "The query returns Ada and 42 in two columns."
+        "LEFT JOIN with students on the left",
+        "INNER JOIN with enrollments on the left",
+        "CROSS JOIN",
+        "A WHERE condition alone"
       ],
-      "answer": "State join keys explicitly and predict how many matches each row can have.",
-      "explanation": "State join keys explicitly and predict how many matches each row can have.\nWhy: JOIN combines related tables. INNER JOIN keeps matching rows; LEFT JOIN keeps all left-side rows and fills unmatched right-side values with NULL. RIGHT JOIN keeps all right-side rows, while FULL OUTER JOIN keeps unmatched rows from both sides; support varies by DBMS. CROSS JOIN produces every possible pair. A self join relates rows within the same table. ON states the relationship explicitly; a one-to-many relationship can produce several result rows for one left-side row."
+      "answer": "LEFT JOIN with students on the left",
+      "explanation": "LEFT JOIN preserves each row from its left input. A student without an enrollment receives NULL in the right-side columns, so table order matters."
     },
     {
       "id": "sql_sql_joins_3",
       "topicId": "sql_sql_joins_en",
       "type": "multiple_choice",
-      "prompt": "Which implementation detail matters in the “JOIN: combining related tables” example?",
+      "prompt": "After a LEFT JOIN, where should a course filter go if students without enrollments must remain?",
       "options": [
-        "The query returns Ada and 42 in two columns.",
-        "Start with a small, readable SELECT query; connect it to an application only after you understand its result.",
-        "RIGHT and FULL JOIN support varies by engine; LEFT JOIN is broadly supported.",
-        "SQL is not a database itself. SQLite, PostgreSQL, MySQL, and SQL Server are database systems with their own SQL dialect details."
+        "In the ON condition as part of matching",
+        "In WHERE on a right-table column",
+        "Inside ORDER BY",
+        "As a new table after SELECT"
       ],
-      "answer": "RIGHT and FULL JOIN support varies by engine; LEFT JOIN is broadly supported.",
-      "explanation": "RIGHT and FULL JOIN support varies by engine; LEFT JOIN is broadly supported.\nWhy: JOIN combines related tables. INNER JOIN keeps matching rows; LEFT JOIN keeps all left-side rows and fills unmatched right-side values with NULL. RIGHT JOIN keeps all right-side rows, while FULL OUTER JOIN keeps unmatched rows from both sides; support varies by DBMS. CROSS JOIN produces every possible pair. A self join relates rows within the same table. ON states the relationship explicitly; a one-to-many relationship can produce several result rows for one left-side row."
+      "answer": "In the ON condition as part of matching",
+      "explanation": "A WHERE condition on the right-side value rejects NULL-extended rows and behaves like an inner filter. Putting the condition in ON limits matches while preserving the left row."
     },
     {
       "id": "sql_sql_joins_4",
       "topicId": "sql_sql_joins_en",
       "type": "multiple_choice",
-      "prompt": "Which additional constraint or condition should be checked for “JOIN: combining related tables”?",
+      "prompt": "What can happen when a join has no complete `ON` condition and no other filter?",
       "options": [
-        "The query returns Ada and 42 in two columns.",
-        "Start with a small, readable SELECT query; connect it to an application only after you understand its result.",
-        "SQL is standardized, but database dialects, types, and some functions differ. Check the target engine's documentation.",
-        "A missing or incorrect ON condition can create many unintended pairs and inflate the result."
+        "A Cartesian product can pair every left row with every right row",
+        "All rows are automatically removed",
+        "Only primary keys appear",
+        "LEFT JOIN guesses the relationship"
       ],
-      "answer": "A missing or incorrect ON condition can create many unintended pairs and inflate the result.",
-      "explanation": "A missing or incorrect ON condition can create many unintended pairs and inflate the result.\nWhy: JOIN combines related tables. INNER JOIN keeps matching rows; LEFT JOIN keeps all left-side rows and fills unmatched right-side values with NULL. RIGHT JOIN keeps all right-side rows, while FULL OUTER JOIN keeps unmatched rows from both sides; support varies by DBMS. CROSS JOIN produces every possible pair. A self join relates rows within the same table. ON states the relationship explicitly; a one-to-many relationship can produce several result rows for one left-side row."
+      "answer": "A Cartesian product can pair every left row with every right row",
+      "explanation": "SQL does not infer a relationship from table names. An incomplete predicate can multiply rows and inflate aggregates, so state the key relationship explicitly."
     }
   ]
 }

@@ -1,65 +1,104 @@
 {
   "id": "embedded_cpp_integer_types_ru",
-  "title": "byte, int, uint8_t и типы фиксированной ширины",
+  "title": "Целочисленные типы: byte, int и типы фиксированной ширины",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/types/integer.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/types/size_t.html",
+    "https://docs.arduino.cc/language-reference/en/variables/data-types/byte/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "В Arduino `byte` — псевдоним беззнакового 8-битного значения 0–255; `uint8_t` тоже явно имеет 8 бит. Размер `int` зависит от платы: часто 16 бит у классической UNO и 32 бита у ESP32. Для байтов протокола используйте `uint8_t`, для больших счётчиков — `uint32_t`, для размеров и индексов — `size_t`.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <stdint.h>\n\nbyte kitValue = 255;\nuint8_t protocolByte = 42;\nint boardInteger = -10;\nuint32_t uptimeMs = 0;\nsize_t itemCount = 3;\nbool enabled = true;",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Важное замечание",
-      "text": "Беззнаковый тип не хранит отрицательные числа и циклически переполняется. Точность `float` и диапазон ADC зависят от платформы. Проверяйте диапазоны и `sizeof(type)`."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Основные этапы: byte, int, uint8_t и типы фиксированной ширины",
-      "nodes": [
-        "Биты",
-        "Фиксированная ширина",
-        "Диапазон значений",
-        "Числовое значение"
-      ],
-      "alt": "Основные этапы: byte, int, uint8_t и типы фиксированной ширины"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Ситуация: Целочисленные типы: byte, int и типы фиксированной ширины\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "Пакет датчика достигает 255 байт, но при добавлении следующего байта счётчик неожиданно становится равен нулю. Причина не в имени переменной, а в количестве её битов и поведении на границе диапазона.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "Представь целочисленный тип счётчиком с фиксированным числом разрядов. `uint8_t` содержит восемь бит и хранит 0–255; после 255 значение переходит по модулю 256 к нулю. Точная ширина `int` зависит от целевой платы и toolchain. `size_t` предназначен для размеров объектов и индексов массивов."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_integer_types_mental_model_ru",
+      "caption": "uint8_t: 0 … 255 → +1 → 0; более широкий счётчик: uint16_t; размер/индекс массива: size_t.",
+      "alt": "uint8_t: 0 … 255 → +1 → 0; более широкий счётчик: uint16_t; размер/индекс массива: size_t."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: проверь ширину\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n\nvoid setup() {\n  Serial.begin(9600);\n  uint8_t packetLength = 255;\n  ++packetLength;\n  Serial.println(static_cast<unsigned int>(packetLength)); // 0: переполнение восьмибитного типа\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Посмотри на wraparound небольшого 8-битного счётчика. Это определённая модульная арифметика unsigned, а не повреждение памяти, но тип может быть слишком узким для подсчёта более 255 байт.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: выбери диапазон\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n#include <stddef.h>\n\nconst uint8_t payload[] = {0x10, 0x20, 0x30};\nconst size_t payloadSize = sizeof(payload) / sizeof(payload[0]);\n\nvoid setup() {\n  Serial.begin(9600);\n  uint16_t received = 255;\n  if (received < UINT16_MAX) {\n    ++received;\n  }\n  Serial.println(received);\n  for (size_t i = 0; i < payloadSize; ++i) {\n    Serial.println(static_cast<unsigned int>(payload[i]));\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Для большего диапазона выбери `uint16_t` и проверяй предел перед увеличением. Число элементов массива храни в `size_t`: этот тип предназначен для размеров объектов на данной платформе.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Преобразование signed-значения в unsigned без проверки диапазона может превратить отрицательное число в большое положительное. Тип `uintN_t` существует только если платформа его предоставляет; проверь toolchain и документацию платы."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "`uint8_t` начинается со значения 250 и увеличивается восемь раз. Какое значение останется? Рассчитай в диапазоне 0–255."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Преобразование signed-значения в unsigned без проверки диапазона может превратить отрицательное число в большое положительное. Тип `uintN_t` существует только если платформа его предоставляет; проверь toolchain и документацию платы."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Выбирай минимальную ширину, вмещающую поле протокола.\n2. Не считай, что `int` имеет одинаковую ширину на всех платах.\n3. Используй `size_t` для размеров и индексов массивов.\n4. Учитывай wraparound unsigned и преобразования signed-значений.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Целочисленный тип фиксированной ширины — Тип целого числа с точно заданной шириной в битах, например uint8_t или uint32_t.\nUnsigned wraparound — Модульная арифметика, при которой unsigned-число после максимума продолжается с нуля.\nsize_t — Тип платформы для представления размеров объектов и индексов массивов.\n"
     }
   ],
   "testId": "embedded_test_cpp_integer_types_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
-  "firstUseTerms": []
+  "visual_description": "uint8_t: 0 … 255 → +1 → 0; более широкий счётчик: uint16_t; размер/индекс массива: size_t.",
+  "firstUseTerms": [
+    "embedded-fixed-width-integer",
+    "embedded-unsigned-wraparound",
+    "embedded-size-t"
+  ]
 }

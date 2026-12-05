@@ -1,65 +1,104 @@
 {
   "id": "embedded_cpp_string_char_buffer_tr",
-  "title": "String, char[] ve char*: metin için hangisi?",
+  "title": "C++ metin belleği: String ve sınırlı char[] tamponu",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/variables/data-types/string/",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/c/io/fprintf.html",
+    "https://en.cppreference.com/w/c/string/byte/strcat.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Arduino `String`, değişken metin için pratiktir. `char[]` sabit boyutlu tampondur; `char*` işaretçidir ve kendi başına bellek ayırmaz. Metin sabitlerini değiştirilemediği için `const char*` olarak tutun. C metin tamponu `\\0` ile biter; boyut ve sınır korunmalıdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const char* label = \"ready\";\nchar message[16] = \"sensor\";\nstrncpy(message, label, sizeof(message) - 1);\nmessage[sizeof(message) - 1] = '\\0';\n\nString friendly = \"ready\";\nfriendly += \"!\";\nSerial.println(friendly);",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Önemli not",
-      "text": "UNO gibi az RAM'li AVR'de sık dinamik `String` birleştirme heap parçalanmasına yol açabilir; sabit tampon ve `snprintf` uygun olabilir. ESP32'de de ayırma, ömür ve sınır riskleri sürer."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Temel adımlar: String, char[] ve char*: metin için hangisi?",
-      "nodes": [
-        "Adres",
-        "Bellek alanı",
-        "Yaşam süresi",
-        "Kullanım / bırakma"
-      ],
-      "alt": "Temel adımlar: String, char[] ve char*: metin için hangisi?"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: C++ metin belleği: String ve sınırlı char[] tamponu\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "Cihaz, ölçümü Serial ile göndermek için metne dönüştürüyor. UNO gibi RAM’i sınırlı kartlarda sürekli dinamik `String` birleştirmek heap’i parçalayabilir; sabit tampon daha öngörülebilirdir ama kapasite ve sonlandırıcı için yer ayırmak programcının sorumluluğudur.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "`char[]` karakterleri kendi belleğinde tutar; `char*` ise yalnızca adres tutar ve kendisi bellek ayırmaz. C dizgesi sonunda `\\0` sonlandırıcısı taşır; N karakter için en az N+1 bayt gerekir. `snprintf` tampon kapasitesini alır ve kesilmeyi denetlemeyi sağlar."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_string_buffer_model_tr",
+      "caption": "char[8]: 7 metin karakteri + '\\0'; snprintf(buffer, capacity, ...); dönen uzunluk >= capacity ise metin kesilmiştir.",
+      "alt": "char[8]: 7 metin karakteri + '\\0'; snprintf(buffer, capacity, ...); dönen uzunluk >= capacity ise metin kesilmiştir."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: tampon riskini gör\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <string.h>\n\nvoid setup() {\n  char label[8] = \"sensor\";\n  const char* suffix = \"_channel\";\n  // strcat(label, suffix); // TAMPON TAŞMASI: çalıştırma\n  Serial.println(suffix);\n  Serial.println(label);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Küçük tampona uzun metin eklemek taşmaya yol açabilir. `char*` bildirmek kapasite oluşturmaz; yalnızca var olan belleğin adresini tutar. Riskli yazmayı yapma, önce gereken uzunluğu hesapla.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: kapasiteyi denetle\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdio.h>\n\nvoid setup() {\n  char label[24];\n  const unsigned channel = 3;\n  const int written = snprintf(label, sizeof(label),\n                               \"sensor_%u\", channel);\n  if (written < 0 || (size_t)written >= sizeof(label)) {\n    Serial.println(\"message truncated\");\n    return;\n  }\n  Serial.println(label); // sensor_3\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Biçimli metin için kapasiteyi açıkça alan `snprintf` kullan. Dönen uzunluk tampon boyutuna eşit veya büyükse çıktı kesilmiştir; daha büyük tampon seç ya da mesajı parçalara böl.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "`snprintf` sonlandırıcıya da yer bırakır ama tüm metnin yazıldığını garanti etmez. `String` kullanımı da başlı başına yanlış değildir: az sayıda kısa ayırma ESP32’de uygun olabilir; dar heap’te tekrarlı birleştirmelerin maliyetini ölç."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "`char label[8]` içinde yedi görünür karakter saklanabilir mi, yoksa sekiz mi? `\\0` sonlandırıcısının kapasiteden bir bayt kullandığını hesaba kat."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "`snprintf` sonlandırıcıya da yer bırakır ama tüm metnin yazıldığını garanti etmez. `String` kullanımı da başlı başına yanlış değildir: az sayıda kısa ayırma ESP32’de uygun olabilir; dar heap’te tekrarlı birleştirmelerin maliyetini ölç."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Tampon kapasitesine sonlandırıcı için bir bayt ekle.\n2. `char*` türünü bellek ayırma işlemi sanma.\n3. Yazma sırasında kapasite alan `snprintf` kullan.\n4. Dönen uzunluktan kesilmeyi denetle ve kartın RAM/heap sınırını gözet.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C dizgesi — Karakter dizisinde tutulan ve ilk `\\0` baytında sona eren metin.\nNull terminator — C dizgesinin sonunu belirten sıfır değerli bayt.\nsnprintf — Belirtilen kapasite içinde biçimli metin yazan işlev.\n"
     }
   ],
   "testId": "embedded_test_cpp_string_char_buffer_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "visual_description": "char[8]: 7 metin karakteri + '\\0'; snprintf(buffer, capacity, ...); dönen uzunluk >= capacity ise metin kesilmiştir.",
+  "firstUseTerms": [
+    "embedded-c-string",
+    "embedded-null-terminator",
+    "embedded-snprintf"
+  ]
 }

@@ -2,7 +2,7 @@
   "id": "embedded_electronics_component_guide_en",
   "title": "Other components: symbols and what they do",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 14,
   "sources": [
     "https://learn.sparkfun.com/tutorials/how-to-read-a-schematic/all",
     "https://www.arduino.cc/en/about/"
@@ -10,45 +10,89 @@
   "spans": [
     {
       "type": "text",
-      "text": "A potentiometer adjusts resistance, a photoresistor responds to light, a relay switches contacts, and a fuse opens the circuit on excess current. NTC and PTC thermistors change resistance with temperature; inductors store energy in a magnetic field.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_circuit_symbols",
-      "caption": "Other components: symbols and what they do",
-      "alt": "Other components: symbols and what they do"
-    },
-    {
-      "type": "text",
-      "text": "A symbol shows a component's role; its datasheet specifies voltage, current, and power limits. Never bypass a fuse with wire or power a motor directly from a microcontroller pin.\n",
-      "size": 16,
+      "text": "Scene: sense light, switch a load\n",
       "bold": true
     },
     {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "A low-voltage prototype must sense light and switch a small indicator load. Choosing a component by its symbol alone is not enough: its job, wiring, and ratings determine whether the circuit is safe.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "Sensors turn a physical quantity into an electrical change; a photoresistor changes resistance with light and a thermistor with temperature. A relay is a controlled switch, while a fuse opens a circuit when current is too high. An inductor stores energy in a magnetic field."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: choose the sensor\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Choose the sensing part for the input: a photoresistor or potentiometer can form a divider whose midpoint goes to an analog input. The ADC measures voltage at that node, not resistance directly.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: switch the separate load\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Choose the output part for the load. A relay module or transistor driver switches a load; the microcontroller pin provides only a control signal. Check the module's voltage and current ratings before wiring.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "Light → photoresistor divider → ADC input; controller output → rated driver/relay → separate low-voltage load.",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Never bypass a fuse or drive a motor or relay coil directly from a GPIO pin. Use a correctly rated driver and follow the board/module datasheet; keep beginner experiments at safe low voltage."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "A photoresistor reading changes when the lamp is covered. Which part senses the light, and which part would switch a separate low-voltage lamp? Explain why the sensor itself does not power that lamp."
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "Never bypass a fuse or drive a motor or relay coil directly from a GPIO pin. Use a correctly rated driver and follow the board/module datasheet; keep beginner experiments at safe low voltage."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_component_guide_mental_model_en",
+      "caption": "Light → photoresistor divider → ADC input; controller output → rated driver/relay → separate low-voltage load.",
+      "alt": "Light → photoresistor divider → ADC input; controller output → rated driver/relay → separate low-voltage load."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Separate sensing from driving a load.\n2. Use a divider when measuring a resistance with an ADC.\n3. Check voltage, current, and power ratings.\n4. Keep protective parts such as fuses in the circuit.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "Photoresistor — A resistor whose resistance changes with incident light.\nThermistor — A temperature-sensitive resistor, commonly NTC or PTC.\nRelay — An electrically controlled switch that isolates a control signal from switched contacts.\nFuse — A sacrificial overcurrent protection device that opens when its rating is exceeded.\n"
     }
   ],
   "testId": "embedded_test_electronics_component_guide_en",
   "requires_visual": true,
   "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "embedded-photoresistor",
+    "embedded-thermistor",
+    "embedded-relay",
+    "embedded-fuse"
+  ]
 }

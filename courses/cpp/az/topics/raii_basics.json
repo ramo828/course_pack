@@ -4,172 +4,91 @@
   "difficulty": "medium",
   "testId": null,
   "sources": [
-    "https://en.cppreference.com/w/cpp/container/vector",
     "https://en.cppreference.com/w/cpp/language/raii",
     "https://en.cppreference.com/w/cpp/memory/unique_ptr",
-    "https://eel.is/c++draft/",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.stroustrup.com/bs_faq.html#history"
+    "https://en.cppreference.com/w/cpp/container/vector",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rr-raii"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "detail",
-      "title": "Əvvəlki bölmədən keçid",
-      "text": "Əvvəlki bölmədə “Obyekt yönümlü proqramlaşdırma” mövzusunu öyrəndik. İndi “Dinamik yaddaş və sahiblik” mövzusuna keçirik, çünki yaddaş və sahiblik resursların nə vaxt ayrılıb azad olunmasını müəyyən edir."
-    },
-    {
-      "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə C++ obyektinin ömrünü resursun ömrü ilə əlaqələndirən RAII yanaşmasını, `std::vector` və unikal sahiblik göstəricisi istifadəsini öyrənəcəksiniz.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "MÖVZU ANLATIMI\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "RAII resursu obyektə bağlayır: obyekt yaradılarkən resurs alınır, obyektin ömrü bitəndə yıxıcı onu buraxır. `std::vector` massiv yaddaşını, unikal sahiblik göstəricisi isə tək dinamik obyekti idarə edə bilər. Sahiblik üçün xam `new`/`delete` cütlərini əl ilə yazmaq əvəzinə standart kitabxana siniflərini seçin.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ KOD\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "TƏXMİN ET: Proqram nə çap edir?\n"
+      "title": "Səhnə",
+      "text": "Hesabat ölçmələri toplayır, sonra yoxlama uğursuz olsa erkən qayıda bilər. Xam `new` ilə hər çıxış yolunda `delete` yazılmalıdır; unudulan bir budaq yaddaş sızdırır. Daha sadə sual verin: resursun sahibi hansı lokal obyekt olmalıdır?"
     },
     {
       "type": "detail",
-      "title": "Yaddaşın idarə edilməsindən qısa tarix",
-      "text": "1950-ci illərin sonlarında Lisp sistemləri avtomatik zibil toplamanı praktik proqramlaşdırma üsulu kimi inkişaf etdirdi. C-də ayrılmış yaddaş ünvanını proqramçı özü idarə edir; C++ isə resursu obyektin ömrünə bağlamaq üçün RAII-dən istifadə edə bilər. Bu fərq yaddaş sahibliyini niyə əvvəlcədən planlamaq lazım olduğunu göstərir. Mənbə: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Vektorun ömrü bitəndə resurs avtomatik buraxılır.\n\n"
+      "title": "Mental model",
+      "text": "RAII resursun alınmasını və buraxılmasını obyektin ömrünə bağlayır. `std::vector` dinamik element buferinin sahibidir; scope bitəndə destruktor bu buferi azad edir, istisna baş verəndə də stack unwinding zamanı təmizlənmə aparılır. Eyni scope-dakı obyektlər yaradılma sırasının tərsinə məhv edilir."
     },
     {
       "type": "diagram",
-      "id": "cpp_raii_basics_diagram",
-      "caption": "Obyektin əhatə dairəsi → yıxıcı → resursun buraxılması",
-      "alt": "Obyektin əhatə dairəsi → yıxıcı → resursun buraxılması"
-    },
-    {
-      "type": "detail",
-      "title": "Tez-tez edilən səhv",
-      "text": "`std::vector::operator[]` sərhədi yoxlamır. Xarici və ya etibarsız indeks üçün `at()` istifadə edin; indeks uyğunsuzdursa `std::out_of_range` istisnası yarana bilər. bu ağıllı göstərici kopyalanmır, çünki sahiblik unikaldır."
-    },
-    {
-      "type": "tip",
-      "title": "Yadda saxla",
-      "text": "Məlumat ardıcıllığı üçün `std::vector`, tək sahiblik üçün standart unikal sahiblik yaradıcısı seçin. Resursu idarə edən obyekti yerli dəyişən edin ki, onun ömrü təmizlənməni idarə etsin."
+      "id": "vitrine_cpp_raii_basics",
+      "caption": "scope başlayır → vector buferin sahibi olur → return/istisna → destruktor → bufer azad edilir",
+      "alt": "scope başlayır → vector buferin sahibi olur → return/istisna → destruktor → bufer azad edilir"
     },
     {
       "type": "text",
-      "text": "İKİNCİ TƏCRÜBƏ\n",
+      "text": "1-ci mərhələ · Sadə başlanğıc\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu variant vektoru əl ilə ayırır. Erkən `return` `delete`-ə çatmadığı üçün vektor obyektində sızma yaranır. Budaqlar artdıqca bütün təmizləmə yollarını yoxlamaq çətinləşir.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto value = std::make_unique<int>(7);\n    std::cout << *value << '\\n';\n    return 0;\n}",
+      "code": "#include <vector>\n\nint main() {\n    auto* readings = new std::vector<int>{12, 15, 14};\n    if (readings->empty()) return 1; // Early return skips delete.\n    delete readings;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
+      "text": "2-ci mərhələ · Təhlükəsiz və genişləndirilmiş həll\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Vektoru adi lokal obyekt edin. O, yenə dinamik sahəni özü idarə edir, amma scope-dan hər çıxışda destruktoru işləyir. `std::unique_ptr` yalnız sahiblik ötürülməlidirsə lazımdır; adi kolleksiya üçün xam `new` işlətməyin.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "7",
-      "showCopyButton": false
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> readings{12, 15, 14};\n    if (readings.empty()) return 1;\n    std::cout << readings.at(1) << '\\n';\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Təhlükəsizlik qeydi",
-      "text": "İndeksi istifadə etməzdən əvvəl `index < values.size()` yoxlayın və ya `at()` istifadə edin. `operator[]` ilə sərhəddən kənar müraciət müəyyən edilməmiş davranışdır; RAII yanlış indeksləri özü yoxlamır."
+      "title": "Sərhəd halı və tipik səhv",
+      "text": "`operator[]` indeks sərhədini yoxlamır; yanlış indeks undefined behavior yaradır. İndeks istifadəçidən gəlirsə `at()` işlədin və `std::out_of_range` halını idarə edin. RAII resursu təmizləyir, məlumatı yoxlamır."
+    },
+    {
+      "type": "tip",
+      "title": "Sən yoxla",
+      "text": "Oxuma ilə çap arasına erkən `return` əlavə edin. Hansı variant resursu yenə azad edir? Sonra `at(1)`-i `at(5)` edin və hansı istisnanı idarə etməli olduğunuzu təxmin edin."
     },
     {
       "type": "text",
-      "text": "XÜLASƏ\nRAII resurs təmizlənməsini obyekt ömrünə bağlayır. Standart konteynerlər və ağıllı göstəricilər sahiblik qaydasını aydınlaşdırır.\n"
-    },
-    {
-      "type": "text",
-      "text": "TƏRTİB ƏMRİ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "`std::unique_ptr` bir sahibə, `std::shared_ptr` isə istinad sayğacı ilə bir neçə sahibə imkan verir. Bir neçə sahib həqiqətən lazım deyilsə, sadə və daha proqnozlaşdırılan `unique_ptr` seç.\n"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <memory>\n\nauto unique = std::make_unique<int>(7);\nauto shared = std::make_shared<int>(7);\nauto anotherOwner = shared;\n",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_cpp_az.png",
-      "alt": "CPP kursunun tarixi və məqsədi",
-      "caption": "CPP kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `RAII` — Resursun əldə edilməsini və buraxılmasını sahib obyektin ömrünə bağlayan yanaşmadır. Bu dərsdə: Bu dərsdə C++ obyektinin ömrünü resursun ömrü ilə əlaqələndirən RAII yanaşmasını, `std::vector` və unikal sahiblik göstəricisi istifadəsini öyrənəcəksiniz. Nümunə: `std::vector<int> values;`.\n- `std::shared_ptr` — Bir neçə sahib arasında eyni dinamik obyektin ortaq sahibliyini sayğacla idarə edir; dövrəvi sahiblik sızma yarada bilər. Bu dərsdə: `std::unique_ptr` bir sahibə, `std::shared_ptr` isə istinad sayğacı ilə bir neçə sahibə imkan verir. Nümunə: `std::shared_ptr<Widget>`.\n- `std::make_shared` — Obyekt və idarəetmə blokunu səmərəli yaradıb `std::shared_ptr` qaytarır. Bu dərsdə: “RAII: resursların ömürlə idarəsi” nümunəsindəki `std::make_shared<Widget>()` sətri `std::make_shared` termininin kodda rolunu göstərir. Nümunə:`std::make_shared<Widget>()`.\n- `std::out_of_range` — Standart istisna tipidir; dəyər və ya indeks icazə verilən aralıqdan kənarda olduqda istifadə olunur. Bu dərsdə: indeks uyğunsuzdursa `std::out_of_range` istisnası yarana bilər. Nümunə: “Xarici və ya etibarsız indeks üçün `at()` istifadə edin; indeks uyğunsuzdursa `std::out_of_range` istisnası yarana bilər.”.\n- `std::vector::operator[]` — İndeksə görə elementə sərhəd yoxlaması etmədən giriş verir; indeks etibarlı olmalıdır. Bu dərsdə: `std::vector::operator[]` sərhədi yoxlamır. Nümunə: “`std::vector::operator[]` sərhədi yoxlamır.”.\n- `C++ standart konteyneri` — Element kolleksiyasını və ona çıxışı idarə edən standart kitabxana tipi. Bu dərsdə: “RAII: resursların ömürlə idarəsi” nümunəsindəki `std::vector<int> values;` sətri `C++ standart konteyneri` termininin kodda rolunu göstərir. Nümunə:`std::vector<int> values;`.\n- `ownership (sahiblik)` — Rust-da dəyərin kimə məxsus olduğunu və sahiblik bitəndə resursun nə vaxt azad ediləcəyini müəyyən edən qaydalar. Bu dərsdə: “RAII: resursların ömürlə idarəsi” mövzusundakı kod nümunəsi `ownership (sahiblik)` termininin praktik rolunu göstərir. Nümunə: `std::unique_ptr<Widget> item = std::make_unique<Widget>();`.\n- `Sahiblik` — Resursun kim tərəfindən idarə olunduğunu və nə vaxt buraxıldığını müəyyən edən qaydadır. RAII resurs ömrünü obyektin ömrünə bağlayır. Bu dərsdə: İndi “Dinamik yaddaş və sahiblik” mövzusuna keçirik, çünki yaddaş və sahiblik resursların nə vaxt ayrılıb azad olunmasını müəyyən edir. Nümunə: “İndi “Dinamik yaddaş və sahiblik” mövzusuna keçirik, çünki yaddaş və sahiblik resursların nə vaxt ayrılıb azad olunmasını müəyyən edir.”.\n",
-      "size": 16
+      "text": "1. Resursun sahibliyini obyektə verin.\n2. Əl ilə `new`/`delete` əvəzinə standart konteynerlər seçin.\n3. Mümkün olduqda sahibi lokal saxlayın.\n4. Destruktorlar yaradılma sırasının tərsinə işləyir.\n5. Xarici indeksləri ayrıca yoxlayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən terminlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`RAII` — resursun ömrü obyektin ömrünə bağlanır; `std::vector` yaddaşını özü idarə edib azad edir.\n"
     }
   ],
   "firstUseTerms": [
-    "cpp-raii",
-    "cpp-shared-pointer",
-    "cpp-make-shared",
-    "cpp-out-of-range",
-    "cpp-vector-subscript",
-    "cpp-standard-container",
-    "ownership",
-    "cpp-ownership"
+    "cpp-raii"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "Obyektin scope-a daxil olması, resursu alması və scope-dan çıxanda destruktorla azad etməsi."
 }

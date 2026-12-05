@@ -9,8 +9,78 @@
     "https://www.open-std.org/jtc1/sc22/wg14/",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Səhnə: sensor hesabatını oxu\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Sensor hesabatında tam nümunə sayı, kəsrli gərginlik və bir status hərfi saxlanılır. C-də tip seçimi hansı qiymətlərin yerləşdiyini və əməliyyatların onları necə şərh etdiyini müəyyən edir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "Tip obyektin qiyməti və əməliyyatları üçün müqavilədir. `int` tam ədədləri, `double` kəsrli üzən nöqtə qiymətini, `char` isə simvol ölçülü tam qiyməti təmsil edir. `printf` dəyişən sayda arqumenti format göstəricisinə görə oxuyur; uyğunsuzluq yanlış nəticəyə və ya müəyyən edilməmiş davranışa səbəb ola bilər."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: məlumatı itirən seçim\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int voltage = 21.7;\n    printf(\"%d\\n\", voltage);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "21.7-ni `int`-ə mənimsətmək onu 21-ə çevirir və kəsr hissəni atır. `%d` tam ədəd üçün uyğundur, amma itirilən kəsri bərpa etmir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: qiyməti uyğun təmsil et\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int samples = 4;\n    double voltage = 21.7;\n    char status = 'A';\n    printf(\"%d %.1f %c\\n\", samples, voltage, status);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Tam ədəd tiplərinin həddi sonludur; işarəli daşma müəyyən edilməmiş davranışdır. Lazım olan hədləri `<limits.h>` ilə yoxla və bütün platformalarda `int` ölçüsünün eyni olduğunu fərz etmə."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "Gərginliyi 21.75 et və `%.1f` nəticəsini təxmin et. Yuvarlaqlaşdırma saxlanmış qiymətə, yoxsa yalnız ekrana çıxışa tətbiq olunur?"
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "Tam ədəd tiplərinin həddi sonludur; işarəli daşma müəyyən edilməmiş davranışdır. Lazım olan hədləri `<limits.h>` ilə yoxla və bütün platformalarda `int` ölçüsünün eyni olduğunu fərz etmə."
+    },
+    {
+      "type": "diagram",
+      "id": "c_types_flow_az",
+      "caption": "Qiymətə uyğun tip seç, sonra uyğun çıxış çevirməsindən istifadə et.",
+      "alt": "C object type → stored value → printf conversion"
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Tipi lazım olan diapazon və dəqiqliyə görə seç.\n2. `printf` formatını arqumentin çevrilmiş tipi ilə uyğunlaşdır.\n3. Simvol literalı üçün tək dırnaq işlət.\n4. Daşma ehtimalından əvvəl hədləri yoxla.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_f38756bdb9_az.png",
@@ -23,71 +93,19 @@
     },
     {
       "type": "text",
-      "text": "Dərsin məqsədi\n",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "`int` tam ədədləri, `double` kəsrli ədədləri, `char` bir simvolu saxlayır.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "İzah\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`printf` formatı dəyərin tipinə uyğun olmalıdır.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Nümunə\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 12;\n    double price = 2.5;\n    char grade = 'A';\n    printf(\"%d %.1f %c\\n\", count, price, grade);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Nəticə\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12 2.5 A",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Yadda saxla",
-      "text": "Əvvəlcə sadə dəyişənlər və onların çapını öyrənin."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_az.png",
-      "alt": "C kursunun tarixi və məqsədi",
-      "caption": "C kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "C int tipi — İcra mühitinin müəyyən etdiyi diapazonda tam ədədlər saxlayan işarəli tip.\nC double tipi — Kəsr hissəli hesablamalar üçün istifadə olunan üzən nöqtəli tip.\nC char tipi — Simvol qiymətlərini təmsil edə bilən ölçüdə tam ədəd tipi.\nprintf format göstəricisi — printf format sətrində müvafiq arqumentin tipi ilə uyğunlaşmalı olan çevirmə.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-int-type",
+    "c-double-type",
+    "c-char-type",
+    "c-printf-format"
+  ]
 }

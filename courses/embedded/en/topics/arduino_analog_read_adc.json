@@ -1,67 +1,103 @@
 {
   "id": "embedded_arduino_analog_read_adc_en",
-  "title": "analogRead: ADC, analog sensors, and voltage",
+  "title": "analogRead and ADC: from raw code to voltage",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "An ADC converts analog voltage to a number. `analogRead(A0)` returns a raw, non-calibrated value. The value range and pin mapping depend on the selected board and core, so check that platform's documentation. A raw reading is not volts or temperature without the appropriate range, reference voltage, and sensor calibration.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_voltage_divider",
-      "caption": "analogRead: ADC, analog sensors, and voltage",
-      "alt": "analogRead: ADC, analog sensors, and voltage"
-    },
-    {
-      "type": "detail",
-      "title": "New terms in this code example",
-      "text": "constexpr: C++ specifier for values or functions evaluable at compile time when permitted."
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "constexpr uint8_t SENSOR_PIN = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.println(raw);\n  delay(200);\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Important note",
-      "text": "Do not apply 5 V directly to an ESP32 ADC pin. Check `analogReadResolution` and attenuation behavior in the documentation for the selected board, chip, and Arduino core."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Scene: analogRead and ADC: from raw code to voltage\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `constexpr` — C++ specifier for values or functions evaluable at compile time when permitted. Used here: constexpr: C++ specifier for values or functions evaluable at compile time when permitted. Example: `constexpr uint8_t SENSOR_PIN = A0;`.\n",
-      "size": 16
+      "text": "You want to read a potentiometer position and map it to motor speed. `analogRead()` returns a number, but that number is not volts or a sensor measurement by itself; interpret it using the target board's ADC range and the sensor's behavior.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "An ADC quantizes a continuous input voltage into a finite set of digital codes. A 10-bit UNO example has 1024 codes, 0–1023. The same code on an ESP32 may not represent the same voltage because resolution, reference, and attenuation are target-specific."
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_analog_read_adc_model_en",
+      "caption": "Sensor voltage → ADC range/reference → quantized raw code → voltage calculation → calibrated sensor unit.",
+      "alt": "Sensor voltage → ADC range/reference → quantized raw code → voltage calculation → calibrated sensor unit."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: read the raw code\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  Serial.println(raw); // raw code, not volts\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Read the raw code first and observe it over Serial. Turning the potentiometer changes the number, but this step does not yet convert it to volts or temperature.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: convert to voltage\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconstexpr float referenceV = 5.0; // UNO example\nconstexpr float maxAdcCode = 1023.0; // 10-bit\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const float voltage = raw * referenceV / maxAdcCode;\n  Serial.println(voltage);\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Only for a 10-bit Arduino UNO with a 5 V analog reference, estimate `voltage = raw * 5.0 / 1023.0`. A thermistor needs an additional divider model and calibration curve before the reading can represent temperature.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Never apply 5 V directly to an ESP32 ADC pin. Even when raw codes look similar, reference, attenuation, nonlinearity, and sensor calibration can differ; check the board and Arduino core documentation."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "A 10-bit UNO reading is 512. Assuming a 5 V reference, what is the approximate input voltage? Use the 0–1023 scale."
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "Never apply 5 V directly to an ESP32 ADC pin. Even when raw codes look similar, reference, attenuation, nonlinearity, and sensor calibration can differ; check the board and Arduino core documentation."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Do not treat a raw ADC code as a physical unit.\n2. Choose resolution, pin, and reference for the target board.\n3. Use the sensor model and calibration to convert voltage to a physical quantity.\n4. Stay within the ADC pin's maximum voltage.\n"
+    },
+    {
+      "type": "text",
+      "text": "Key terms and commands first introduced in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ADC (analog-to-digital converter) — A peripheral that converts an input voltage into one of a finite set of digital codes.\nADC resolution — The bit width that determines how many distinct codes an ADC can represent.\nReference voltage — The voltage reference that maps the ADC code range to an input voltage range.\n"
     }
   ],
   "testId": "embedded_test_arduino_analog_read_adc_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
+  "visual_description": "Sensor voltage → ADC range/reference → quantized raw code → voltage calculation → calibrated sensor unit.",
   "firstUseTerms": [
-    "constexpr"
+    "embedded-adc",
+    "embedded-adc-resolution",
+    "embedded-reference-voltage"
   ]
 }

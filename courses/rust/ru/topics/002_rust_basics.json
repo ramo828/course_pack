@@ -7,8 +7,82 @@
     "https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html",
     "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Ситуация: подсчёт температур\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Устройство получает четыре измерения температуры: нужно вывести сумму и посчитать значения не ниже порога. Код должен явно показывать изменяемое состояние и границы цикла.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "`let` создаёт неизменяемую по умолчанию привязку. `mut` разрешает повторное присваивание. Диапазон `0..n` включает начало, но исключает конец, поэтому перебирает ровно `n` индексов с нуля. Rust выводит целочисленный тип из контекста."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: покажи границу цикла\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut total = 0;\n    for index in 0..readings.len() {\n        total += readings[index];\n    }\n    println!(\"{total}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Индексация делает границу явной, но цикл должен остановиться до `readings.len()`; включение конечного индекса выйдет за массив.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: перебирай значения\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let readings = [18, 21, 24, 17];\n    let mut warm = 0;\n    for temperature in readings {\n        if temperature >= 20 {\n            warm += 1;\n        }\n    }\n    println!(\"{warm}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Во втором цикле перебираются сами значения. `mut` нужен только изменяемому счётчику, привязки отдельных измерений остаются неизменяемыми.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Пустой массив безопасен: оба цикла выполнятся ноль раз, сумма останется нулевой. Диапазон `0..=readings.len()` для индексации опасен: включённый конец находится за границей."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "До запуска предскажи сумму и количество значений не ниже 20. Затем измени одно измерение и пересчитай."
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Пустой массив безопасен: оба цикла выполнятся ноль раз, сумма останется нулевой. Диапазон `0..=readings.len()` для индексации опасен: включённый конец находится за границей."
+    },
+    {
+      "type": "diagram",
+      "id": "rust_ranges_ru",
+      "caption": "Массив длины 4 → индексы 0, 1, 2, 3 → исключённый индекс 4 не используется.",
+      "alt": "Массив длины 4 → индексы 0, 1, 2, 3 → исключённый индекс 4 не используется."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Привязки неизменяемы, пока не указано `mut`.\n2. Для индексации используй `0..len`: конец исключён.\n3. Если индекс не нужен, перебирай значения напрямую.\n4. Проверяй пустой ввод и границы.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_rust_29096f3bb2_ru.png",
@@ -18,74 +92,12 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "source": "https://github.com/ramo828/CodeSprout"
-    },
-    {
-      "type": "text",
-      "text": "Цель урока\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` создаёт переменную, `mut` разрешает менять её значение, а `for` повторяет команды.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Объяснение\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`let` создаёт переменную, `mut` разрешает менять её значение, а `for` повторяет команды.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Пример\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() {\n    let count = 3;\n    let mut total = 0;\n    for value in 0..count {\n        total += value;\n    }\n    println!(\"{total}\");\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Результат\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "3",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Запомните",
-      "text": "Переменные по умолчанию неизменяемы; используйте `mut`, только если нужно менять значение."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_rust_ru.png",
-      "alt": "История и назначение курса RUST",
-      "caption": "Этапы развития курса RUST",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "rust-binding",
+    "rust-mutability",
+    "rust-range"
+  ]
 }

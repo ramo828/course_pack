@@ -5,153 +5,91 @@
   "testId": null,
   "sources": [
     "https://en.cppreference.com/w/c/memory",
-    "https://en.cppreference.com/w/c/memory/malloc",
     "https://en.cppreference.com/w/c/memory/realloc",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.bell-labs.com/usr/dmr/www/chist.html"
+    "https://www.open-std.org/jtc1/sc22/wg14/"
   ],
   "estimatedMinutes": 25,
   "spans": [
     {
       "type": "detail",
-      "title": "Переход от предыдущего раздела",
-      "text": "В предыдущем разделе мы изучили тему «Пользовательские типы». Теперь переходим к «Управление памятью», потому что память и владение определяют, когда ресурс создаётся и освобождается."
-    },
-    {
-      "type": "text",
-      "text": "ЦЕЛЬ УРОКА\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Изучите динамическое выделение памяти, владение и безопасное освобождение ресурсов.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ОБЪЯСНЕНИЕ\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`malloc` и `realloc` выделяют динамическую память; после выделения она не инициализирована. Проверяйте успешность выделения, инициализируйте элементы до чтения и храните владение в одном указателе. Каждый успешно выделенный блок освобождайте ровно один раз через `free`.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ПРИМЕР\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Предскажите результат.\n"
+      "title": "Сценарий",
+      "text": "Сегодня CSV содержит три измерения, а завтра — тысячи. Массив фиксированного размера либо тратит память, либо оказывается мал. Увеличим буфер так, чтобы у выделенного блока оставался один понятный владелец."
     },
     {
       "type": "detail",
-      "title": "Краткая история управления памятью",
-      "text": "В системах Lisp конца 1950-х автоматическая сборка мусора стала практическим способом управления памятью. В C программа сама управляет явно выделенной памятью, а C++ может связать ресурс со временем жизни объекта с помощью RAII. Это сравнение показывает, почему владение ресурсами нужно продумывать заранее. Источник: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(3 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 2;\n    items[1] = 4;\n    items[2] = 6;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "РЕЗУЛЬТАТ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Оба выделения проверяются; при ошибке realloc исходный владелец сохраняется.\n\n"
+      "title": "Модель",
+      "text": "Представьте `malloc` как резервирование непрерывного участка в куче. Указатель хранит адрес, а не длину: C не запоминает число выделенных элементов. Храните количество отдельно, инициализируйте элементы до чтения и оставьте владение блоком одному указателю."
     },
     {
       "type": "diagram",
-      "id": "c_dynamic_memory_diagram",
-      "caption": "Выделить → проверить → использовать → освободить один раз",
-      "alt": "Выделить → проверить → использовать → освободить один раз"
-    },
-    {
-      "type": "detail",
-      "title": "Частая ошибка",
-      "text": "При неудаче `realloc` исходный блок остаётся действительным. Сначала сохраните результат во временный указатель: запись сразу в указатель-владелец может потерять исходный блок и вызвать утечку."
-    },
-    {
-      "type": "tip",
-      "title": "Запомните",
-      "text": "Если количество приходит извне, проверяйте переполнение выражения `count * sizeof *items` и ограничивайте размер. Не используйте указатель после `free` и не освобождайте блок дважды."
+      "id": "vitrine_c_dynamic_memory",
+      "caption": "количество → malloc → проверенный указатель-владелец → инициализированные элементы → временный указатель realloc → один free",
+      "alt": "количество → malloc → проверенный указатель-владелец → инициализированные элементы → временный указатель realloc → один free"
     },
     {
       "type": "text",
-      "text": "ВТОРОЙ ПРИМЕР\n",
+      "text": "Шаг 1 · Начальный вариант\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Начните с известного количества. `sizeof *samples` зависит от типа, на который указывает переменная, поэтому не устареет при изменении типа элемента. Проверяйте `NULL` до обращения к памяти: успешное выделение не инициализирует целые числа.\n\n"
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *items = malloc(2 * sizeof *items);\n    if (items == NULL) {\n        return EXIT_FAILURE;\n    }\n    items[0] = 3;\n    items[1] = 4;\n    int *resized = realloc(items, 3 * sizeof *items);\n    if (resized == NULL) {\n        free(items);\n        return EXIT_FAILURE;\n    }\n    items = resized;\n    items[2] = 5;\n    printf(\"%d\\n\", items[0] + items[1] + items[2]);\n    free(items);\n    return 0;\n}",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t count = 3;\n    int *samples = malloc(count * sizeof *samples);\n    if (samples == NULL) return EXIT_FAILURE;\n\n    for (size_t i = 0; i < count; ++i) samples[i] = (int)(i * 10);\n    printf(\"%d\\n\", samples[2]);\n    free(samples);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "РЕЗУЛЬТАТ\n",
+      "text": "Шаг 2 · Улучшаем решение\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Сохраняйте результат `realloc` во временный указатель. При неудаче `samples` по-прежнему владеет исходным блоком. Пример завершает программу и поэтому освобождает его; программа, способная продолжить работу, может сохранить старый блок и повторить попытку.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t count = 3;\n    int *samples = malloc(count * sizeof *samples);\n    if (samples == NULL) return EXIT_FAILURE;\n\n    for (size_t i = 0; i < count; ++i) samples[i] = (int)(i * 10);\n    size_t larger_count = 6;\n    int *grown = realloc(samples, larger_count * sizeof *samples);\n    if (grown == NULL) {\n        free(samples);\n        return EXIT_FAILURE;\n    }\n    samples = grown;\n    samples[3] = 30;\n    printf(\"%d\\n\", samples[3]);\n    free(samples);\n    return 0;\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Замечание по безопасности",
-      "text": "Не используйте указатель после освобождения и проверяйте переполнение внешних размеров."
+      "title": "Граничный случай и типичная ошибка",
+      "text": "Если количество пришло извне, ограничьте его и перед умножением проверьте `count <= SIZE_MAX / sizeof *samples`. После успешного `realloc` не используйте старый указатель, не освобождайте блок дважды и не считайте `realloc(ptr, 0)` переносимой заменой `free`."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуйте сами",
+      "text": "Предскажите вывод второй программы. Затем установите `larger_count` равным 2: какие элементы остаются в границах и почему дальнейшие индексы нужно проверять по новой вместимости?"
     },
     {
       "type": "text",
-      "text": "ИТОГ\nПроверяйте выделение, инициализируйте память, сохраняйте исходный указатель при ошибке `realloc` и освобождайте блок один раз.\n"
-    },
-    {
-      "type": "text",
-      "text": "КОМАНДА СБОРКИ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "gcc -std=c17 -Wall -Wextra -Wpedantic memory.c -o memory && ./memory",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_ru.png",
-      "alt": "История и назначение курса C",
-      "caption": "Этапы развития курса C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Практические правила\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `Динамическая память` — Память, выделяемая во время работы программы. В C её нужно освободить соответствующим вызовом `free`, сохраняя ясные правила владения. В этом уроке: Пример кода в теме «Динамическая память в C» показывает практическую роль термина «Динамическая память». Пример: `malloc(sizeof *items)`.\n",
-      "size": 16
+      "text": "1. Храните указатель и число элементов вместе.\n2. Проверяйте выделение до доступа.\n3. Инициализируйте до чтения.\n4. Используйте временный указатель для `realloc`.\n5. Освобождайте каждый принадлежащий вам блок один раз.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Новые термины этого урока\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Динамическая память` — область, выделяемая во время работы программы; `realloc()` — изменяет размер блока и сохраняет старый блок при неудаче.\n"
     }
   ],
   "firstUseTerms": [
-    "c-dynamic-memory"
+    "c-dynamic-memory",
+    "c-realloc",
+    "c-allocation-size-overflow"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "Блок в куче, владеющий им указатель и передача владения после realloc."
 }

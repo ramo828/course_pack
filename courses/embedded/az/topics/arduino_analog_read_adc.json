@@ -1,67 +1,103 @@
 {
   "id": "embedded_arduino_analog_read_adc_az",
-  "title": "analogRead: ADC, analoq sensor və gərginlik",
+  "title": "analogRead və ADC: xam dəyərdən gərginliyə",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "ADC analoq gərginliyi ədədə çevirir. `analogRead(A0)` kalibrlənməmiş xam dəyər verir. Xam qiymətin diapazonu və pin xəritəsi lövhə və proqram paketindən asılıdır; konkret platformanın sənədlərini yoxlayın. Xam oxunuş volt və ya temperatur deyil: bunun üçün uyğun diapazon, istinad gərginliyi və sensor kalibrasiyası lazımdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_voltage_divider",
-      "caption": "analogRead: ADC, analoq sensor və gərginlik",
-      "alt": "analogRead: ADC, analoq sensor və gərginlik"
-    },
-    {
-      "type": "detail",
-      "title": "Bu kod nümunəsində yeni terminlər",
-      "text": "constexpr: Şərtlər imkan verdikdə kompilyasiya zamanı hesablana bilən qiymət və funksiya üçün C++ işarəsi."
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "constexpr uint8_t SENSOR_PIN = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_PIN);\n  Serial.println(raw);\n  delay(200);\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Vacib qeyd",
-      "text": "ESP32 ADC girişinə birbaşa 5 V verməyin. `analogReadResolution` və attenuasiya davranışını seçilmiş lövhə, çip və Arduino core sənədlərindən yoxlayın."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Səhnə: analogRead və ADC: xam dəyərdən gərginliyə\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `constexpr` — Şərtlər imkan verdikdə kompilyasiya zamanı hesablana bilən qiymət və funksiya üçün C++ işarəsi. Bu dərsdə: constexpr: Şərtlər imkan verdikdə kompilyasiya zamanı hesablana bilən qiymət və funksiya üçün C++ işarəsi. Nümunə: `constexpr uint8_t SENSOR_PIN = A0;`.\n",
-      "size": 16
+      "text": "Potensiometrin mövqeyini oxuyub mühərrik sürətinə çevirmək istəyirsən. `analogRead()` ədəd qaytarır, amma bu ədəd özü-özlüyündə volt və ya sensor ölçüsü deyil; lövhənin ADC diapazonu və sensorun xarakteristikası ilə mənalandırılmalıdır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "ADC davamlı giriş gərginliyini sonlu sayda rəqəmsal pilləyə kvantlaşdırır. 10-bit UNO nümunəsində 0–1023 aralığında 1024 kod var. Eyni kod ESP32-də eyni gərginlik demək olmaya bilər: həllolma, istinad və attenuation ayarı hədəfə bağlıdır."
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_analog_read_adc_model_az",
+      "caption": "Sensor gərginliyi → ADC diapazonu/ref → kvantlaşdırılmış raw kod → gərginlik hesabı → sensorun kalibrlənmiş vahidi.",
+      "alt": "Sensor gərginliyi → ADC diapazonu/ref → kvantlaşdırılmış raw kod → gərginlik hesabı → sensorun kalibrlənmiş vahidi."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: xam dəyəri oxu\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  Serial.println(raw); // xam kod, volt deyil\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Əvvəlcə xam kodu oxu və Serial-da müşahidə et. Potensiometr çevrildikcə ədəd dəyişir, lakin bu addım onu hələ volt və ya temperatur etmir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: gərginliyə çevir\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconstexpr float referenceV = 5.0; // UNO nümunəsi\nconstexpr float maxAdcCode = 1023.0; // 10-bit\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const float voltage = raw * referenceV / maxAdcCode;\n  Serial.println(voltage);\n  delay(200);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Yalnız 10-bit Arduino UNO və 5 V analog reference fərziyyəsi ilə `voltage = raw * 5.0 / 1023.0` hesabla. Termistor kimi sensor üçün temperatur almaqdan ötrü əlavə bölücü modeli və kalibrləmə əyrisi lazımdır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "ESP32 ADC pininə 5 V tətbiq etmə. Hətta xam kod eyni olsa belə, istinad, attenuation, qeyri-xətti xəta və sensor kalibrləməsi dəyişə bilər; lövhə və Arduino core sənədlərini yoxla."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "UNO-da 10-bit oxunuş 512 qaytarırsa, 5 V reference fərziyyəsi ilə təxmini gərginlik nədir? 0–1023 ölçü şkalasını istifadə et."
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "ESP32 ADC pininə 5 V tətbiq etmə. Hətta xam kod eyni olsa belə, istinad, attenuation, qeyri-xətti xəta və sensor kalibrləməsi dəyişə bilər; lövhə və Arduino core sənədlərini yoxla."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Xam ADC kodunu birbaşa fiziki vahid sayma.\n2. Həllolma, pin və istinad gərginliyini hədəf lövhəyə görə seç.\n3. Gərginlikdən sensor vahidinə keçid üçün sensor modelini və kalibrləməni əlavə et.\n4. ADC pininin maksimum gərginliyini aşma.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ADC (analoq-rəqəmsal çevirici) — Giriş gərginliyini rəqəmsal kodlardan birinə çevirən periferiya.\nADC həllolması — ADC-nin təmsil edə bildiyi fərqli kodların sayını müəyyən edən bit eni.\nİstinad gərginliyi — ADC kodunun yuxarı həddini gərginliyə bağlayan ölçü istinadı.\n"
     }
   ],
   "testId": "embedded_test_arduino_analog_read_adc_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı.",
+  "visual_description": "Sensor gərginliyi → ADC diapazonu/ref → kvantlaşdırılmış raw kod → gərginlik hesabı → sensorun kalibrlənmiş vahidi.",
   "firstUseTerms": [
-    "constexpr"
+    "embedded-adc",
+    "embedded-adc-resolution",
+    "embedded-reference-voltage"
   ]
 }

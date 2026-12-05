@@ -5,208 +5,92 @@
   "testId": null,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
-    "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+    "https://doc.rust-lang.org/rust-by-example/scope/move.html"
   ],
   "estimatedMinutes": 24,
   "spans": [
     {
       "type": "detail",
-      "title": "Bridge from the previous unit",
-      "text": "We just covered “Rust Introduction”. Now we move to “Core Rust Concepts” because this unit applies the previous ideas in a new context."
-    },
-    {
-      "type": "text",
-      "text": "LESSON PURPOSE\n",
-      "size": 22,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Goal: apply “Ownership and moves” to a real program or device. The key principle is: Non-`Copy` values such as String move, while `Copy` types such as integers are copied. Heap allocation alone does not determine which behavior applies. In a project, follow this guidance: After a move, the previous binding no longer owns the value; the compiler checks this.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this example do? Predict the result first.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_rust_ownership_en.png",
-      "alt": "Ownership and moves",
-      "caption": "Ownership and moves",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "title": "Scenario",
+      "text": "A log line is stored in a heap-backed `String` and passed to a helper. If both caller and helper could silently free it, cleanup would be ambiguous. Rust makes the ownership decision visible at the call site."
     },
     {
       "type": "detail",
-      "title": "Rust reaches a stable release",
-      "text": "Rust 1.0 was released on May 15, 2015. The official announcement emphasized stable language and library APIs, giving ownership and borrowing rules a dependable foundation for systems programming. Source: https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() {\n    let first = String::from(\"Rust\");\n    let second = first;\n    println!(\"{second}\");\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Rust\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Rust gives each value an owner, and resources are released when the owner leaves scope. Some values move; Copy values are duplicated cheaply.\n\nOwnership means each value has one owner and its resource is released when that owner leaves scope. Moving a String with `let second = first` makes `first` unusable; `Copy` values such as i32 are copied instead. The compiler checks this without a garbage collector.\n\nOwnership determines which binding owns a non-`Copy` value and who releases its resources. Assigning a non-`Copy` value such as String moves it; `Copy` types such as integers can be copied. Heap allocation alone does not determine whether an assignment moves or copies. When supported, `clone()` explicitly creates a separate copy.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "IMPORTANT LINE BREAKDOWN\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Key line: `let second = first;`\nWhat it does: Non-`Copy` values such as String move, while `Copy` types such as integers are copied. Heap allocation alone does not determine which behavior applies.\nWhy it is used: After a move, the previous binding no longer owns the value; the compiler checks this.\nIf omitted or changed: Ownership uses language rules instead of manual memory management or a garbage collector.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Common mistake",
-      "text": "Skipping this check before applying the rule: After a move, the previous binding no longer owns the value; the compiler checks this."
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Non-`Copy` values such as String move, while `Copy` types such as integers are copied. Heap allocation alone does not determine which behavior applies.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Important tip",
-      "text": "After a move, the previous binding no longer owns the value; the compiler checks this."
-    },
-    {
-      "type": "text",
-      "text": "SECOND PRACTICAL EXAMPLE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn main() { let original = String::from(\"move\"); let owned = original; println!(\"{owned}\"); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SECOND EXAMPLE RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "move\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Important detail",
-      "text": "Ownership uses language rules instead of manual memory management or a garbage collector."
-    },
-    {
-      "type": "warning",
-      "title": "Warning",
-      "text": "Examples focus on the concept; compile and test with the selected toolchain and target because APIs and diagnostics can vary by version."
+      "title": "Mental model",
+      "text": "A non-`Copy` value has one owner. Assigning a `String` moves its ownership; the old binding becomes unusable so two owners cannot free the same allocation. A borrow (`&T`) lends read access; `&mut T` lends exclusive write access. The owner must outlive every reference. A lifetime is the region where a reference is valid; annotations describe relationships, not a way to extend storage. The compiler infers simple cases."
     },
     {
       "type": "diagram",
-      "id": "rust_ownership",
-      "caption": "Rust checks the relationship between a value's owner, its borrower, and the code using it at compile time.",
-      "alt": "Rust checks the relationship between a value's owner, its borrower, and the code using it at compile time."
+      "id": "vitrine_rust_005_rust_ownership",
+      "caption": "first owns String → move → second owns String → &log lends a view → owner drops and frees buffer",
+      "alt": "first owns String → move → second owns String → &log lends a view → owner drops and frees buffer"
     },
     {
       "type": "text",
-      "text": "QUICK RECALL\n",
-      "size": 20,
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Question: Which statement gives the core rule for “Ownership and moves”?\n",
-      "size": 16,
+      "text": "The compiler rejects the last line with an error such as E0382: `first` was moved. `second` now owns the string buffer, so using `first` could create a use-after-free or double-free in a language without this check.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "rust",
+      "code": "fn main() {\n    let first = String::from(\"sensor log\");\n    let second = first;\n    println!(\"{first}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Step 2 · Refine the solution\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Answer: Non-`Copy` values such as String move, while `Copy` types such as integers are copied. Heap allocation alone does not determine which behavior applies.\n\n",
-      "size": 16
+      "text": "The helper accepts `&str`, so the caller lends a view instead of transferring ownership. After the call, `log` is still usable. If mutation is needed, pass one `&mut String`; do not keep shared references active at the same time.\n\n"
     },
     {
-      "type": "image",
-      "path": "images/course_story_rust_en.png",
-      "alt": "History and purpose of the RUST course",
-      "caption": "Development timeline for RUST",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "code",
+      "language": "rust",
+      "code": "fn inspect(text: &str) {\n    println!(\"{} ({} bytes)\", text, text.len());\n}\n\nfn main() {\n    let log = String::from(\"sensor log\");\n    inspect(&log);\n    println!(\"{log}\");\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "warning",
+      "title": "Edge case and common mistake",
+      "text": "Cloning a `String` creates a separate allocation and costs work; it is not the automatic fix for every move. A reference cannot escape beyond its owner, and `&mut` must be exclusive while used."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "Fix the first program in either of two ways: print `second`, or borrow `first` before any move. Then add a second `&log` and predict why two read-only borrows are allowed."
     },
     {
       "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `ownership` — Rust's rules for which binding owns a value and when its resources are released. Used here: The `let owner = String::from(\"data\");` line shows the role of `ownership` in the “Ownership and moves” example. Example:`let owner = String::from(\"data\");`.\n- `Move` — Transfers a value’s ownership to a new binding. Used here: Now we move to “Core Rust Concepts” because this unit applies the previous ideas in a new context. Example: `let moved = owner;`.\n",
-      "size": 16
+      "text": "1. Every non-`Copy` value has one owner.\n2. A move changes which binding owns it.\n3. Borrow to read without transfer.\n4. Use one exclusive mutable borrow for writes.\n5. References cannot outlive their owner.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Terms first introduced here\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`Move` transfers ownership of a non-`Copy` value; `borrow` lends temporary access; a lifetime describes how long that reference remains valid.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a memory diagram showing stack/heap, lifetime, ownership, or data flow.",
+  "visual_description": "A String's single owner, a temporary borrow, and cleanup when the owner leaves scope.",
   "firstUseTerms": [
     "ownership",
-    "move"
+    "move",
+    "borrowing",
+    "lifetime"
   ]
 }

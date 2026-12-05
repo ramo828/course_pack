@@ -1,65 +1,104 @@
 {
   "id": "embedded_cpp_string_char_buffer_az",
-  "title": "String, char[] və char*: mətn üçün hansını seçək?",
+  "title": "C++ mətn yaddaşı: String və məhdud char[] buferi",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/variables/data-types/string/",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/c/io/fprintf.html",
+    "https://en.cppreference.com/w/c/string/byte/strcat.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Arduino `String` rahat bir dəyişən mətn sinfidir. `char[]` ölçüsü məlum bufer-dir; `char*` pointerdir və özü yaddaş ayırmır. String literalını `const char*` kimi saxlayın, çünki onu dəyişmək olmaz. C mətn bufer-i `\\0` ilə bitir; bufer ölçüsü və sərhədi qorunmalıdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const char* label = \"ready\";\nchar message[16] = \"sensor\";\nstrncpy(message, label, sizeof(message) - 1);\nmessage[sizeof(message) - 1] = '\\0';\n\nString friendly = \"ready\";\nfriendly += \"!\";\nSerial.println(friendly);",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Vacib qeyd",
-      "text": "UNO kimi az RAM-li AVR-də çoxlu dinamik `String` birləşdirməsi dinamik yaddaşın parçalanması yarada bilər; sabit bufer və `snprintf` daha uyğun ola bilər. ESP32-də RAM daha çox olsa da, allocation, ömür və sərhəd riskləri qalır."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Əsas mərhələlər: String, char[] və char*: mətn üçün hansını seçək?",
-      "nodes": [
-        "Ünvan",
-        "Yaddaş sahəsi",
-        "Ömür müddəti",
-        "İstifadə / azadetmə"
-      ],
-      "alt": "Əsas mərhələlər: String, char[] və char*: mətn üçün hansını seçək?"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Səhnə: C++ mətn yaddaşı: String və məhdud char[] buferi\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "Cihaz ölçməni Serial ilə göndərmək üçün mətnə çevirir. UNO kimi RAM-i məhdud lövhədə təkrar dinamik `String` birləşdirmələri heap-i parçalaya bilər; sabit bufer isə sürətlidir, amma tutum və sonlandırıcı üçün yer ayırmaq proqramçının məsuliyyətidir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "`char[]` mətn simvollarını öz yaddaşında saxlayır, `char*` isə yalnız ünvan saxlayır və özü yaddaş ayırmır. C sətri sonunda `\\0` terminatoru daşıyır; buna görə N simvol üçün ən azı N+1 bayt lazımdır. `snprintf` bufer tutumunu qəbul edir və kəsilməni yoxlamağa imkan verir."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_string_buffer_model_az",
+      "caption": "char[8]: 7 mətn simvolu + '\\0'; snprintf(buffer, capacity, ...); qaytarılan uzunluq >= capacity olarsa mətn kəsilib.",
+      "alt": "char[8]: 7 mətn simvolu + '\\0'; snprintf(buffer, capacity, ...); qaytarılan uzunluq >= capacity olarsa mətn kəsilib."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: bufer riskini gör\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <string.h>\n\nvoid setup() {\n  char label[8] = \"sensor\";\n  const char* suffix = \"_channel\";\n  // strcat(label, suffix); // BUFER DAŞMASI: icra etmə\n  Serial.println(suffix);\n  Serial.println(label);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Kiçik buferə uzun mətn yazmaq daşmaya səbəb ola bilər. `char*` elan etmək də tutum yaratmır; o, yalnız mövcud yaddaşın ünvanını saxlayır. Bu riskli sətirə yazma, əvvəl lazım olan uzunluğu hesabla.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: tutumu yoxla\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdio.h>\n\nvoid setup() {\n  char label[24];\n  const unsigned channel = 3;\n  const int written = snprintf(label, sizeof(label),\n                               \"sensor_%u\", channel);\n  if (written < 0 || (size_t)written >= sizeof(label)) {\n    Serial.println(\"message truncated\");\n    return;\n  }\n  Serial.println(label); // sensor_3\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Mətn formatlamaq üçün tutumu açıq verilən `snprintf` istifadə et. Qaytarılan uzunluq bufer ölçüsünə çatırsa və ya onu aşırsa nəticə kəsilib; daha böyük bufer seç və ya mesajı hissələrə böl.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "`snprintf` sonlandırıcı üçün də yer saxlayır, lakin bütün məlumatın yazıldığını avtomatik təmin etmir. `String` istifadəsi də öz-özlüyündə səhv deyil: qısa və azsaylı ayırmalar ESP32-də uyğun ola bilər, amma dar heap-də təkrar birləşmələrin xərcini ölç."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "`char label[8]` içində yeddi görünən simvol saxlanıla bilər, yoxsa səkkiz? `\\0` terminatorunun tutumdan bir bayt istifadə etdiyini nəzərə al."
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "`snprintf` sonlandırıcı üçün də yer saxlayır, lakin bütün məlumatın yazıldığını avtomatik təmin etmir. `String` istifadəsi də öz-özlüyündə səhv deyil: qısa və azsaylı ayırmalar ESP32-də uyğun ola bilər, amma dar heap-də təkrar birləşmələrin xərcini ölç."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Bufer tutumuna terminator üçün bir bayt daxil et.\n2. `char*`-ı yaddaş ayırma əməliyyatı kimi qəbul etmə.\n3. Yazı zamanı tutumu qəbul edən `snprintf` istifadə et.\n4. Qaytarılan uzunluqdan kəsilməni yoxla və hədəf lövhənin RAM/heap-ini nəzərə al.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "C sətri — Simvol massivində saxlanılan və ilk `\\0` baytında bitən mətn.\nNull terminator — C sətrinin sonunu bildirən sıfır dəyərli bayt.\nsnprintf — Verilmiş tutum daxilində formatlı mətn yazan funksiya.\n"
     }
   ],
   "testId": "embedded_test_cpp_string_char_buffer_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı.",
-  "firstUseTerms": []
+  "visual_description": "char[8]: 7 mətn simvolu + '\\0'; snprintf(buffer, capacity, ...); qaytarılan uzunluq >= capacity olarsa mətn kəsilib.",
+  "firstUseTerms": [
+    "embedded-c-string",
+    "embedded-null-terminator",
+    "embedded-snprintf"
+  ]
 }

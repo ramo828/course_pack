@@ -1,65 +1,104 @@
 {
   "id": "embedded_cpp_integer_types_tr",
-  "title": "byte, int, uint8_t ve sabit genişlikli türler",
+  "title": "Tamsayı türleri: byte, int ve sabit genişlikli türler",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/types/integer.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/types/size_t.html",
+    "https://docs.arduino.cc/language-reference/en/variables/data-types/byte/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Arduino'da `byte`, 0–255 aralığında 8 bit işaretsiz değer için takma addır; `uint8_t` de tam 8 bittir. `int` kartta değişir: klasik UNO'da çoğunlukla 16 bit, ESP32'de 32 bit. Protokol ve register için `uint8_t`, büyük sayaç için `uint32_t`, dizi boyutu ve indeks için `size_t` seçin.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <stdint.h>\n\nbyte kitValue = 255;\nuint8_t protocolByte = 42;\nint boardInteger = -10;\nuint32_t uptimeMs = 0;\nsize_t itemCount = 3;\nbool enabled = true;",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Önemli not",
-      "text": "İşaretsiz tür negatif sayı tutmaz ve sınır aşımında döner. `float` hassasiyeti ve ADC aralığı platforma bağlıdır. Aralığı ve `sizeof(type)` sonucunu doğrulayın."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Temel adımlar: byte, int, uint8_t ve sabit genişlikli türler",
-      "nodes": [
-        "Bitler",
-        "Sabit genişlik",
-        "Değer aralığı",
-        "Sayısal değer"
-      ],
-      "alt": "Temel adımlar: byte, int, uint8_t ve sabit genişlikli türler"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: Tamsayı türleri: byte, int ve sabit genişlikli türler\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "Bir sensör paketi 255 bayta ulaşıyor; bir bayt daha eklendiğinde sayaç beklenmedik biçimde sıfırlanıyor. Sorun değişkenin adı değil, kaç bit tuttuğu ve aralık dolduğunda ne olduğudur.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Tamsayı türünü sabit sayıda gözü olan bir sayaç gibi düşün. `uint8_t` sekiz bittir ve 0–255 aralığını tutar; 255’ten sonra artırılırsa mod 256 ile 0’a döner. `int` genişliği kartın araç zincirine bağlıdır. `size_t`, nesne boyutları ve dizi indeksleri içindir."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_integer_types_mental_model_tr",
+      "caption": "uint8_t: 0 … 255 → +1 → 0; daha büyük sayaç: uint16_t; dizi boyutu/indeksi: size_t.",
+      "alt": "uint8_t: 0 … 255 → +1 → 0; daha büyük sayaç: uint16_t; dizi boyutu/indeksi: size_t."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: genişliği gözle\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n\nvoid setup() {\n  Serial.begin(9600);\n  uint8_t packetLength = 255;\n  ++packetLength;\n  Serial.println(static_cast<unsigned int>(packetLength)); // 0: sekiz bitlik wraparound\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "8 bitlik küçük sayaçta wraparound davranışını gör. Bu, dilin tanımladığı unsigned davranıştır; bellek hatası değildir. Ancak 255’in ötesindeki baytları saymak için bu tür uygun olmayabilir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: aralığı eşleştir\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <stdint.h>\n#include <stddef.h>\n\nconst uint8_t payload[] = {0x10, 0x20, 0x30};\nconst size_t payloadSize = sizeof(payload) / sizeof(payload[0]);\n\nvoid setup() {\n  Serial.begin(9600);\n  uint16_t received = 255;\n  if (received < UINT16_MAX) {\n    ++received;\n  }\n  Serial.println(received);\n  for (size_t i = 0; i < payloadSize; ++i) {\n    Serial.println(static_cast<unsigned int>(payload[i]));\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Daha geniş sayaç için uygun bir `uint16_t` seç ve taşmayı denetle. Dizi eleman sayısını `size_t` ile tut; bu tür platformda nesne boyutlarını ifade etmeye yöneliktir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Sınır denetimi yapmadan signed bir değeri unsigned türe çevirmek, negatif sayıyı büyük pozitif değere dönüştürebilir. Kesin genişlikli `uintN_t` türü her platformda bulunmayabilir; araç zincirini ve kart belgelerini denetle."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "`uint8_t` değişkeni 250’den başlıyor ve sekiz kez artırılıyor. Son değeri ne olur? 0–255 aralığını kullanarak hesapla."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Sınır denetimi yapmadan signed bir değeri unsigned türe çevirmek, negatif sayıyı büyük pozitif değere dönüştürebilir. Kesin genişlikli `uintN_t` türü her platformda bulunmayabilir; araç zincirini ve kart belgelerini denetle."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Protokol alanı için gereken en küçük genişliği seç.\n2. `int` türünün her kartta aynı genişlikte olduğunu varsayma.\n3. Dizi boyutu ve indeksleri için `size_t` kullan.\n4. Unsigned taşmasını ve signed dönüşümlerini hesaba kat.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Sabit genişlikli tamsayı türü — Bit genişliği standartta kesin olarak belirtilen tamsayı türü; örneğin uint8_t ve uint32_t.\nUnsigned wraparound — Unsigned tamsayı en büyük değerini aşınca sıfırdan devam eden modüler aritmetik.\nsize_t — Nesne boyutunu ve dizi indeksini temsil eden platform türü.\n"
     }
   ],
   "testId": "embedded_test_cpp_integer_types_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "visual_description": "uint8_t: 0 … 255 → +1 → 0; daha büyük sayaç: uint16_t; dizi boyutu/indeksi: size_t.",
+  "firstUseTerms": [
+    "embedded-fixed-width-integer",
+    "embedded-unsigned-wraparound",
+    "embedded-size-t"
+  ]
 }

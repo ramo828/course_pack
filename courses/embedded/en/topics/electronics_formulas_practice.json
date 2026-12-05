@@ -2,7 +2,7 @@
   "id": "embedded_electronics_formulas_practice_en",
   "title": "Calculations with simple electronics formulas",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 14,
   "sources": [
     "https://learn.sparkfun.com/tutorials/voltage-dividers/all",
     "https://www.arduino.cc/en/about/"
@@ -10,51 +10,88 @@
   "spans": [
     {
       "type": "text",
-      "text": "Use Ohm's law V=I×R, power P=V×I, and divider formula Vout=Vin×Rbottom/(Rtop+Rbottom). Convert units first: 1 kΩ = 1000 Ω and 1 mA = 0.001 A.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "Calculations with simple electronics formulas",
-      "alt": "Calculations with simple electronics formulas"
-    },
-    {
-      "type": "text",
-      "text": "At 12 V across 6 Ω, I=V/R=2 A and P=V×I=24 W. A divider with equal resistors gives half the input voltage; leave margin for resistor power limits.\n",
-      "size": 16,
+      "text": "Scene: calculate a safe LED and sensor circuit\n",
       "bold": true
     },
     {
-      "type": "diagram",
-      "id": "electronics_voltage_divider",
-      "caption": "Calculations with simple electronics formulas",
-      "alt": "Calculations with simple electronics formulas"
+      "type": "text",
+      "text": "A 5 V board must drive a red LED and read a sensor through a divider. Unit conversion and power checks matter as much as the algebra: a mathematically correct value can still exceed a component's rating.\n\n"
     },
     {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "detail",
+      "title": "Mental model",
+      "text": "Ohm's law relates voltage, current, and resistance: V=IR. Power is P=VI. A divider splits input voltage in proportion to its resistors, but a connected load can change the output because the divider has finite resistance."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: convert units and calculate\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Convert before calculating: 3 mA is 0.003 A. With 12 V across 6 Ω, Ohm's law gives 2 A; the power is 12×2=24 W. This example also warns that real parts need adequate power ratings.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: check the real component\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "For a 5 V LED with a 2 V forward drop and a 9 mA target, R=(5−2)/0.009≈333 Ω; choose a standard 330 Ω part. Its dissipation is about I²R=0.027 W, below a typical 0.25 W resistor rating with margin.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "5 V → series resistor → LED → GND; divider output is the midpoint between its two resistors.",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "The divider equation assumes the output is lightly loaded. An ADC input or attached circuit draws current; use the board's input limits and include the load when accuracy matters."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "For a 3.3 V supply, 2.0 V LED drop, and 5 mA target, estimate the series resistance and resistor power. Which standard value gives a safe current?"
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "The divider equation assumes the output is lightly loaded. An ADC input or attached circuit draws current; use the board's input limits and include the load when accuracy matters."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_formulas_practice_mental_model_en",
+      "caption": "5 V → series resistor → LED → GND; divider output is the midpoint between its two resistors.",
+      "alt": "5 V → series resistor → LED → GND; divider output is the midpoint between its two resistors."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Convert mA to A and kΩ to Ω before substitution.\n2. Subtract the LED forward voltage before calculating its series resistor.\n3. Check resistor power, not only resistance.\n4. Account for loading and tolerances in a divider.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "Ohm's law — The relationship V=IR between voltage, current, and resistance.\nVoltage divider — Two or more series resistors that create a fraction of the input voltage at their junction.\nPower rating — The maximum power a component can dissipate under its specified conditions.\n"
     }
   ],
   "testId": "embedded_test_electronics_formulas_practice_en",
   "requires_visual": true,
   "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "embedded-ohms-law",
+    "embedded-voltage-divider",
+    "embedded-power-rating"
+  ]
 }

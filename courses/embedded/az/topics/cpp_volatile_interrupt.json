@@ -1,66 +1,104 @@
 {
   "id": "embedded_cpp_volatile_interrupt_az",
-  "title": "volatile və kəsilmə: dəyişənin görünməsi, atomiklik deyil",
+  "title": "volatile və interrupt: görünürlük atomiklik deyil",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/variables/variable-scope-qualifiers/volatile/",
     "https://docs.arduino.cc/language-reference/en/functions/external-interrupts/attachInterrupt/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Kəsilmə funksiyası əsas proqramı gözlətmədən qısa hadisəyə cavab verir. `volatile` kompilyatora dəyişənin gözlənilmədən dəyişə biləcəyini bildirir və oxunuşun yaddaşdan aparılmasına kömək edir; o, əməliyyatı atomik etmir, eyni vaxtlı girişə kilid qoymur və məlumat ötürmür. Kəsilmədə yalnız bayraq qaldırın, işi `loop()` daxilində görün.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "volatile bool eventReady = false;\n\nvoid onButtonEdge() {\n  eventReady = true;\n}\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(2), onButtonEdge, FALLING);\n}\n\nvoid loop() {\n  if (eventReady) {\n    noInterrupts();\n    eventReady = false;\n    interrupts();\n    // Handle the event outside the interrupt.\n  }\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Vacib qeyd",
-      "text": "Düymə titrəməsini ayrıca aradan qaldırın. Bir neçə baytlıq sayğacın oxunması lövhədə bölünə bilər; qoruma üsulu MCU/RTOS-a görə dəyişir. Kəsilmədə `Serial`, gecikmə və yaddaş ayırma çağırmayın."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Əsas mərhələlər: volatile və kəsilmə: dəyişənin görünməsi, atomiklik deyil",
-      "nodes": [
-        "Əsas dövr",
-        "Kəsilmə / timer",
-        "Bayraq və vaxt",
-        "Təhlükəsiz cavab"
-      ],
-      "alt": "Əsas mərhələlər: volatile və kəsilmə: dəyişənin görünməsi, atomiklik deyil"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Səhnə: volatile və interrupt: görünürlük atomiklik deyil\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "Encoder impulslarını sayan ISR hər impulsda sayğacı artırır, əsas dövr isə onu ekrana yazır. Dəyişənin dəyişdiyini kompilyatora bildirmək lazımdır, amma 8-bit mikrokontrollerdə çoxbaytlı qiymət oxunarkən ISR araya girə bilər.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "`volatile` kompilyatora dəyişənin gözlənilmədən dəyişə biləcəyini bildirir və yaddaşdan yenidən oxumağı tələb edir. Bu, oxu-yazı ardıcıllığını bölünməz etmir. Məsələn, 32-bit sayğac 8-bit MCU-da bir neçə əməliyyatla oxuna bilər; interrupt ortada baş verərsə qarışıq snapshot alınar."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_volatile_interrupt_mental_model_az",
+      "caption": "ISR dəyişəni yeniləyir → volatile kompilyatora görünürlük verir → qısa atomik snapshot → əsas dövr təhlükəsiz emal edir.",
+      "alt": "ISR dəyişəni yeniləyir → volatile kompilyatora görünürlük verir → qısa atomik snapshot → əsas dövr təhlükəsiz emal edir."
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 1: qorunmayan oxunuş\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "volatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() { Serial.begin(9600); }\n\nvoid loop() {\n  const uint32_t snapshot = pulseCount; // 8-bit MCU-da yarımçıq oxuna bilər\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Sadə kodda sayğac `volatile` elan edilib, lakin əsas dövr onu qorumasız oxuyur. `volatile` kompilyatorun köhnə dəyəri keşləməsinin qarşısını alır, lakin çoxbaytlı oxunuşun yarıda dəyişməyəcəyinə zəmanət vermir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: snapshot-ı qoru\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <util/atomic.h> // yalnız klassik AVR Arduino\n\nvolatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  attachInterrupt(digitalPinToInterrupt(2), onPulse, RISING);\n}\n\nvoid loop() {\n  uint32_t snapshot;\n  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {\n    snapshot = pulseCount;\n  }\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Klassik AVR Arduino lövhəsində dəyəri qısa `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` daxilində götür. Bu üsul həmin AVR mühitinə aiddir; ESP32 və başqa RTOS/multicore hədəflərində uyğun kritik bölmə, atomik tip və ya növbə API-sindən istifadə et.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "ISR daxilində Serial yazma, gecikmə və yaddaş ayırma kimi uzanan işi görmə. `volatile` `std::atomic` ilə eyni deyil; multithread və multicore sinxronizasiyasını avtomatik təmin etmir."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "32-bit sayğacın aşağı baytları oxunduqdan sonra ISR sayğacı artırırsa, əsas dövr hansı uyğunsuz dəyəri görə bilər? Niyə sadəcə `volatile` bunu önləmir?"
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "ISR daxilində Serial yazma, gecikmə və yaddaş ayırma kimi uzanan işi görmə. `volatile` `std::atomic` ilə eyni deyil; multithread və multicore sinxronizasiyasını avtomatik təmin etmir."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. ISR ilə ortaq dəyişəni lazım olduqda `volatile` elan et.\n2. `volatile`-i atomiklik və ya mutex kimi qəbul etmə.\n3. Çoxbaytlı oxu-yazını hədəf platformanın qoruma vasitəsi ilə qoru.\n4. ISR-ni qısa saxla və işi əsas dövrə və ya tapşırığa ötür.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ISR (interrupt service routine) — Hardware interrupt baş verəndə çağırılan qısa funksiya.\nvolatile — Dəyəri proqram axınından kənar dəyişə bilən obyekt üçün kompilyator kvalifikatoru.\nAtomik bölmə — Paylaşılan məlumatın oxu/yazısını interrupt ilə yarıda kəsilməyən qısa kritik sahə.\n"
     }
   ],
   "testId": "embedded_test_cpp_volatile_interrupt_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı.",
-  "firstUseTerms": []
+  "visual_description": "ISR dəyişəni yeniləyir → volatile kompilyatora görünürlük verir → qısa atomik snapshot → əsas dövr təhlükəsiz emal edir.",
+  "firstUseTerms": [
+    "embedded-isr",
+    "embedded-volatile",
+    "embedded-atomic-block"
+  ]
 }

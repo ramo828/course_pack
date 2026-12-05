@@ -57,6 +57,34 @@
       ],
       "answer": "`millis()` alone does not guarantee a hard real-time deadline.",
       "explanation": "Other work can postpone the next check; choose a board-appropriate timer, interrupt, or RTOS mechanism when deadlines must be met."
+    },
+    {
+      "id": "q5",
+      "prompt": "How can an interval be checked reliably after the `millis()` counter rolls over?",
+      "options": [
+        "`now > previous + interval`",
+        "`(uint32_t)(now - previous) >= interval`",
+        "`now == interval`",
+        "`delay(interval)`"
+      ],
+      "answer": "`(uint32_t)(now - previous) >= interval`",
+      "explanation": "Unsigned elapsed-time subtraction handles one counter rollover; a direct comparison of absolute timestamps does not.",
+      "topicId": "embedded_arduino_millis_timing_en",
+      "type": "multiple_choice"
+    },
+    {
+      "id": "q6",
+      "prompt": "What is the effect of calling `delay(1000)` in the main loop?",
+      "options": [
+        "The loop does no other work for one second",
+        "Sensor reads run in parallel",
+        "The `millis()` counter resets",
+        "All interrupts stay disabled"
+      ],
+      "answer": "The loop does no other work for one second",
+      "explanation": "`delay()` suspends the current flow; sensor and Serial processing in loop do not continue during the wait.",
+      "topicId": "embedded_arduino_millis_timing_en",
+      "type": "multiple_choice"
     }
   ]
 }

@@ -43,6 +43,10 @@ class Validator:
         self.topic_files: dict[str, dict[str, Any]] = {}
         self.test_files: dict[str, dict[str, Any]] = {}
         self.topic_signatures: dict[str, int] = {}
+        self.final_test_paths: set[str] = set()
+        self.published_course_ids: set[str] = set()
+        self.unreferenced_topic_paths: set[str] = set()
+        self.unreferenced_test_paths: set[str] = set()
 
     def error(self, message: str) -> None:
         self.errors.append(message)
@@ -55,14 +59,106 @@ class Validator:
             return None
 
     def load_resources(self) -> None:
-        for path in sorted(self.root.glob("courses/*/*/topics/*.json")):
+        catalog = self.read_json(self.root / "catalog.json")
+        courses = catalog.get("programmingLanguages") if isinstance(catalog, dict) else None
+        topic_paths: set[str] = set()
+        test_paths: set[str] = set()
+        if isinstance(courses, list):
+            self.published_course_ids = {
+                str(course["id"])
+                for course in courses
+                if isinstance(course, dict) and isinstance(course.get("id"), str)
+            }
+            for course in courses:
+                if not isinstance(course, dict):
+                    continue
+                course_id = course.get("id")
+                indexes = course.get("courseIndexes")
+                if not isinstance(course_id, str) or not isinstance(indexes, dict):
+                    continue
+                for index_path in indexes.values():
+                    if not isinstance(index_path, str):
+                        continue
+                    index = self.read_json(self.root / index_path)
+                    if not isinstance(index, dict):
+                        continue
+                    locale = Path(index_path).parts[-2]
+                    categories = index.get("categories", [])
+                    pending = list(categories) if isinstance(categories, list) else []
+                    while pending:
+                        category = pending.pop()
+                        if not isinstance(category, dict):
+                            continue
+                        topics = category.get("topics", [])
+                        if isinstance(topics, list):
+                            for topic in topics:
+                                if not isinstance(topic, dict):
+                                    continue
+                                topic_file = topic.get("file")
+                                if isinstance(topic_file, str):
+                                    topic_paths.add(topic_file)
+                                test_id = topic.get("testId")
+                                if isinstance(test_id, str) and test_id:
+                                    test_paths.add(
+                                        (Path("courses") / course_id / locale / "tests" / f"{test_id}.json").as_posix()
+                                    )
+                        children = category.get("categories", [])
+                        if isinstance(children, list):
+                            pending.extend(children)
+                    final_ids = self._final_test_ids(index)
+                    for test_id in final_ids:
+                        test_paths.add(
+                            (Path("courses") / course_id / locale / "tests" / f"{test_id}.json").as_posix()
+                        )
+
+        try:
+            root = ET.parse(self.root / "index.xml").getroot()
+        except (OSError, ET.ParseError):
+            root = None
+        if root is not None:
+            for entry in root.iter("topic"):
+                topic_file = entry.get("file")
+                if isinstance(topic_file, str) and topic_file:
+                    topic_paths.add(topic_file)
+                test_id = entry.get("test")
+                if not test_id or not topic_file:
+                    continue
+                parts = Path(topic_file).parts
+                if len(parts) >= 4:
+                    test_paths.add(
+                        (Path("courses") / parts[1] / parts[2] / "tests" / f"{test_id}.json").as_posix()
+                    )
+
+        for relative_path in sorted(topic_paths):
+            path = self.root / relative_path
+            if not path.is_file():
+                continue
             data = self.read_json(path)
             if isinstance(data, dict):
-                self.topic_files[path.relative_to(self.root).as_posix()] = data
-        for path in sorted(self.root.glob("courses/*/*/tests/*.json")):
+                self.topic_files[relative_path] = data
+        for relative_path in sorted(test_paths):
+            path = self.root / relative_path
+            if not path.is_file():
+                continue
             data = self.read_json(path)
             if isinstance(data, dict):
-                self.test_files[path.relative_to(self.root).as_posix()] = data
+                self.test_files[relative_path] = data
+        for directory, unreferenced in (
+            ("topics", self.unreferenced_topic_paths),
+            ("tests", self.unreferenced_test_paths),
+        ):
+            for path in self.root.glob(f"courses/*/*/{directory}/*.json"):
+                relative = path.relative_to(self.root).as_posix()
+                if Path(relative).parts[1] in self.published_course_ids and relative not in (
+                    topic_paths if directory == "topics" else test_paths
+                ):
+                    unreferenced.add(relative)
+        if self.unreferenced_topic_paths or self.unreferenced_test_paths:
+            self.warnings.append(
+                "unreferenced published-course files excluded from active-index validation: "
+                f"{len(self.unreferenced_topic_paths)} topics, "
+                f"{len(self.unreferenced_test_paths)} tests"
+            )
 
         for path in sorted(self.root.rglob("*.json")):
             if any(part in {"topics", "tests"} for part in path.parts):
@@ -154,6 +250,7 @@ class Validator:
                 test_path = f"courses/{parts[1]}/{locale}/tests/{test_id}.json"
                 if test_path not in self.test_files:
                     self.error(f"{path}: testId has no test file: {test_path}")
+        self.validate_catalog_course_indexes(xml_topics_by_id)
         test_ids_json: collections.Counter[str] = collections.Counter()
         for path, test in self.test_files.items():
             parts = Path(path).parts
@@ -163,19 +260,28 @@ class Validator:
                 test_ids_json[test_id] += 1
             if isinstance(test_id, str) and not test_id.endswith(f"_{locale}"):
                 self.error(f"{path}: test id must end in _{locale}")
-            expected_topic_id = (
-                None
-                if isinstance(test_id, str) and "program_test" in test_id
-                else self._topic_id_for_test(path)
+            course = parts[1]
+            is_final_test = path in self.final_test_paths
+            expected_topic_id = None if is_final_test else self._topic_id_for_test(path)
+            valid_topic_ids = {
+                str(topic.get("id"))
+                for topic_path, topic in self.topic_files.items()
+                if Path(topic_path).parts[1:3] == (course, locale)
+                and isinstance(topic.get("id"), str)
+            }
+            self.validate_test(
+                path,
+                test,
+                expected_topic_id,
+                is_final_test=is_final_test,
+                valid_topic_ids=valid_topic_ids,
             )
-            self.validate_test(path, test, expected_topic_id)
         for topic_id, count in topic_ids_json.items():
             if count > 1:
                 self.error(f"topic JSON id {topic_id!r} occurs {count} times")
         for test_id, count in test_ids_json.items():
             if count > 1:
                 self.error(f"test JSON id {test_id!r} occurs {count} times")
-        self.validate_catalog_course_indexes(xml_topics_by_id)
         self.validate_versions()
         self.validate_locale_parity()
 
@@ -188,11 +294,19 @@ class Validator:
             self.error("catalog.json: programmingLanguages must be a list")
             return
 
+        self.published_course_ids = {
+            str(course.get("id"))
+            for course in courses
+            if isinstance(course, dict) and isinstance(course.get("id"), str)
+        }
         for course in courses:
             if not isinstance(course, dict):
                 self.error("catalog.json: course entry must be an object")
                 continue
             course_id = course.get("id", "<unknown>")
+            if not isinstance(course_id, str):
+                self.error("catalog.json: course id must be a string")
+                continue
             indexes = course.get("courseIndexes")
             if not isinstance(indexes, dict):
                 self.error(f"catalog.json: course {course_id!r} has no courseIndexes mapping")
@@ -204,6 +318,18 @@ class Validator:
                 index = self.read_json(self.root / index_path)
                 if not isinstance(index, dict):
                     continue
+                locale = Path(index_path).parts[-2]
+                for final_test_id in self._final_test_ids(index):
+                    final_path = (
+                        Path("courses")
+                        / course_id
+                        / locale
+                        / "tests"
+                        / f"{final_test_id}.json"
+                    ).as_posix()
+                    self.final_test_paths.add(final_path)
+                    if not (self.root / final_path).is_file():
+                        self.error(f"{index_path}: missing final test file {final_path}")
                 categories = index.get("categories")
                 if not isinstance(categories, list):
                     self.error(f"{index_path}: categories must be a list")
@@ -245,6 +371,80 @@ class Validator:
                         pending.extend(children)
                     else:
                         self.error(f"{index_path}: nested categories must be a list")
+        self.validate_final_exam_locale_parity()
+
+    @staticmethod
+    def _final_test_ids(index: dict[str, Any]) -> set[str]:
+        final_ids: set[str] = set()
+        program_test_id = index.get("programTestId")
+        if isinstance(program_test_id, str) and program_test_id:
+            final_ids.add(program_test_id)
+
+        categories = index.get("categories", [])
+        pending = list(categories) if isinstance(categories, list) else []
+        while pending:
+            category = pending.pop()
+            if not isinstance(category, dict):
+                continue
+            topics = category.get("topics", [])
+            if isinstance(topics, list):
+                for topic in topics:
+                    if not isinstance(topic, dict):
+                        continue
+                    test_id = topic.get("testId")
+                    if isinstance(test_id, str) and (
+                        "program_test" in test_id or "course_exam" in test_id
+                    ):
+                        final_ids.add(test_id)
+            children = category.get("categories", [])
+            if isinstance(children, list):
+                pending.extend(children)
+        return final_ids
+
+    def validate_final_exam_locale_parity(self) -> None:
+        groups: dict[str, list[tuple[str, dict[str, Any]]]] = collections.defaultdict(list)
+        for path in self.final_test_paths:
+            test = self.test_files.get(path)
+            parts = Path(path).parts
+            if test is None or len(parts) != 5:
+                continue
+            test_id = str(test.get("id", ""))
+            normalized_id = re.sub(r"_(az|tr|en|ru)$", "", test_id)
+            groups[f"{parts[1]}/{normalized_id}"].append((parts[2], test))
+
+        for label, entries in groups.items():
+            by_language = {language: test for language, test in entries}
+            if set(by_language) != set(LANGUAGES):
+                self.error(
+                    f"final exam locale set is incomplete: {label}: "
+                    f"found {sorted(by_language)}"
+                )
+                continue
+            signatures = []
+            for language in LANGUAGES:
+                questions = by_language[language].get("questions", [])
+                if not isinstance(questions, list):
+                    signatures.append((language, (), ()))
+                    continue
+                question_ids = tuple(
+                    question.get("id")
+                    for question in questions
+                    if isinstance(question, dict)
+                )
+                answer_positions = tuple(
+                    question.get("options", []).index(question.get("answer"))
+                    if isinstance(question, dict)
+                    and isinstance(question.get("options"), list)
+                    and question.get("answer") in question["options"]
+                    else -1
+                    for question in questions
+                    if isinstance(question, dict)
+                )
+                signatures.append((language, question_ids, answer_positions))
+            if len({question_ids for _, question_ids, _ in signatures}) > 1:
+                self.error(f"final exam question IDs differ across locales: {label}")
+            if len({positions for _, _, positions in signatures}) > 1:
+                self.error(f"final exam answer positions differ across locales: {label}")
 
     def _topic_id_for_test(self, test_path: str) -> str:
         test = self.test_files[test_path]
@@ -274,7 +474,15 @@ class Validator:
         if len(set(versions.values())) != 1:
             self.error(f"release versions do not match: {versions}")
 
-    def validate_test(self, path: str, test: dict[str, Any], topic_id: str | None) -> None:
+    def validate_test(
+        self,
+        path: str,
+        test: dict[str, Any],
+        topic_id: str | None,
+        *,
+        is_final_test: bool = False,
+        valid_topic_ids: set[str] | None = None,
+    ) -> None:
         missing = [key for key in ("id", "title", "questions") if key not in test]
         if missing:
             self.error(f"{path}: missing required test fields {missing}")
@@ -282,6 +490,10 @@ class Validator:
         if not isinstance(questions, list):
             self.error(f"{path}: questions must be an array")
             return
+        if is_final_test and len(questions) != 100:
+            self.error(f"{path}: final exam must contain exactly 100 questions, found {len(questions)}")
+        question_ids: set[str] = set()
+        prompts: set[str] = set()
         for index, question in enumerate(questions):
             label = f"{path}: questions[{index}]"
             if not isinstance(question, dict):
@@ -297,12 +509,43 @@ class Validator:
                 continue
             if len(options) != len(set(map(str, options))):
                 self.error(f"{label}: options are not unique")
+            if is_final_test:
+                normalized_options = [
+                    re.sub(r"\s+", " ", str(option)).strip().casefold()
+                    for option in options
+                ]
+                if len(normalized_options) != len(set(normalized_options)):
+                    self.error(f"{label}: final-exam options contain case-insensitive duplicates")
             if question.get("answer") not in options:
                 self.error(f"{label}: answer is not one of the options")
             if question.get("explanation") == question.get("answer"):
                 self.error(f"{label}: explanation duplicates the answer")
             if topic_id is not None and question.get("topicId") != topic_id:
                 self.error(f"{label}: topicId {question.get('topicId')!r} != {topic_id!r}")
+            if is_final_test:
+                question_id = question.get("id")
+                if isinstance(question_id, str):
+                    if question_id in question_ids:
+                        self.error(f"{label}: duplicate final-exam question id {question_id!r}")
+                    question_ids.add(question_id)
+                normalized_prompt = re.sub(
+                    r"\s+", " ", str(question.get("prompt", ""))
+                ).strip().casefold()
+                if normalized_prompt in prompts:
+                    self.error(f"{label}: duplicate final-exam prompt")
+                prompts.add(normalized_prompt)
+                if valid_topic_ids is not None and question.get("topicId") not in valid_topic_ids:
+                    self.error(
+                        f"{label}: final-exam topicId {question.get('topicId')!r} "
+                        "does not reference a course topic"
+                    )
+                explanation = str(question.get("explanation", "")).strip()
+                if re.fullmatch(
+                    r"(?i)(?:recall the (?:main )?idea(?: from this lesson)?\.?|"
+                    r"place(?:holder)?(?: explanation)?\.?|todo\.?|tbd\.?)",
+                    explanation,
+                ):
+                    self.error(f"{label}: final-exam explanation is a placeholder")
 
     def validate_topic(self, path: str, topic: dict[str, Any]) -> None:
         required = ("id", "title", "difficulty", "sources", "estimatedMinutes", "spans")
@@ -559,6 +802,10 @@ class Validator:
                 self.error(f"git diff --check failed: {diff_check.stdout}{diff_check.stderr}")
         print(f"JSON topic files: {len(self.topic_files)}")
         print(f"JSON test files: {len(self.test_files)}")
+        print(
+            "Unreferenced topic/test files: "
+            f"{len(self.unreferenced_topic_paths)}/{len(self.unreferenced_test_paths)}"
+        )
         print(f"Errors: {len(self.errors)}")
         for message in self.errors[:100]:
             print(f"ERROR: {message}")

@@ -13,104 +13,92 @@
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Sahne: vektör işlevi\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "`const` niteleyicisinin yazma erişimini nasıl sınırladığını ve `restrict` işaretçisinin çağıran tarafa hangi alias sözleşmesini getirdiğini açıklayın.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "Bir vektör işlevi iki sensör dizisini okur ve sonucu üçüncü diziye yazar. İşlev salt okunur erişim sözü verebilir ve örtüşmeme sözleşmesi koyabilir; ancak çağıran bu sözleşmeyi korumalıdır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "`const`, tek bir erişim yolundan yazmayı engeller; başka bir değiştirilebilir işaretçi yine aynı nesneyi gösterebilir. `restrict`, blok yürütülürken değiştirilen nesnelere erişim hakkında çağıranın verdiği sözleşmedir. Çalışma zamanı denetimi veya hız garantisi değildir."
     },
     {
       "type": "text",
-      "text": "AÇIKLAMA\n",
-      "size": 19,
-      "color": "#1565C0",
+      "text": "Aşama 1: salt okunur görünüm\n",
       "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`const float *p`, nesnenin bu işaretçi üzerinden değiştirilmesini engeller; nesneye başka değiştirilebilir işaretçilerin bulunmasını engellemez. C99 ile gelen `restrict`, belirli bir blok yürütülürken değiştirilen nesneye erişimlerin kısıtlı işaretçi ilişkisinden geçeceğine dair programcı sözleşmesidir. Bu sözleşmenin ihlali bazı alias durumlarında tanımsız davranış oluşturabilir. Tek başına hız artışı garantisi vermez.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "UYGULAMALI ÖRNEK\n",
-      "size": 19,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Vektör toplama işlevi iki giriş dizisini okur ve sonucu çıkış dizisine yazar. Çağrıda `left`, `right` ve `output` ayrı dizilerdir; bu nedenle yazılan çıkış öğelerine giriş dizileri üzerinden erişilmez. Sonuç `11.0 22.0 33.0` olur.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "diagram",
-      "id": "c_const_restrict_dataflow",
-      "caption": "İki ayrı const giriş dizisi fonksiyona verilir; fonksiyon bunları okur ve ayrı bir restrict çıkış dizisine yazar. İşaretçilerin rollerini ve giriş-çıkışın çakışmaması varsayımını gösterin.",
-      "alt": "İki ayrı const giriş dizisi fonksiyona verilir; fonksiyon bunları okur ve ayrı bir restrict çıkış dizisine yazar. İşaretçilerin rollerini ve giriş-çıkışın çakışmaması varsayımını gösterin."
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void add_vectors(size_t count,\n                       const float * restrict left,\n                       const float * restrict right,\n                       float * restrict output) {\n    for (size_t i = 0; i < count; ++i) {\n        output[i] = left[i] + right[i];\n    }\n}\n\nint main(void) {\n    const float left[] = {1.0f, 2.0f, 3.0f};\n    const float right[] = {10.0f, 20.0f, 30.0f};\n    float output[3];\n    add_vectors(3, left, right, output);\n    printf(\"%.1f %.1f %.1f\\n\", output[0], output[1], output[2]);\n    return 0;\n}",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nvoid print_values(const float *values, size_t count) {\n    for (size_t i = 0; i < count; ++i) {\n        printf(\"%.1f \", values[i]);\n    }\n    putchar('\\n');\n}\n\nint main(void) {\n    const float samples[] = {1.0f, 2.5f, 4.0f};\n    print_values(samples, 3);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\n\nSIK YAPILAN HATALAR\n",
-      "size": 19,
-      "color": "#1565C0",
+      "text": "Salt okunur işlev `const float *` alır; gövde bu işaretçi üzerinden yazamaz. Bu, başka bir aliasın diziyi değiştiremeyeceğini kanıtlamaz.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: örtüşmeme sözleşmesini belirt\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nvoid add_vectors(size_t count,\n                 const float * restrict left,\n                 const float * restrict right,\n                 float * restrict output) {\n    for (size_t i = 0; i < count; ++i) {\n        output[i] = left[i] + right[i];\n    }\n}\n\nint main(void) {\n    const float left[] = {1.0f, 2.0f};\n    const float right[] = {10.0f, 20.0f};\n    float output[2];\n    add_vectors(2, left, right, output);\n    printf(\"%.1f %.1f\\n\", output[0], output[1]);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "İkinci işlev, ayrı girdi ve çıktı bölgeleri için `restrict` kullanır. `left`, `right` ve `output` ayrı diziler olduğundan çağrı sözleşmeye uyar.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Çıktı, restrict ilişkisini bozacak biçimde bir girdiyle örtüşürse davranış tanımsızdır. Çağıranın bellek düzenini kanıtlamadan `restrict` ekleme."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "`output`, `left` dizisinin içine işaret ederse ne değişir? Çağrının geçerli olup olmadığına karar vermeden önce hangi sözleşmenin bozulduğunu bul."
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Çıktı, restrict ilişkisini bozacak biçimde bir girdiyle örtüşürse davranış tanımsızdır. Çağıranın bellek düzenini kanıtlamadan `restrict` ekleme."
+    },
+    {
+      "type": "diagram",
+      "id": "c_restrict_contract_tr",
+      "caption": "Örtüşmeyen iki girdi bölgesi → const/restrict ile oku → ayrı restrict çıktı bölgesine yaz.",
+      "alt": "Örtüşmeyen iki girdi bölgesi → const/restrict ile oku → ayrı restrict çıktı bölgesine yaz."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "• `const` nitelemesinin nesnenin tüm aliaslar üzerinden değiştirilmesini engellediğini sanmak.\n• `restrict` nitelemesini çalışma zamanı denetimi veya hız garantisi saymak.\n• Giriş ve çıkış dizilerini çakıştırıp örnekteki sözleşmeye uyulduğunu varsaymak.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "1. Bir erişim yolundan yazmayı engellemek için `const` kullan.\n2. `const` tüm aliasları değiştirilemez yapmaz.\n3. `restrict`’i yalnızca çağıran erişim sözleşmesini garanti edebiliyorsa kullan.\n4. `restrict`’i hız anahtarı değil, doğruluk sözü olarak gör.\n"
     },
     {
       "type": "text",
-      "text": "ÖZET\n",
-      "size": 19,
-      "color": "#1565C0",
+      "text": "İlk kez geçen terim ve komutlar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "`const`, belirli bir erişim yolu üzerinden yazmayı sınırlar. `restrict`, değiştirilen nesnelere erişim için alias sözleşmesi tanımlar; çağıran bu koşula uymalıdır.\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_tr.png",
-      "alt": "C kursunun tarihi ve amacı",
-      "caption": "C kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "C const niteleyicisi — Belirli bir niteleyicili erişim yolu üzerinden yazmayı engeller.\nC restrict niteleyicisi — Kısıtlı işaretçiye dayalı erişimler için çağıranın verdiği alias sözleşmesidir.\n"
     }
   ],
   "requires_visual": true,
   "visual_description": "İki ayrı const giriş dizisi fonksiyona verilir; fonksiyon bunları okur ve ayrı bir restrict çıkış dizisine yazar. İşaretçilerin rollerini ve giriş-çıkışın çakışmaması varsayımını gösterin.",
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-const-qualifier",
+    "c-restrict-qualifier"
+  ]
 }

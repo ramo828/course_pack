@@ -13,104 +13,92 @@
   "spans": [
     {
       "type": "text",
-      "text": "LESSON OBJECTIVE\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Scene: a vector routine\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Explain how `const` limits writes through an access path and how `restrict` adds an aliasing contract for the caller.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "A vector routine reads two sensor arrays and writes a result array. The function can promise read-only access and state a no-alias contract, but the caller must keep that contract.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "`const` limits writes through one access path; another non-const pointer may still refer to the same object. `restrict` is a caller promise about access to modified objects during a block execution. It is not a runtime check and does not guarantee faster code."
     },
     {
       "type": "text",
-      "text": "EXPLANATION\n",
-      "size": 19,
-      "color": "#1565C0",
+      "text": "Stage 1: a read-only view\n",
       "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`const float *p` prevents modifying the pointed-to object through `p`; it does not prevent other modifiable pointers from referring to that object. The C99 `restrict` qualifier is a programmer contract: during a relevant block execution, accesses to modified objects must follow the restricted-pointer association. Violating the contract can cause undefined behavior in aliasing cases. `restrict` does not guarantee a speedup by itself.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "WORKED EXAMPLE\n",
-      "size": 19,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "The vector-addition function reads two input arrays and writes results to an output array. The call uses separate `left`, `right`, and `output` arrays, so the written output elements are not also accessed through the inputs. The result is `11.0 22.0 33.0`.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "diagram",
-      "id": "c_const_restrict_dataflow",
-      "caption": "Two separate const input arrays are passed to a function, which reads them and writes a separate restrict output array. Show pointer roles and the non-overlap assumption for input and output.",
-      "alt": "Two separate const input arrays are passed to a function, which reads them and writes a separate restrict output array. Show pointer roles and the non-overlap assumption for input and output."
     },
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstatic void add_vectors(size_t count,\n                       const float * restrict left,\n                       const float * restrict right,\n                       float * restrict output) {\n    for (size_t i = 0; i < count; ++i) {\n        output[i] = left[i] + right[i];\n    }\n}\n\nint main(void) {\n    const float left[] = {1.0f, 2.0f, 3.0f};\n    const float right[] = {10.0f, 20.0f, 30.0f};\n    float output[3];\n    add_vectors(3, left, right, output);\n    printf(\"%.1f %.1f %.1f\\n\", output[0], output[1], output[2]);\n    return 0;\n}",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nvoid print_values(const float *values, size_t count) {\n    for (size_t i = 0; i < count; ++i) {\n        printf(\"%.1f \", values[i]);\n    }\n    putchar('\\n');\n}\n\nint main(void) {\n    const float samples[] = {1.0f, 2.5f, 4.0f};\n    print_values(samples, 3);\n    return 0;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "\n\nCOMMON MISTAKES\n",
-      "size": 19,
-      "color": "#1565C0",
+      "text": "The read-only function accepts a `const float *`, so its body cannot assign through that pointer. This does not prove that no other alias can modify the array.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: state the non-overlap contract\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nvoid add_vectors(size_t count,\n                 const float * restrict left,\n                 const float * restrict right,\n                 float * restrict output) {\n    for (size_t i = 0; i < count; ++i) {\n        output[i] = left[i] + right[i];\n    }\n}\n\nint main(void) {\n    const float left[] = {1.0f, 2.0f};\n    const float right[] = {10.0f, 20.0f};\n    float output[2];\n    add_vectors(2, left, right, output);\n    printf(\"%.1f %.1f\\n\", output[0], output[1]);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "The second function uses `restrict` for separate input and output regions. The call satisfies the promise because `left`, `right`, and `output` are distinct arrays.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "If the output overlaps an input in a way that violates the restrict association, behavior is undefined. Never add `restrict` as a guess; prove the caller's data layout first."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "What changes if `output` points into `left`? Identify which promise is violated before deciding whether the call is valid."
+    },
+    {
+      "type": "warning",
+      "title": "Common trap",
+      "text": "If the output overlaps an input in a way that violates the restrict association, behavior is undefined. Never add `restrict` as a guess; prove the caller's data layout first."
+    },
+    {
+      "type": "diagram",
+      "id": "c_restrict_contract_en",
+      "caption": "Two non-overlapping input regions → read through const/restrict pointers → write a separate restrict output region.",
+      "alt": "Two non-overlapping input regions → read through const/restrict pointers → write a separate restrict output region."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "• Assuming `const` prevents every alias from modifying an object.\n• Treating `restrict` as a runtime check or a promise of faster code.\n• Overlapping the input and output arrays while assuming the example contract still holds.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SUMMARY\n",
-      "size": 19,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`const` restricts writes through a qualified access path. `restrict` establishes an aliasing contract for modified objects; callers must preserve that contract.\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_en.png",
-      "alt": "History and purpose of the C course",
-      "caption": "Development timeline for C",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "text": "1. Use `const` to block writes through a pointer.\n2. `const` does not make every alias read-only.\n3. Use `restrict` only when the caller can guarantee the access contract.\n4. Treat `restrict` as a correctness promise, not a speed switch.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "C const qualifier — Prevents writes through a particular qualified access path.\nC restrict qualifier — A caller-provided aliasing contract for accesses based on a restricted pointer.\n"
     }
   ],
   "requires_visual": true,
   "visual_description": "Two separate const input arrays are passed to a function, which reads them and writes a separate restrict output array. Show pointer roles and the non-overlap assumption for input and output.",
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-const-qualifier",
+    "c-restrict-qualifier"
+  ]
 }

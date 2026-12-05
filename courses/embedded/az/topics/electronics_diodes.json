@@ -2,111 +2,102 @@
   "id": "embedded_electronics_diodes_az",
   "title": "Diod və LED: istiqamət, növlər və tətbiq",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://learn.sparkfun.com/tutorials/diodes/all",
-    "https://docs.arduino.cc/built-in-examples/basics/Blink/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "DİODUN İSTİQAMƏTİ\n",
-      "size": 20,
-      "color": "#1565C0",
+      "text": "Səhnə: Diod və LED: istiqamət, cərəyan və təhlükəsiz qoşulma\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Diod cərəyanı əsasən bir istiqamətdə keçirən yarımkeçirici komponentdir. Anod (",
-      "size": 16
+      "text": "Paneldəki LED yanmır: əvvəlcə onun istiqamətini, sonra cərəyan yolunu yoxlamaq lazımdır. Burada məqsəd yalnız diod simvolunu tanımaq deyil; gərginlik mənbəyindən torpağa qədər cərəyanın hansı komponentlərdən keçdiyini anlamaqdır.\n\n"
     },
     {
-      "type": "text",
-      "text": "A",
-      "size": 16,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": ") müsbət, katod (",
-      "size": 16
-    },
-    {
-      "type": "text",
-      "text": "K",
-      "size": 16,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": ") mənfi tərəfdir; standart diodda gövdənin üzərindəki zolaq adətən katodu göstərir. Real diod ideal açar deyil: irəli gərginlik düşümü və icazə verilən cərəyan texniki sənəd-də göstərilir.\n\n",
-      "size": 16
+      "type": "detail",
+      "title": "Zehni model",
+      "text": "Diodu birtərəfli klapan kimi təsəvvür et, amma ideal klapan sayma: irəli istiqamətdə gərginlik düşümü var, əks istiqamətdə isə yalnız müəyyən həddə qədər bloklayır. LED işıq saçan dioddur. Ardıcıl rezistor cərəyanı məhdudlaşdırır; LED-in özü cərəyanı təhlükəsiz həddə saxlamır."
     },
     {
       "type": "diagram",
-      "id": "electronics_diode_types",
-      "caption": "Anoddan katoda irəli istiqamət; gövdədəki zolaq katod tərəfini göstərir.",
-      "alt": "Anoddan katoda irəli istiqamət; gövdədəki zolaq katod tərəfini göstərir."
+      "id": "electronics_diodes_mental_model_az",
+      "caption": "GPIO / +5 V → 330 Ω rezistor → LED anodı → LED katodu → GND; rezistor LED ilə ardıcıl qoşulur.",
+      "alt": "GPIO / +5 V → 330 Ω rezistor → LED anodı → LED katodu → GND; rezistor LED ilə ardıcıl qoşulur."
     },
     {
       "type": "text",
-      "text": "YAYĞIN DİOD NÖVLƏRİ\n",
-      "size": 19,
-      "color": "#1565C0",
+      "text": "Mərhələ 1: sxemi qur\n",
       "bold": true
     },
     {
-      "type": "text",
-      "text": "• Düzləndirici diod: qidalanma dövrəsində cərəyan istiqamətini idarə edir.\n• Siqnal diodu: kiçik cərəyanlı siqnalları açar və ya qoruyur.\n• Schottky diodu: uyğun tətbiqlərdə daha aşağı irəli düşüm və sürətli keçid verir.\n• Zener diodu: müəyyən əks gərginlik bölgəsində işləmək üçün nəzərdə tutulur; cərəyan məhdudlaşdırılmalıdır.\n• LED: cərəyan keçəndə işıq saçır; uzun ayaq adətən anod, qısa ayaq və yastı kənar katoddur. Hər LED-ə uyğun ardıcıl rezistor qoşun.\n• Fotodiod: işığı elektrik siqnalına çevirə bilər.\n\n",
-      "size": 16
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(250);\n  digitalWrite(ledPin, LOW);\n  delay(250);\n}",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "MOTOR VƏ RELE ÜÇÜN QORUMA\n",
-      "size": 19,
-      "color": "#2E7D32",
+      "text": "Əvvəl gərginlik mənbəyini, rezistoru və LED-i bir ardıcıl yol kimi çək: GPIO → rezistor → LED anodı → LED katodu → GND. Adi deşikli LED-də uzun ayaq çox vaxt anod olur, lakin korpus işarəsi və datasheet daha etibarlıdır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: hədləri və qorumanı yoxla\n",
       "bold": true
     },
     {
+      "type": "code",
+      "language": "cpp",
+      "code": "const float supplyV = 5.0;\nconst float ledDropV = 2.0;\nconst float targetCurrentA = 0.009;\n\nvoid setup() {\n  Serial.begin(9600);\n  const float resistorOhms =\n      (supplyV - ledDropV) / targetCurrentA;\n  Serial.println(resistorOhms); // təxminən 333 ohm\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
       "type": "text",
-      "text": "Bobinli yük söndürüldükdə əks gərginlik yarada bilər. texniki sənəd və dövrə dizaynı uyğun olduqda flyback diodu bobinə paralel qoşulur: normal işdə əks qütblənir, söndürüləndə yaranan gərginlik üçün təhlükəsiz yol yaradır. Zolaqlı katodu adətən müsbət qidalanma tərəfinə yönəldilir. Hazır rele modulunda qoruma artıq ola bilər; modulun sxemini yoxlayın.\n\n",
-      "size": 16
+      "text": "5 V mənbə, 2 V LED düşümü və 9 mA hədəf cərəyan üçün rezistoru təxmini hesabla: R = (5 − 2) / 0.009 ≈ 333 Ω. Standart 330 Ω seçilə bilər, amma GPIO-nun və LED-in cərəyan hədlərini də yoxla.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "Diodun əks gərginlik və cərəyan hədlərini aşmaq onu zədələyə bilər. LED-i rezistorsuz GPIO-ya qoşma; lövhənin icazə verdiyi pin cərəyanı tək LED-in həddindən də aşağı ola bilər."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "Eyni mənbədə LED-in irəli gərginlik düşümü 2 V olaraq qalırsa, 330 Ω əvəzinə 470 Ω seçəndə cərəyan artar, yoxsa azalar? I = V/R münasibəti ilə izah et."
     },
     {
       "type": "warning",
-      "title": "İşarələrə və hədlərə baxın",
-      "text": "Diodun zolağı katodu göstərir, amma LED və SMD modellərin görünüşü dəyişə bilər. Yalnız zahiri rəngə güvənməyin; texniki sənəd-də pinləri, maksimal əks gərginliyi və cərəyanı yoxlayın. Şəbəkə gərginliyini diodla birbaşa sınaqdan keçirməyin."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "title": "Yayğın səhv",
+      "text": "Diodun əks gərginlik və cərəyan hədlərini aşmaq onu zədələyə bilər. LED-i rezistorsuz GPIO-ya qoşma; lövhənin icazə verdiyi pin cərəyanı tək LED-in həddindən də aşağı ola bilər."
     },
     {
       "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `diod` — Cərəyanı əsasən bir istiqamətdə keçirən yarımkeçirici komponent; real diodun irəli düşümü və əks hədləri var. Bu dərsdə: Diod cərəyanı əsasən bir istiqamətdə keçirən yarımkeçirici komponentdir. Nümunə: “Diod cərəyanı əsasən bir istiqamətdə keçirən yarımkeçirici komponentdir.”.\n- `datasheet (texniki məlumat vərəqi)` — Hissənin pinlərini, elektrik göstəricilərini, hədlərini, sınaq şərtlərini və istilik məlumatlarını verən istehsalçı sənədi. Bu dərsdə: Cədvəldə lövhənin pinləri və elektrik məhdudiyyətləri yoxlanılır. Nümunə: “ATmega328P datasheet -> electrical characteristics”.\n",
-      "size": 16
+      "text": "1. Anod və katod istiqamətini yoxla.\n2. LED üçün ardıcıl cərəyan məhdudlaşdıran rezistor istifadə et.\n3. Hesablamada LED-in irəli gərginlik düşümünü mənbədən çıxar.\n4. Datasheet-də diodun və lövhənin cərəyan/gərginlik hədlərini yoxla.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "İrəli gərginlik düşümü — Diod irəli istiqamətdə cərəyan keçirərkən uclarında yaranan gərginlik.\nƏks gərginlik — Diodu cərəyan keçirməyən istiqamətdə saxlayan gərginlik.\nCərəyan məhdudlaşdıran rezistor — Ardıcıl qoşularaq LED-dən keçən cərəyanı təhlükəsiz həddə yaxın saxlayan rezistor.\n"
     }
   ],
   "testId": "embedded_test_electronics_diodes_az",
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı.",
+  "visual_description": "GPIO / +5 V → 330 Ω rezistor → LED anodı → LED katodu → GND; rezistor LED ilə ardıcıl qoşulur.",
   "firstUseTerms": [
-    "diode",
-    "datasheet"
+    "embedded-forward-voltage-drop",
+    "embedded-reverse-voltage",
+    "embedded-current-limiting-resistor"
   ]
 }

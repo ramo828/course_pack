@@ -7,197 +7,99 @@
     "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
     "https://blog.rust-lang.org/2015/05/15/Rust-1.0/"
   ],
-  "estimatedMinutes": 24,
+  "estimatedMinutes": 20,
   "spans": [
     {
       "type": "text",
-      "text": "DERSİN AMACI\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Ders sahnesi\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dersin amacı “Borrowing ve lifetime girişi” kavramını gerçek bir durumda uygulamayı öğrenmektir. Temel sonuç: Referans, sahipliği almadan ödünç değere erişir. Gerçek projede şu öneriyi izleyin: Önce referanssız, sonra mümkünse değişmez referansla tasarlayın.\n\n",
-      "size": 17,
-      "color": "#212121"
+      "text": "Bir günlük biçimlendirici, büyük String değerini çağırandan almadan okumalı. Rust geçici bir ödünç almaya izin verir; ancak referans, gösterdiği String’den uzun yaşamamalıdır.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "String’in tek sahibi ve ona bakan geçici bir görünüm olduğunu düşün. Birden çok değiştirilemez `&T` birlikte okuyabilir; değiştirilebilir `&mut T` ise tekil olmalıdır. Derleyici, görünüm kullanılırken sahibin yaşadığını denetler. Ömür geçerli bölgeyi ve ilişkiyi anlatır; belleği uzatmaz."
     },
     {
       "type": "text",
-      "text": "SORU: Bu örneğin sonucu ne olacak? Önce kendin tahmin et.\n",
-      "size": 16,
-      "bold": true
+      "text": "\n"
     },
     {
       "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "size": 20,
-      "color": "#1565C0",
+      "text": "Aşama 1: derleyici hatasını gör\n",
       "bold": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_visual_rust_borrowing_tr.png",
-      "alt": "Borrowing kuralları",
-      "caption": "Borrowing kuralları",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "type": "code",
       "language": "rust",
-      "code": "fn length(text: &str) -> usize { text.len() }\nfn main() {\n    let name = String::from(\"Rust\");\n    println!(\"{}\", length(&name));\n}",
+      "code": "fn main() {\n    let name = String::from(\"router: ready\");\n    let view = &name[..];\n    drop(name); // borrow is still used below\n    println!(\"{view}\");\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Bu örnek bilerek derlenmez: `drop` sahipliği alır, ancak `view` daha sonra kullanılır. Rust, sarkan referans riskini derleme zamanında (genellikle E0505 ile) reddeder.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: taşımak yerine ödünç al\n",
       "bold": true
     },
     {
-      "type": "text",
-      "text": "4\n\n",
-      "size": 16,
-      "color": "#2E7D32"
+      "type": "code",
+      "language": "rust",
+      "code": "fn byte_len(text: &str) -> usize {\n    text.len()\n}\n\nfn main() {\n    let name = String::from(\"router: ready\");\n    let size = byte_len(&name);\n    println!(\"{name}: {size} bytes\");\n}",
+      "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
+      "text": "`byte_len`, `&str` ödünç alır; böylece `name` çağıranda kalır. Ödünç alma çağrı bitince sona erer; yalnızca okumak için kopya gerekmez.\n\n"
     },
     {
-      "type": "text",
-      "text": "Referans değere sahip olmadan erişim sağlar. Ödünç kuralları aynı anda uyumlu sayıda değiştirilebilir veya salt okunur referans bulunmasını denetler; lifetime anotasyonu ilişkiyi açıklar, belleği uzatmaz.\n\nBorrowing, değeri taşımadan referans vermeyi sağlar. İstenilen sayıda immutable `&T` veya aynı anda tek bir mutable `&mut T` bulunabilir; mutable referans etkinken aynı veriye başka referansla erişim data race riskini önlemek için yasaktır. Referans sahibinden uzun yaşayamaz.\n\nBorrowing, sahipliği devretmeden referansla erişim sağlar. Aynı anda çok sayıda shared `&T` veya tek bir exclusive `&mut T` bulunabilir; bu kural aliasing ve veri yarışı riskini sınırlar. Referans sahibinden uzun yaşayamaz, bu nedenle derleyici dangling referansı reddeder. Slice (`&str`, `&[T]`) koleksiyonun bir bölümünü sahiplenmeden gösterir; lifetime anotasyonu ilişkiyi tanımlar, çalışma zamanında ömür yaratmaz.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "ÖNEMLİ SATIRLARIN AÇIKLAMASI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod satırı: `let name = String::from(\"Rust\");`\nNe yapar: Referans, sahipliği almadan ödünç değere erişir.\nNeden seçildi: Önce referanssız, sonra mümkünse değişmez referansla tasarlayın.\nAtlanır veya değiştirilirse: Unsafe kodda lifetime ve pointer güvenliği derleyici tarafından sağlanmaz.\n\n",
-      "size": 16
+      "type": "code",
+      "language": "rust",
+      "code": "fn first<'a>(left: &'a str, _right: &str) -> &'a str {\n    left\n}\n\nfn main() {\n    println!(\"{}\", first(\"valid\", \"also valid\"));\n}",
+      "showCopyButton": true
     },
     {
       "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "Unsafe kodda lifetime ve pointer güvenliği derleyici tarafından sağlanmaz."
+      "title": "Ömür ilişkisi",
+      "text": "Anotasyon, dönen dilimi `left` ile ilişkilendirir; bellek ayırmaz ve girdileri uzatmaz. Rust basit ilişkileri çoğu zaman çıkarır, açık ad ise sözleşmeyi görünür kılar."
     },
     {
-      "type": "text",
-      "text": "AKLINDA TUT\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Referans, sahipliği almadan ödünç değere erişir.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Aynı String’den değiştirilebilir referans almadan önce paylaşımlı okuma ödüncünü bitir. Yerel bir değere referans, değer bırakıldıktan sonra döndürülemez."
     },
     {
       "type": "tip",
-      "title": "Önemli ipucu",
-      "text": "Önce referanssız, sonra mümkünse değişmez referansla tasarlayın."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ UYGULAMALI ÖRNEK\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "rust",
-      "code": "fn bytes(text: &str) -> usize { text.len() }\nfn main() { println!(\"{}\", bytes(\"safe\")); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ ÖRNEĞİN SONUCU\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "4\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Önemli ayrıntı",
-      "text": "Referans sahibinden uzun yaşayamaz."
+      "title": "Sen dene",
+      "text": "Önce tahmin et: `view = &name[..]` oluştur, yazdır, sonra `name`’e ekleme yap. Eklemeden önce hangi ödünç alma bitmeli?"
     },
     {
       "type": "warning",
-      "title": "Uyarı",
-      "text": "Unsafe kodda lifetime ve pointer güvenliği derleyici tarafından sağlanmaz."
+      "title": "Yaygın hata",
+      "text": "Aynı String’den değiştirilebilir referans almadan önce paylaşımlı okuma ödüncünü bitir. Yerel bir değere referans, değer bırakıldıktan sonra döndürülemez."
     },
     {
       "type": "diagram",
-      "id": "rust_ownership",
-      "caption": "Değer sahibi, ödünç alan ve kullanan kod arasındaki ilişki Rust tarafından derleme sırasında denetlenir.",
-      "alt": "Değer sahibi, ödünç alan ve kullanan kod arasındaki ilişki Rust tarafından derleme sırasında denetlenir."
+      "id": "rust_borrow_model_tr",
+      "caption": "Tek String sahibi → geçici paylaşımlı görünüm → sahip taşınmadan veya değiştirilmeden önce görünüm sona erer.",
+      "alt": "Tek String sahibi → geçici paylaşımlı görünüm → sahip taşınmadan veya değiştirilmeden önce görünüm sona erer."
     },
     {
       "type": "text",
-      "text": "KENDİNİ DENE\n",
-      "size": 20,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Soru: “Borrowing ve lifetime girişi” konusunda hangi ifade temel kuralı doğru açıklar?\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Yanıt: Referans, sahipliği almadan ödünç değere erişir.\n\n",
-      "size": 16
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_rust_tr.png",
-      "alt": "RUST kursunun tarihi ve amacı",
-      "caption": "RUST kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "- `borrowing (ödünç alma)` — Rust'ta değerin sahipliğini almadan referans aracılığıyla geçici erişim. Bu derste: Yeni bir ödünç başvuru oluşturur, ancak `owner` değerinin sahipliğini devretmez. Örnek: `let borrowed = &owner;`.\n- `Dilim (slice)` — Bir koleksiyonun bir bölümüne ödünç referans verir. Bu derste: Dizgenin ilk bölümüne sahipliği almadan erişir. Örnek: `let part: &str = &name[..4];`.\n- `Ömür (lifetime)` — Bir referansın ne kadar süre geçerli kaldığını belirtir. Bu derste: Döndürülen başvurunun girdi başvurusuyla aynı yaşam süresine bağlı olduğunu gösterir. Örnek: `fn first<'a>(value: &'a str) -> &'a str { value }`.\n",
-      "size": 16
+      "text": "1. Yalnızca okuyan fonksiyonlara `&str` ver.\n2. `&mut T`’yi yalnızca tekil değişiklik gerekiyorsa kullan.\n3. Referans yalnızca sahibi yaşarken geçerlidir.\n4. Çakışan erişimi derleyici hatasından bul.\n"
     }
   ],
   "requires_visual": true,
   "visual_description": "Ekleyin: stack/heap ve bellek ömrünü, sahipliği veya veri akışını gösteren bellek diyagramı.",
-  "firstUseTerms": [
-    "borrowing",
-    "slice",
-    "lifetime"
-  ]
+  "firstUseTerms": []
 }

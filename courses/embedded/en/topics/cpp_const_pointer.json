@@ -1,66 +1,103 @@
 {
   "id": "embedded_cpp_const_pointer_en",
-  "title": "const and constexpr: immutable values and pointers",
+  "title": "const and constexpr: read-only access and pointers",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://en.cppreference.com/w/cpp/language/cv.html",
-    "https://en.cppreference.com/w/cpp/language/constexpr.html",
-    "https://www.arduino.cc/en/about/"
+    "https://en.cppreference.com/w/cpp/language/constexpr.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`const` restricts modification through a const-qualified access path; it does not necessarily make the underlying object immutable. With `const int* p`, `p` may be reassigned, but the value cannot be changed through `p`. If the target object is not itself `const`, another non-const access path may still modify it. With `int* const p`, the address is fixed, but the target can be changed through `p` if that object is not `const`. With `const int* const p`, neither operation is allowed through `p`. A `constexpr` variable must have a constant-expression initializer and can be used where a constant expression is required.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <Arduino.h>\n\nint reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 600;\n  Serial.println(*fixedReadOnly);\n}\n\nvoid loop() {}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Important note",
-      "text": "Check which side of `*` has `const`. A pointer must not outlive its target, and never write through a pointer to a constant value."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Key steps: const and constexpr: immutable values and pointers",
-      "nodes": [
-        "Object",
-        "Pointer",
-        "const rule",
-        "Allowed operation"
-      ],
-      "alt": "Key steps: const and constexpr: immutable values and pointers"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Scene: const and constexpr: read-only access and pointers\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "One function should read an ADC measurement while another part calibrates it. `const` describes which access path cannot modify a value; misreading where `const` sits in a pointer declaration can reverse the intended rule.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "`const int* p` prevents changing the value through the pointer, but `p` can point elsewhere. `int* const p` fixes the address while still allowing mutation if the target is not const. `const int* const p` restricts both. `constexpr` requires a compile-time constant-expression initializer."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_const_pointer_mental_model_en",
+      "caption": "`const int* p`: address may change, `*p` cannot; `int* const q`: address fixed, `*q` may change; `constexpr`: compile-time value.",
+      "alt": "`const int* p`: address may change, `*p` cannot; `int* const q`: address fixed, `*q` may change; `constexpr`: compile-time value."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: pass a value\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "int reading = 512;\nconst int* readOnlyValue = &reading;\nint* const fixedAddress = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  reading = 600; // allowed: the object itself is not const\n  Serial.println(*readOnlyValue);\n  *fixedAddress = 700;\n  Serial.println(reading);\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Think of `const int*` as a read-only view. It does not stop another non-const pointer from modifying the object; it only forbids writing through this access path.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: pass object access\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "constexpr uint8_t sampleCount = 4;\nint reading = 512;\nconst int* const fixedReadOnly = &reading;\n\nvoid setup() {\n  Serial.begin(9600);\n  for (uint8_t i = 0; i < sampleCount; ++i) {\n    Serial.println(*fixedReadOnly);\n  }\n}\n\nvoid loop() {}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Read the `const` on each side of `*` separately. A sensor value that changes at runtime is not `constexpr`; reserve `constexpr` for values known at compile time.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Writing through `const_cast` to an object that was actually declared const is undefined behavior. A mutable object can still change through another non-const path; `const` alone does not make its storage read-only."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "For `const int* p` and `int* const q`, which address can be changed and which pointed-to value can be changed? Locate `const` relative to the asterisk in each declaration."
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "Writing through `const_cast` to an object that was actually declared const is undefined behavior. A mutable object can still change through another non-const path; `const` alone does not make its storage read-only."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Check which side of `*` contains `const`.\n2. Distinguish a const pointer from a pointer to const.\n3. Do not make a runtime sensor reading `constexpr`.\n4. Never cast away const and modify a truly const object.\n"
+    },
+    {
+      "type": "text",
+      "text": "Key terms and commands first introduced in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Const pointer — A pointer whose stored address cannot be changed, though its non-const target may be modified.\nPointer to const — A pointer access path that cannot modify the pointed-to value.\nconstexpr — A variable or function qualifier requiring a constant-expression initializer at compile time.\n"
     }
   ],
   "testId": "embedded_test_cpp_const_pointer_en",
   "requires_visual": true,
-  "visual_description": "Show one mutable int and a pointer to it; contrast which operation is restricted by const int*, int* const, and const int* const.",
-  "firstUseTerms": []
+  "visual_description": "`const int* p`: address may change, `*p` cannot; `int* const q`: address fixed, `*q` may change; `constexpr`: compile-time value.",
+  "firstUseTerms": [
+    "embedded-const-pointer",
+    "embedded-pointer-to-const",
+    "embedded-constexpr"
+  ]
 }

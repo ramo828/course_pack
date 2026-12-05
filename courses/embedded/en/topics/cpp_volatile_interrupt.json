@@ -2,65 +2,103 @@
   "id": "embedded_cpp_volatile_interrupt_en",
   "title": "volatile and interrupts: visibility is not atomicity",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/variables/variable-scope-qualifiers/volatile/",
     "https://docs.arduino.cc/language-reference/en/functions/external-interrupts/attachInterrupt/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "An interrupt handler responds to a short event without waiting for the main loop. `volatile` tells the compiler a value may change unexpectedly so it reloads it from memory; it does not make an operation atomic, prevent races, or transfer data. Set a flag in the handler and do the work in `loop()`.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "volatile bool eventReady = false;\n\nvoid onButtonEdge() {\n  eventReady = true;\n}\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(2), onButtonEdge, FALLING);\n}\n\nvoid loop() {\n  if (eventReady) {\n    noInterrupts();\n    eventReady = false;\n    interrupts();\n    // Handle the event outside the interrupt.\n  }\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Important note",
-      "text": "Debounce a physical button separately. Multi-byte reads may tear on some MCUs; the safe guard depends on MCU/RTOS. Do not call `Serial`, delay, or allocate memory in an ISR."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Key steps: volatile and interrupts: visibility is not atomicity",
-      "nodes": [
-        "Main loop",
-        "Interrupt / timer",
-        "Flag and elapsed time",
-        "Safe response"
-      ],
-      "alt": "Key steps: volatile and interrupts: visibility is not atomicity"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
+      "text": "Scene: volatile and interrupts: visibility is not atomicity\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "An ISR increments a pulse counter whenever an encoder fires, while the main loop displays it. The compiler must know the value can change unexpectedly, but on an 8-bit MCU an interrupt can arrive partway through a multi-byte read.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "`volatile` tells the compiler that a value may change outside the visible program flow and requires fresh memory reads. It does not make a read-modify-write sequence indivisible. A 32-bit value on an 8-bit MCU can take several operations to read, so an interrupt may produce a torn snapshot."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_volatile_interrupt_mental_model_en",
+      "caption": "ISR updates the value → volatile makes reads visible → short atomic snapshot → main loop processes it safely.",
+      "alt": "ISR updates the value → volatile makes reads visible → short atomic snapshot → main loop processes it safely."
+    },
+    {
+      "type": "text",
+      "text": "Stage 1: read without protection\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "volatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() { Serial.begin(9600); }\n\nvoid loop() {\n  const uint32_t snapshot = pulseCount; // may tear on an 8-bit MCU\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "The simple example marks the counter `volatile`, yet the main loop reads it without protection. This prevents the compiler from reusing a stale cached value; it does not guarantee that a multi-byte read cannot be interrupted.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: protect the snapshot\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <util/atomic.h> // classic AVR Arduino only\n\nvolatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  attachInterrupt(digitalPinToInterrupt(2), onPulse, RISING);\n}\n\nvoid loop() {\n  uint32_t snapshot;\n  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {\n    snapshot = pulseCount;\n  }\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "On a classic AVR Arduino board, take the snapshot inside a short `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)`. This is AVR-specific; ESP32 and other RTOS or multicore targets need their own critical-section, atomic, or queue API.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "Do not perform long work such as Serial output, delays, or allocation inside an ISR. `volatile` is not `std::atomic` and does not provide thread or multicore synchronization."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "If an ISR increments a 32-bit counter after its low bytes have been read, what inconsistent value might the main loop observe? Why does `volatile` alone not prevent it?"
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "Do not perform long work such as Serial output, delays, or allocation inside an ISR. `volatile` is not `std::atomic` and does not provide thread or multicore synchronization."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Use `volatile` when an ISR-shared value must be reloaded.\n2. Do not treat `volatile` as atomicity or a mutex.\n3. Protect multi-byte snapshots with the target platform's mechanism.\n4. Keep ISRs short and defer work to the main loop or a task.\n"
+    },
+    {
+      "type": "text",
+      "text": "Key terms and commands first introduced in this lesson\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ISR (interrupt service routine) — A short function called when a hardware interrupt occurs.\nvolatile — A compiler qualifier for an object that may change outside the visible program flow.\nAtomic block — A brief critical region that prevents an interrupt from splitting a shared-data access.\n"
     }
   ],
   "testId": "embedded_test_cpp_volatile_interrupt_en",
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "visual_description": "ISR updates the value → volatile makes reads visible → short atomic snapshot → main loop processes it safely.",
+  "firstUseTerms": [
+    "embedded-isr",
+    "embedded-volatile",
+    "embedded-atomic-block"
+  ]
 }

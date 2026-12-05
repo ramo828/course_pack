@@ -9,8 +9,78 @@
     "https://www.open-std.org/jtc1/sc22/wg14/",
     "https://www.bell-labs.com/usr/dmr/www/chist.html"
   ],
-  "estimatedMinutes": 6,
+  "estimatedMinutes": 12,
   "spans": [
+    {
+      "type": "text",
+      "text": "Sahne: sensör raporunu oku\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bir sensör raporu tam örnek sayısı, kesirli gerilim ve tek bir durum harfi saklıyor. C’de tür seçimi hangi değerlerin sığacağını ve işlemlerin onları nasıl yorumlayacağını belirler.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Tür, nesnenin değeri ve işlemleri için bir sözleşmedir. `int` tam sayıları, `double` kayan noktalı değerleri, `char` ise karakter boyutundaki tamsayı değeri temsil eder. `printf` değişken sayıda argümanı biçim belirtecine göre okur; uyuşmazlık yanlış sonuç veya tanımsız davranış doğurabilir."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: bilgi kaybı\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int voltage = 21.7;\n    printf(\"%d\\n\", voltage);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "21.7 değerini `int`’e atamak onu 21’e dönüştürür ve kesir bölümünü atar. `%d` bu tamsayı için uygundur, ancak kaybolan kesri geri getirmez.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: değeri doğru temsil et\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int samples = 4;\n    double voltage = 21.7;\n    char status = 'A';\n    printf(\"%d %.1f %c\\n\", samples, voltage, status);\n    return 0;\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Tamsayı türlerinin aralığı sınırlıdır; işaretli taşma tanımsız davranıştır. Gerekli sınırları `<limits.h>` ile denetle ve her hedefte `int` genişliğinin aynı olduğunu varsayma."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Gerilimi 21.75 yapıp `%.1f` çıktısını tahmin et. Yuvarlama saklanan değere mi, yalnızca gösterime mi uygulanıyor?"
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Tamsayı türlerinin aralığı sınırlıdır; işaretli taşma tanımsız davranıştır. Gerekli sınırları `<limits.h>` ile denetle ve her hedefte `int` genişliğinin aynı olduğunu varsayma."
+    },
+    {
+      "type": "diagram",
+      "id": "c_types_flow_tr",
+      "caption": "Değere uygun türü seç, ardından eşleşen çıktı dönüşümünü kullan.",
+      "alt": "C object type → stored value → printf conversion"
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Türü gereken aralık ve hassasiyete göre seç.\n2. `printf` belirtecini argümanın yükseltilmiş türüyle eşleştir.\n3. Karakter sabiti için tek tırnak kullan.\n4. Taşma olasılığından önce sınırları denetle.\n"
+    },
     {
       "type": "image",
       "path": "images/lesson_visual_c_f38756bdb9_tr.png",
@@ -23,71 +93,19 @@
     },
     {
       "type": "text",
-      "text": "Dersin amacı\n",
+      "text": "İlk kez geçen terim ve komutlar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "`int` tam sayıları, `double` ondalıklı sayıları, `char` tek bir karakteri saklar.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Açıklama\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "`printf` biçimi, değerin türüyle eşleşmelidir.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "Örnek\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int count = 12;\n    double price = 2.5;\n    char grade = 'A';\n    printf(\"%d %.1f %c\\n\", count, price, grade);\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "Çıktı\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12 2.5 A",
-      "showCopyButton": false
-    },
-    {
-      "type": "tip",
-      "title": "Aklında tut",
-      "text": "Önce basit değişkenleri ve ekrana yazdırmayı öğrenin."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_c_tr.png",
-      "alt": "C kursunun tarihi ve amacı",
-      "caption": "C kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "C int türü — Uygulamanın belirlediği aralıkta tam sayı değerleri tutan işaretli tür.\nC double türü — Kesirli değer gerektiren hesaplarda kullanılan kayan noktalı tür.\nC char türü — Karakter değerlerini temsil edebilecek boyutta bir tamsayı türü.\nprintf biçim belirteci — printf biçim dizesinde karşılık gelen argüman türüyle eşleşmesi gereken dönüşüm.\n"
     }
   ],
   "requires_visual": true,
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "c-int-type",
+    "c-double-type",
+    "c-char-type",
+    "c-printf-format"
+  ]
 }

@@ -2,65 +2,103 @@
   "id": "embedded_cpp_volatile_interrupt_ru",
   "title": "volatile и прерывания: видимость не означает атомарность",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/variables/variable-scope-qualifiers/volatile/",
     "https://docs.arduino.cc/language-reference/en/functions/external-interrupts/attachInterrupt/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "Обработчик прерывания быстро реагирует на событие, не ожидая основной цикл. `volatile` сообщает компилятору, что значение может неожиданно измениться, поэтому оно перечитывается из памяти. Это не делает операцию атомарной, не устраняет гонку и не передаёт данные. В обработчике установите флаг, а работу выполните в `loop()`.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "volatile bool eventReady = false;\n\nvoid onButtonEdge() {\n  eventReady = true;\n}\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(2), onButtonEdge, FALLING);\n}\n\nvoid loop() {\n  if (eventReady) {\n    noInterrupts();\n    eventReady = false;\n    interrupts();\n    // Handle the event outside the interrupt.\n  }\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Важное замечание",
-      "text": "Отдельно устраните дребезг кнопки. Чтение многобайтного счётчика может прерваться; способ защиты зависит от MCU/RTOS. Не вызывайте `Serial`, задержки и выделение памяти из ISR."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Основные этапы: volatile и прерывания: видимость не означает атомарность",
-      "nodes": [
-        "Основной цикл",
-        "Прерывание / таймер",
-        "Флаг и время",
-        "Безопасная реакция"
-      ],
-      "alt": "Основные этапы: volatile и прерывания: видимость не означает атомарность"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Ситуация: volatile и прерывания: видимость не означает атомарность\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "ISR увеличивает счётчик импульсов при каждом событии энкодера, а основной цикл выводит его. Компилятор должен знать, что значение может меняться неожиданно, но на 8-битном MCU прерывание может возникнуть посреди чтения нескольких байтов.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "`volatile` сообщает компилятору, что значение может меняться вне видимого потока программы, и требует заново читать память. Это не делает последовательность чтения и записи неделимой. Чтение 32-битного значения на 8-битном MCU состоит из нескольких операций, поэтому прерывание может дать смешанный snapshot."
+    },
+    {
+      "type": "diagram",
+      "id": "cpp_volatile_interrupt_mental_model_ru",
+      "caption": "ISR меняет значение → volatile обеспечивает видимость → короткий атомарный snapshot → основной цикл безопасно обрабатывает данные.",
+      "alt": "ISR меняет значение → volatile обеспечивает видимость → короткий атомарный snapshot → основной цикл безопасно обрабатывает данные."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: чтение без защиты\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "volatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() { Serial.begin(9600); }\n\nvoid loop() {\n  const uint32_t snapshot = pulseCount; // на 8-битном MCU чтение может разорваться\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "В простом примере счётчик объявлен `volatile`, но основной цикл читает его без защиты. Это мешает компилятору повторно использовать устаревшее значение, но не гарантирует, что многобайтовое чтение не будет прервано.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: защити snapshot\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "#include <util/atomic.h> // только классическая AVR Arduino\n\nvolatile uint32_t pulseCount = 0;\n\nvoid onPulse() {\n  ++pulseCount;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  attachInterrupt(digitalPinToInterrupt(2), onPulse, RISING);\n}\n\nvoid loop() {\n  uint32_t snapshot;\n  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {\n    snapshot = pulseCount;\n  }\n  Serial.println(snapshot);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "На классической плате AVR Arduino получай snapshot внутри короткого `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)`. Это решение для AVR; на ESP32 и других RTOS или multicore-целях используй соответствующий API критической секции, атомарного типа или очереди.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "Не выполняй в ISR долгую работу: вывод Serial, задержки или выделение памяти. `volatile` не является `std::atomic` и не обеспечивает синхронизацию потоков или ядер."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Если ISR увеличит 32-битный счётчик после чтения его младших байтов, какое несогласованное значение может увидеть основной цикл? Почему одного `volatile` недостаточно?"
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "Не выполняй в ISR долгую работу: вывод Serial, задержки или выделение памяти. `volatile` не является `std::atomic` и не обеспечивает синхронизацию потоков или ядер."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Используй `volatile`, если значение из ISR нужно перечитывать.\n2. Не считай `volatile` атомарностью или mutex.\n3. Защищай многобайтовый snapshot механизмом целевой платформы.\n4. Оставляй ISR короткой и переноси работу в основной цикл или задачу.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "ISR (обработчик прерывания) — Короткая функция, вызываемая при аппаратном прерывании.\nvolatile — Квалификатор компилятора для объекта, который может меняться вне видимого потока программы.\nАтомарный блок — Короткий критический участок, защищающий доступ к общим данным от прерывания.\n"
     }
   ],
   "testId": "embedded_test_cpp_volatile_interrupt_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
-  "firstUseTerms": []
+  "visual_description": "ISR меняет значение → volatile обеспечивает видимость → короткий атомарный snapshot → основной цикл безопасно обрабатывает данные.",
+  "firstUseTerms": [
+    "embedded-isr",
+    "embedded-volatile",
+    "embedded-atomic-block"
+  ]
 }

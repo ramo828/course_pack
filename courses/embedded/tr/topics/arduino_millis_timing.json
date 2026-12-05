@@ -1,65 +1,103 @@
 {
   "id": "embedded_arduino_millis_timing_tr",
-  "title": "millis(): delay olmadan zamanlama ve düğme okuma",
+  "title": "Bloklamayan zamanlama: millis() ile LED ve sensör",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/time/millis/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`delay`, programın bu sürede başka iş yapmasını engeller. `millis()` başlangıçtan beri geçen milisaniyeyi verir; zaman farkını denetleyerek LED, sensör ve haberleşmeyi sırayla yürütün. İşaretsiz fark sayaç taşmasını güvenle yönetir.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "constexpr uint8_t LED_PIN = LED_BUILTIN;\nuint32_t previousMs = 0;\nbool ledOn = false;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  uint32_t now = millis();\n  if ((uint32_t)(now - previousMs) >= 500) {\n    previousMs = now;\n    ledOn = !ledOn;\n    digitalWrite(LED_PIN, ledOn);\n  }\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Önemli not",
-      "text": "Kesin kritik zamanlama için `millis()` gerçek zaman garantisi vermez; karta uygun timer, kesme veya RTOS kullanın."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Temel adımlar: millis(): delay olmadan zamanlama ve düğme okuma",
-      "nodes": [
-        "Ana döngü",
-        "Kesme / zamanlayıcı",
-        "Bayrak ve süre",
-        "Güvenli yanıt"
-      ],
-      "alt": "Temel adımlar: millis(): delay olmadan zamanlama ve düğme okuma"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: Bloklamayan zamanlama: millis() ile LED ve sensör\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "Kart LED’i her saniye değiştirmeli, aynı zamanda Serial’dan gelen sensör komutlarını kaçırmamalı. `delay()` ile beklerken ana döngü başka iş yapmadığından geciken sensör veya iletişim hizmeti yanıtsız kalabilir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "`delay()` program akışını bekletir. `millis()` ise başlangıçtan beri geçen süreyi verir; ana döngü çalışmayı sürdürür ve her turda süre farkını denetler. Böylece zamanlama, kontrol akışını durdurmadan yapılır."
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_millis_model_tr",
+      "caption": "delay(): bekle → çalış; millis(): zamanı denetle → LED’i değiştir → sensör/Serial işine devam et.",
+      "alt": "delay(): bekle → çalış; millis(): zamanı denetle → LED’i değiştir → sensör/Serial işine devam et."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: bloklanan döngü\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000); // bu sürede loop durur\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Basit Blink örneği LED’i değiştirdikten sonra bir saniye bekler. Bu sırada döngü Serial arabelleğini okuyamaz veya başka göreve zaman ayıramaz; kod basit olsa da sistemin yanıt vermesini engeller.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: zamanı denetle\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = LED_BUILTIN;\nconst uint32_t intervalMs = 1000;\nuint32_t previousMs = 0;\nbool ledOn = false;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const uint32_t now = millis();\n  if ((uint32_t)(now - previousMs) >= intervalMs) {\n    previousMs = now;\n    ledOn = !ledOn;\n    digitalWrite(ledPin, ledOn ? HIGH : LOW);\n  }\n  // Sensör ve Serial işleri burada sürebilir.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Önceki kontrolden beri geçen süreyi ölç: `now - previous >= interval`. Karşılaştırmayı mutlak zamana değil unsigned farka dayandır. LED değişirken sensör okuma ve Serial işleme aynı döngüde sürdürülebilir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "`millis()` sayacı 32 bit unsigned olduğundan yaklaşık 49,7 gün sonra sıfıra döner. Unsigned çıkarma tek bir rollover’ı doğru yönetir; ancak program kontrol etmeden tam bir rollover’dan uzun süre uyursa geçen süre geri çıkarılamaz."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "LED yanarken Serial arabelleğine komut gelirse hangisi daha erken işleyebilir: `delay(1000)` kullanan sürüm mü, `millis()` kullanan mı? Neden?"
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "`millis()` sayacı 32 bit unsigned olduğundan yaklaşık 49,7 gün sonra sıfıra döner. Unsigned çıkarma tek bir rollover’ı doğru yönetir; ancak program kontrol etmeden tam bir rollover’dan uzun süre uyursa geçen süre geri çıkarılamaz."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Uzun beklemeler için `delay()` kullanmaktan kaçın.\n2. Her turda şimdiki zaman ile önceki zamanın unsigned farkını denetle.\n3. `millis()` rollover’u için mutlak zamanı değil farkı karşılaştır.\n4. Sensör, iletişim ve zaman denetimini kısa, bloklamayan döngüde sürdür.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "millis() — Kart çalışmaya başladıktan beri geçen milisaniyeleri döndüren zaman işlevi.\nBloklayan gecikme — Geçerli program akışını belirli bir süre durduran bekleme işlemi.\nSayaç rollover’u — Sabit genişlikli sayacın en büyük değerinden sonra başlangıca dönmesi.\n"
     }
   ],
   "testId": "embedded_test_arduino_millis_timing_tr",
   "requires_visual": true,
-  "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "visual_description": "delay(): bekle → çalış; millis(): zamanı denetle → LED’i değiştir → sensör/Serial işine devam et.",
+  "firstUseTerms": [
+    "embedded-millis",
+    "embedded-blocking-delay",
+    "embedded-counter-rollover"
+  ]
 }

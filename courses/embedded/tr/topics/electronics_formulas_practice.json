@@ -2,7 +2,7 @@
   "id": "embedded_electronics_formulas_practice_tr",
   "title": "Basit elektronik formülleriyle hesaplama",
   "difficulty": "medium",
-  "estimatedMinutes": 8,
+  "estimatedMinutes": 14,
   "sources": [
     "https://learn.sparkfun.com/tutorials/voltage-dividers/all",
     "https://www.arduino.cc/en/about/"
@@ -10,51 +10,88 @@
   "spans": [
     {
       "type": "text",
-      "text": "Ohm kanunu V=I×R, güç P=V×I ve gerilim bölücü Vout=Vin×Ralt/(Rüst+Ralt) formüllerini kullanın. Önce birimleri aynı sisteme çevirin: 1 kΩ = 1000 Ω ve 1 mA = 0,001 A.\n\n",
-      "size": 16
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_led_series",
-      "caption": "Basit elektronik formülleriyle hesaplama",
-      "alt": "Basit elektronik formülleriyle hesaplama"
-    },
-    {
-      "type": "text",
-      "text": "12 V ve 6 Ω için I=V/R=2 A, P=V×I=24 W olur. Eşit iki dirençli gerilim bölücü giriş geriliminin yarısını verir; direnç güç sınırı için pay bırakın.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "diagram",
-      "id": "electronics_voltage_divider",
-      "caption": "Basit elektronik formülleriyle hesaplama",
-      "alt": "Basit elektronik formülleriyle hesaplama"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_tr.png",
-      "alt": "EMBEDDED kursunun tarihi ve amacı",
-      "caption": "EMBEDDED kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Sahne: güvenli LED ve sensör devresini hesapla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu derste yeni bir komut veya terim tanıtılmıyor.\n",
-      "size": 16
+      "text": "5 V’luk bir kart kırmızı LED’i sürmeli ve sensörü bölücü üzerinden okumalı. Birimleri dönüştürmek ve gücü denetlemek cebir kadar önemlidir; doğru hesaplanan değer bile parçanın sınırını aşabilir.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Zihinsel model",
+      "text": "Ohm yasası gerilim, akım ve direnci V=IR ile ilişkilendirir. Güç P=VI’dir. Gerilim bölücü girişin bir kısmını verir, ancak bağlı yük orta noktadan akım çekerse çıkış değişir."
+    },
+    {
+      "type": "text",
+      "text": "Aşama 1: birimleri dönüştür ve hesapla\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Hesaplamadan önce birimleri dönüştür: 3 mA = 0.003 A. 6 Ω üzerinde 12 V varsa akım 2 A, güç 24 W olur. Bu örnek gerçek parçanın güç sınırının da denetlenmesi gerektiğini gösterir.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Aşama 2: gerçek parçayı denetle\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "5 V kaynak, 2 V LED düşümü ve 9 mA hedef için R=(5−2)/0.009≈333 Ω; standart 330 Ω seç. Güç yaklaşık I²R=0.027 W’tır ve tipik 0.25 W sınırının altındadır.\n\n"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "5 V → seri direnç → LED → GND; bölücü çıkışı iki direncin birleşim noktasıdır.",
+      "showCopyButton": false
+    },
+    {
+      "type": "detail",
+      "title": "Sınır durumu",
+      "text": "Bölücü formülü çıkış hafif yüklüyken geçerlidir. ADC veya bağlı devre akım çeker; doğruluk önemliyse yükü ve giriş sınırlarını hesaba kat."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "3.3 V kaynak, 2.0 V LED düşümü ve 5 mA hedef için direnç ve gücü tahmin et. Hangi standart değer akımı güvenli tutar?"
+    },
+    {
+      "type": "warning",
+      "title": "Yaygın hata",
+      "text": "Bölücü formülü çıkış hafif yüklüyken geçerlidir. ADC veya bağlı devre akım çeker; doğruluk önemliyse yükü ve giriş sınırlarını hesaba kat."
+    },
+    {
+      "type": "diagram",
+      "id": "electronics_formulas_practice_mental_model_tr",
+      "caption": "5 V → seri direnç → LED → GND; bölücü çıkışı iki direncin birleşim noktasıdır.",
+      "alt": "5 V → seri direnç → LED → GND; bölücü çıkışı iki direncin birleşim noktasıdır."
+    },
+    {
+      "type": "text",
+      "text": "Uygulanabilir kurallar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Hesaptan önce mA’yı A’ya, kΩ’u Ω’a çevir.\n2. LED direncini hesaplarken ileri gerilimi çıkar.\n3. Yalnızca direnci değil, direnç gücünü de denetle.\n4. Bölücüde yükü ve toleransı hesaba kat.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk kez geçen terim ve komutlar\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Ohm yasası — Gerilim, akım ve direnç arasındaki V=IR ilişkisi.\nGerilim bölücü — Seri dirençlerin birleşiminde giriş geriliminin bir bölümünü oluşturan devre.\nGüç sınırı — Bir parçanın belirtilen koşullarda güvenle dağıtabileceği en yüksek güç.\n"
     }
   ],
   "testId": "embedded_test_electronics_formulas_practice_tr",
   "requires_visual": true,
   "visual_description": "Ekleyin: kart pinlerini, VCC/GND'yi ve sinyal yönünü gösteren bağlantı şeması ve pin haritası; uygunsa bellek veya görev durumu diyagramı.",
-  "firstUseTerms": []
+  "firstUseTerms": [
+    "embedded-ohms-law",
+    "embedded-voltage-divider",
+    "embedded-power-rating"
+  ]
 }

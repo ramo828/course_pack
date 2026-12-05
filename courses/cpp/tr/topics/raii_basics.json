@@ -4,172 +4,91 @@
   "difficulty": "medium",
   "testId": null,
   "sources": [
-    "https://en.cppreference.com/w/cpp/container/vector",
     "https://en.cppreference.com/w/cpp/language/raii",
     "https://en.cppreference.com/w/cpp/memory/unique_ptr",
-    "https://eel.is/c++draft/",
-    "https://www.welcometothejungle.com/en/articles/btc-memory-handling",
-    "https://www.stroustrup.com/bs_faq.html#history"
+    "https://en.cppreference.com/w/cpp/container/vector",
+    "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rr-raii"
   ],
   "estimatedMinutes": 15,
   "spans": [
     {
       "type": "detail",
-      "title": "Önceki üniteden geçiş",
-      "text": "Önceki ünitede “Nesne yönelimli programlama” konusunu gördük. Şimdi “Dinamik bellek ve sahiplik” konusuna geçiyoruz; çünkü bellek ve sahiplik, kaynakların ne zaman ayrılıp bırakılacağını belirler."
-    },
-    {
-      "type": "text",
-      "text": "DERSİN AMACI\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Bu derste bir C++ nesnesinin yaşam süresini kaynağın yaşamına bağlayan RAII yaklaşımını, `std::vector` ve tekil sahiplik sağlayan akıllı işaretçi kullanımını öğreneceksiniz.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "KONU ANLATIMI\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "RAII kaynağı bir nesneye bağlar: nesne oluşturulurken kaynak edinilir, nesnenin yaşamı bitince yıkıcı kaynağı bırakır. `std::vector` dizi belleğini, tekil sahiplik sağlayan akıllı işaretçi tek bir dinamik nesneyi yönetebilir. Sahiplik için ham `new`/`delete` çiftlerini elle yazmak yerine standart kütüphane türlerini seçin.\n\n"
-    },
-    {
-      "type": "text",
-      "text": "ÖRNEK KOD\n",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "TAHMİN ET: Program ne yazdırır?\n"
+      "title": "Sahne",
+      "text": "Bir rapor ölçümleri toplar, doğrulama başarısızsa erken dönebilir. Ham `new` kullanıldığında her çıkış yolunda `delete` gerekir; unutulan bir dal bellek sızdırır. Daha basit soru şu: bu kaynağın sahibi hangi yerel nesne olmalı?"
     },
     {
       "type": "detail",
-      "title": "Bellek yönetiminden kısa bir tarih",
-      "text": "1950’lerin sonlarında Lisp sistemleri otomatik çöp toplamayı pratik bir programlama tekniği hâline getirdi. C’de ayrılan bellek adresini programcı yönetir; C++ ise kaynağın ömrünü nesnenin yaşam süresine bağlamak için RAII kullanabilir. Bu karşıtlık, bellek sahipliğinin neden baştan planlanması gerektiğini gösterir. Kaynak: https://www.welcometothejungle.com/en/articles/btc-memory-handling"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{2, 4, 6};\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "12",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "Vektörün yaşamı bitince kaynak otomatik bırakılır.\n\n"
+      "title": "Zihinsel model",
+      "text": "RAII, edinme ve bırakma işlemlerini nesnenin ömrüne bağlar. `std::vector` dinamik eleman tamponunun sahibidir; scope bittiğinde destructor tamponu bırakır, istisna sırasında da stack unwinding temizliği yapar. Aynı scope'taki nesneler oluşturulma sırasının tersinde yok edilir."
     },
     {
       "type": "diagram",
-      "id": "cpp_raii_basics_diagram",
-      "caption": "Nesnenin kapsamı → yıkıcı → kaynağın bırakılması",
-      "alt": "Nesnenin kapsamı → yıkıcı → kaynağın bırakılması"
-    },
-    {
-      "type": "detail",
-      "title": "Sık yapılan hata",
-      "text": "`std::vector::operator[]` sınır denetimi yapmaz. Dışarıdan gelen veya güvenilmeyen bir indeks için `at()` kullanın; geçersiz indeks `std::out_of_range` istisnasına yol açabilir. Sahipliği tekil olduğu için bu akıllı işaretçi kopyalanamaz."
-    },
-    {
-      "type": "tip",
-      "title": "Aklında tut",
-      "text": "Sıralı veriler için `std::vector`, tekil sahiplik için tekil sahipli işaretçi oluşturan standart işlev seçin. Kaynak yöneten nesneyi yerel değişken yapın; yaşam süresi temizliği belirlesin."
+      "id": "vitrine_cpp_raii_basics",
+      "caption": "scope başlar → vector tamponun sahibi olur → return/istisna → destructor → tampon bırakılır",
+      "alt": "scope başlar → vector tamponun sahibi olur → return/istisna → destructor → tampon bırakılır"
     },
     {
       "type": "text",
-      "text": "İKİNCİ UYGULAMA\n",
+      "text": "1. adım · İlk çözüm\n",
       "bold": true
+    },
+    {
+      "type": "text",
+      "text": "Bu sürüm vektörü elle ayırır. Erken `return`, `delete` satırına ulaşmadığı için vektör nesnesi sızar. Dal sayısı arttıkça bütün temizleme yollarını denetlemek zorlaşır.\n\n"
     },
     {
       "type": "code",
       "language": "cpp",
-      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto value = std::make_unique<int>(7);\n    std::cout << *value << '\\n';\n    return 0;\n}",
+      "code": "#include <vector>\n\nint main() {\n    auto* readings = new std::vector<int>{12, 15, 14};\n    if (readings->empty()) return 1; // Early return skips delete.\n    delete readings;\n}",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "BEKLENEN SONUÇ\n",
+      "text": "2. adım · Güvenli ve geliştirilmiş çözüm\n",
       "bold": true
     },
     {
+      "type": "text",
+      "text": "Vektörü sıradan bir yerel nesne yapın. Dinamik belleği yine kendi yönetir, ancak scope'tan her çıkışta destructor çalışır. `std::unique_ptr`'ı yalnızca sahipliği aktarmanız gerektiğinde kullanın; normal bir koleksiyon için ham `new` seçmeyin.\n\n"
+    },
+    {
       "type": "code",
-      "language": "text",
-      "code": "7",
-      "showCopyButton": false
+      "language": "cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> readings{12, 15, 14};\n    if (readings.empty()) return 1;\n    std::cout << readings.at(1) << '\\n';\n}",
+      "showCopyButton": true
     },
     {
       "type": "warning",
-      "title": "Güvenlik notu",
-      "text": "İndeksi kullanmadan önce `index < values.size()` denetleyin veya `at()` çağırın. `operator[]` ile sınır dışına çıkmak tanımsız davranıştır; RAII yanlış indeksi kendiliğinden denetlemez."
+      "title": "Sınır durumu ve yaygın hata",
+      "text": "`operator[]` sınır denetimi yapmaz; geçersiz indeks tanımsız davranıştır. İndeks dış girdiyse `at()` kullanın ve `std::out_of_range` durumunu ele alın. RAII kaynağı temizler, veriyi doğrulamaz."
+    },
+    {
+      "type": "tip",
+      "title": "Sen dene",
+      "text": "Okuma ile yazdırma arasına erken `return` ekleyin. Hangi sürüm kaynağı yine bırakır? Ardından `at(1)` yerine `at(5)` yazıp hangi istisnayı ele almanız gerektiğini tahmin edin."
     },
     {
       "type": "text",
-      "text": "ÖZET\nRAII kaynak temizliğini nesne yaşam süresine bağlar. Standart kapsayıcılar ve akıllı işaretçiler sahiplik kurallarını görünür kılar.\n"
-    },
-    {
-      "type": "text",
-      "text": "DERLEME KOMUTU\n",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "bash",
-      "code": "g++ -std=c++20 -Wall -Wextra -Wpedantic raii.cpp -o raii && ./raii",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "`std::unique_ptr` tek sahip, `std::shared_ptr` ise başvuru sayacıyla birden çok sahip sağlar. Birden çok sahiplik gerçekten gerekmiyorsa daha basit `unique_ptr` seç.\n"
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "#include <memory>\n\nauto unique = std::make_unique<int>(7);\nauto shared = std::make_shared<int>(7);\nauto anotherOwner = shared;\n",
-      "showCopyButton": true
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_cpp_tr.png",
-      "alt": "CPP kursunun tarihi ve amacı",
-      "caption": "CPP kursunun gelişim çizgisi",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Bu derste ilk kez geçen önemli komutlar / terimler\n",
-      "size": 18,
+      "text": "Uygulanabilir kurallar\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "- `RAII` — Kaynağın edinilmesini ve bırakılmasını sahibi olan nesnenin yaşam süresine bağlayan yaklaşımdır. Bu derste: Bu derste bir C++ nesnesinin yaşam süresini kaynağın yaşamına bağlayan RAII yaklaşımını, `std::vector` ve tekil sahiplik sağlayan akıllı işaretçi kullanımını öğreneceksiniz. Örnek: `std::vector<int> values;`.\n- `std::shared_ptr` — Aynı dinamik nesnenin birden çok sahip arasındaki ortak sahipliğini sayaçla yönetir; döngüsel sahiplik sızıntı oluşturabilir. Bu derste: `std::unique_ptr` tek sahip, `std::shared_ptr` ise başvuru sayacıyla birden çok sahip sağlar. Örnek: `std::shared_ptr<Widget>`.\n- `std::make_shared` — Nesneyi ve denetim bloğunu verimli biçimde oluşturup `std::shared_ptr` döndürür. Bu derste: “RAII: kaynakları yaşam süresiyle yönetme” örneğindeki `std::make_shared<Widget>()` satırı, `std::make_shared` teriminin koddaki rolünü gösterir. Örnek:`std::make_shared<Widget>()`.\n- `std::out_of_range` — Standart bir istisna türüdür; değer veya indeks izin verilen aralığın dışındaysa kullanılır. Bu derste: geçersiz indeks `std::out_of_range` istisnasına yol açabilir. Örnek: “Dışarıdan gelen veya güvenilmeyen bir indeks için `at()` kullanın; geçersiz indeks `std::out_of_range` istisnasına yol açabilir.”.\n- `std::vector::operator[]` — İndeksle elemana sınır denetimi yapmadan erişir; indeksin geçerli olması gerekir. Bu derste: `std::vector::operator[]` sınır denetimi yapmaz. Örnek: “`std::vector::operator[]` sınır denetimi yapmaz.”.\n- `C++ standart kapsayıcısı` — Eleman koleksiyonunu ve erişimini yöneten standart kitaplık türü. Bu derste: “RAII: kaynakları yaşam süresiyle yönetme” örneğindeki `std::vector<int> values;` satırı, `C++ standart kapsayıcısı` teriminin koddaki rolünü gösterir. Örnek:`std::vector<int> values;`.\n- `ownership (sahiplik)` — Rust'ta bir değerin kime ait olduğunu ve sahiplik sona erdiğinde kaynağın ne zaman bırakılacağını belirleyen kurallar. Bu derste: “RAII: kaynakları yaşam süresiyle yönetme” konusundaki kod örneği, `ownership (sahiplik)` teriminin pratikteki rolünü gösterir. Örnek: `std::unique_ptr<Widget> item = std::make_unique<Widget>();`.\n- `Sahiplik` — Kaynağı kimin yönettiğini ve ne zaman bırakılacağını belirleyen kuraldır. RAII, kaynak ömrünü nesnenin ömrüne bağlar. Bu derste: Şimdi “Dinamik bellek ve sahiplik” konusuna geçiyoruz; Örnek: “Şimdi “Dinamik bellek ve sahiplik” konusuna geçiyoruz; çünkü bellek ve sahiplik, kaynakların ne zaman ayrılıp bırakılacağını belirler.”.\n",
-      "size": 16
+      "text": "1. Kaynağın sahipliğini bir nesneye verin.\n2. Elle `new`/`delete` yerine standart kapsayıcıları yeğleyin.\n3. Mümkünse sahibi yerel tutun.\n4. Destructor'lar ters oluşturulma sırasıyla çalışır.\n5. Dışarıdan gelen indeksleri ayrıca doğrulayın.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Bu derste ilk kez geçen terimler\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "`RAII` — kaynağın ömrü nesnenin ömrüne bağlanır; `std::vector` belleğini kendisi yönetip bırakır.\n"
     }
   ],
   "firstUseTerms": [
-    "cpp-raii",
-    "cpp-shared-pointer",
-    "cpp-make-shared",
-    "cpp-out-of-range",
-    "cpp-vector-subscript",
-    "cpp-standard-container",
-    "ownership",
-    "cpp-ownership"
+    "cpp-raii"
   ],
-  "requires_visual": true
+  "requires_visual": true,
+  "visual_description": "Nesnenin scope'a girmesi, kaynağı alması ve çıkarken destructor ile bırakması."
 }

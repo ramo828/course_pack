@@ -1,172 +1,103 @@
 {
   "id": "embedded_arduino_arduino_analog_pwm_az",
-  "title": "ADC, PWM və analoq oxunuş",
+  "title": "ADC və PWM: sensor oxunuşundan LED parlaqlığına",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_arduino_analog_pwm_az",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/"
   ],
-  "estimatedMinutes": 18,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "text",
-      "text": "DƏRSİN MƏQSƏDİ\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Səhnə: ADC və PWM: sensor oxunuşundan LED parlaqlığına\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsin məqsədi “ADC, PWM və analoq oxunuş” anlayışını praktik vəziyyətdə tətbiq etməyi öyrənməkdir. Əsas nəticə: PWM duty cycle çıxışın HIGH qalma payını idarə edir. Real layihədə bu göstərişə əməl edin: AnalogRead diapazonunu lövhə sənədindən götürün və xam qiyməti fiziki vahidə kalibrləyin.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "SUAL: Bu nümunənin nəticəsi nə olacaq? Əvvəlcə özün təxmin et.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "NÜMUNƏ KOD\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int sensorPin = A0;\nconst int ledPin = LED_BUILTIN;\nvoid setup() { pinMode(ledPin, OUTPUT); }\nvoid loop() {\n    int raw = analogRead(sensorPin);\n    int level = map(raw, 0, 1023, 0, 255);\n    analogWrite(ledPin, constrain(level, 0, 255));\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "GÖZLƏNİLƏN NƏTİCƏ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "PWM parlaqlığı A0 analog girişinə uyğun dəyişir; ADC diapazonu və PWM pinləri lövhə-dan asılıdır.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "ƏSAS İZAH\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "ADC analoq gərginliyi rəqəmsal sayıya çevirir; diapazon və ayırdetmə MCU-dan asılıdır. PWM rəqəmsal çıxışı duty cycle ilə modulyasiya edir və hər platformada həqiqi analoq DAC demək deyil.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "VACİB SƏTRLƏRİN İZAHI\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Kod sətri: `int raw = analogRead(sensorPin);`\nNə edir: PWM duty cycle çıxışın HIGH qalma payını idarə edir.\nNiyə seçilib: AnalogRead diapazonunu lövhə sənədindən götürün və xam qiyməti fiziki vahidə kalibrləyin.\nBuraxılsa və ya dəyişdirilsə: 3.3 V ADC pininə 5 V siqnalı birbaşa qoşmayın; lövhənin giriş limitini yoxlayın.\n\n",
-      "size": 16
+      "text": "İşıq sensoru qaranlıqda aşağı, işıqda yüksək qiymət verir; həmin qiymətlə LED parlaqlığını dəyişmək istəyirsən. Giriş ölçmə və çıxış idarəetməsi iki ayrı çevirmədir: ADC gərginliyi rəqəmsallaşdırır, PWM isə rəqəmsal çıxışın HIGH vaxtını dəyişir.\n\n"
     },
     {
       "type": "detail",
-      "title": "Yayğın səhv",
-      "text": "3.3 V ADC pininə 5 V siqnalı birbaşa qoşmayın; lövhənin giriş limitini yoxlayın."
-    },
-    {
-      "type": "text",
-      "text": "YADDA SAXLA\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "PWM duty cycle çıxışın HIGH qalma payını idarə edir.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Vacib ipucu",
-      "text": "AnalogRead diapazonunu lövhə sənədindən götürün və xam qiyməti fiziki vahidə kalibrləyin."
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ PRAKTİK NÜMUNƏ\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int pin = LED_BUILTIN;\nvoid setup() { pinMode(pin, OUTPUT); }\nvoid loop() { analogWrite(pin, 128); delay(500); analogWrite(pin, 0); delay(500); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "İKİNCİ NÜMUNƏNİN NƏTİCƏSİ\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "PWM parlaqlığı analog girişə uyğunlaşır; ADC resolution, PWM pinləri və diapazon lövhə-dan asılıdır.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Vacib detal",
-      "text": "PWM rəqəmsal çıxışı duty cycle ilə modulyasiya edir və hər platformada həqiqi analoq DAC demək deyil."
-    },
-    {
-      "type": "warning",
-      "title": "Xəbərdarlıq",
-      "text": "3.3 V ADC pininə 5 V siqnalı birbaşa qoşmayın; lövhənin giriş limitini yoxlayın."
+      "title": "Zehni model",
+      "text": "PWM həqiqi analoq gərginlik yaratmaya bilər: pin sürətlə HIGH və LOW arasında keçid edir. Duty cycle periodun HIGH olan payıdır. LED-in gördüyü orta enerji parlaqlığa təsir edir; ADC və PWM diapazonları/ayaqları lövhəyə görə fərqlənir."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Sensor məlumatı MCU-da emal olunur, lazım olduqda gateway və şəbəkə xidmətinə ötürülür.",
-      "alt": "Sensor məlumatı MCU-da emal olunur, lazım olduqda gateway və şəbəkə xidmətinə ötürülür."
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_az.png",
-      "alt": "EMBEDDED kursunun tarixi və məqsədi",
-      "caption": "EMBEDDED kursunun inkişaf xətti",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "id": "arduino_arduino_analog_pwm_model_az",
+      "caption": "sensor → analogRead (0…1023) → xəritələmə (0…255) → PWM duty cycle → LED parlaqlığı.",
+      "alt": "sensor → analogRead (0…1023) → xəritələmə (0…255) → PWM duty cycle → LED parlaqlığı."
     },
     {
       "type": "text",
-      "text": "Bu dərsdə ilk dəfə keçən vacib əmrlər / terminlər\n",
-      "size": 18,
+      "text": "Mərhələ 1: diapazonları uyğunlaşdır\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconst int ledPin = 9; // UNO-da PWM pini\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const int duty = map(raw, 0, 1023, 0, 255);\n  analogWrite(ledPin, duty);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Əvvəl ADC-dən xam oxunuş al və onu UNO-nun 0–1023 şkalasından PWM-in 0–255 aralığına xətti xəritələ. Xəritələmə fiziki vahid deyil, sadəcə iki rəqəm diapazonunu uyğunlaşdırır.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Mərhələ 2: PWM çıxışını yoxla\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const int sensorPin = A0;\nconst int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const int raw = analogRead(sensorPin);\n  const int bounded = constrain(raw, 0, 1023);\n  const int duty = map(bounded, 0, 1023, 0, 255);\n  analogWrite(ledPin, duty);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "UNO nümunəsində PWM dəstəkləyən D9 çıxışını `analogWrite()` ilə idarə et. Aşağı oxunuş az duty cycle, yüksək oxunuş isə daha çox HIGH vaxtı yaradır. ESP32 və başqa lövhələrdə PWM kanalı, tezliyi və aralığı dəyişə bilər.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Sərhəd halı",
+      "text": "PWM çıxışını LED-ə qoşanda ardıcıl rezistor istifadə et. PWM-i DAC ilə qarışdırma: osiloskopda impulslar görünür; başqa dövrənin orta gərginlik görməsi üçün filtr tələb oluna bilər."
+    },
+    {
+      "type": "tip",
+      "title": "Özün yoxla",
+      "text": "PWM periodu 1 ms, HIGH müddəti 250 µs olsa, duty cycle neçə faizdir? Bu 0–255 UNO analogWrite şkalasında təxminən hansı qiymətə uyğundur?"
+    },
+    {
+      "type": "warning",
+      "title": "Yayğın səhv",
+      "text": "PWM çıxışını LED-ə qoşanda ardıcıl rezistor istifadə et. PWM-i DAC ilə qarışdırma: osiloskopda impulslar görünür; başqa dövrənin orta gərginlik görməsi üçün filtr tələb oluna bilər."
+    },
+    {
+      "type": "text",
+      "text": "Yadda saxla\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Bu dərsdə yeni vacib əmr və ya termin təqdim edilmir.\n",
-      "size": 16
+      "text": "1. ADC girişini lövhənin sənədləşdirilmiş diapazonuna görə oxu.\n2. Xam ADC şkalasını PWM şkalasına açıq şəkildə uyğunlaşdır.\n3. Yalnız PWM dəstəkləyən çıxış pinindən istifadə et.\n4. PWM-in impuls olduğunu, DAC gərginliyi olmadığını unutma.\n"
+    },
+    {
+      "type": "text",
+      "text": "İlk dəfə keçən termin və əmrlər\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "PWM (impuls eninin modulyasiyası) — Rəqəmsal çıxışın HIGH və LOW müddətlərini period ərzində dəyişən idarəetmə üsulu.\nDuty cycle — PWM periodunda siqnalın HIGH olduğu vaxtın faizlə payı.\nDAC — Rəqəmsal kodu analoq gərginliyə çevirən rəqəmsal-analoq çevirici.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Əlavə edin: lövhə pinlərini, VCC/GND-ni və siqnal istiqamətini göstərən naqilləmə sxemi və pin xəritəsi; uyğun olduqda yaddaş və ya tapşırıq vəziyyət diaqramı.",
-  "firstUseTerms": []
+  "visual_description": "sensor → analogRead (0…1023) → xəritələmə (0…255) → PWM duty cycle → LED parlaqlığı.",
+  "firstUseTerms": [
+    "embedded-pwm",
+    "embedded-duty-cycle",
+    "embedded-dac"
+  ]
 }

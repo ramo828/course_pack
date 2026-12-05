@@ -5,116 +5,29 @@
   "testId": null,
   "spans": [
     {
+      "type": "detail",
+      "title": "Scenario",
+      "text": "A report should show sensor readings by increasing temperature but preserve their arrival order for another calculation. Sorting is useful only if you know whether it changes the source list."
+    },
+    {
+      "type": "detail",
+      "title": "Mental model",
+      "text": "`sorted(x)` returns a new sorted list and leaves the input alone; `x.sort()` mutates the list in place and returns `None`. A `key` function extracts the value used for comparison. Python's sort is stable: equal keys retain their original relative order."
+    },
+    {
+      "type": "diagram",
+      "id": "vitrine_python_21_21_list_methods",
+      "caption": "readings (arrival order) ──sorted(key=temp)──→ new report list\n       └────────────────────────────────→ remains unchanged",
+      "alt": "readings (arrival order) ──sorted(key=temp)──→ new report list\n       └────────────────────────────────→ remains unchanged"
+    },
+    {
       "type": "text",
-      "text": "WHY USE THIS?\n",
-      "size": 20,
-      "color": "#1565C0",
+      "text": "Step 1 · Start with the direct approach\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "List methods add, remove, and sort catalog entries; `sort()` changes the list in place.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "List methods add, remove, and sort catalog entries; ",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "sort()",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " changes the list in place.\n\n",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "append()",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " and ",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "remove()",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " mutate a list. ",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "sort()",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " orders it in place; ",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "sorted()",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " returns a separate sorted list.\n\n",
-      "font": "NimbusSans",
-      "size": 16,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
+      "text": "The original example appends a reading and uses `sorted` to make a separate view. Compare both prints: the report is ordered, while `scores` keeps its arrival order.\n\n"
     },
     {
       "type": "code",
@@ -124,9 +37,7 @@
     },
     {
       "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
+      "text": "Result\n",
       "bold": true
     },
     {
@@ -137,395 +48,68 @@
     },
     {
       "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`scores = [8, 3, 5]` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`scores.append(10)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`print(sorted(scores))` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`print(scores)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "scores = [8, 3, 5]",
-      "size": 15,
-      "color": "#1565C0",
+      "text": "Step 2 · Refine the solution\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "scores.append(10)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(sorted(scores))",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(scores)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "append()",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " and ",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "remove()",
-      "size": 17,
-      "color": "#1565C0",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": " mutate a list.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "text",
-      "text": "PRACTICE EXAMPLE 2 · List methods and sorting\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
+      "text": "Each sensor tuple stores a name followed by a temperature. The key compares only the second field; the equal-temperature `north` and `west` readings keep their original order.\n\n"
     },
     {
       "type": "code",
       "language": "python",
-      "code": "numbers = [3, 1]\nnumbers.append(2)\nnumbers.sort()\nprint(numbers)",
+      "code": "readings = [('north', 21.5), ('south', 19.0), ('west', 21.5)]\nby_temperature = sorted(readings, key=lambda row: row[1])\nprint(by_temperature)\nprint(readings)",
       "showCopyButton": true
     },
     {
       "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 18,
-      "color": "#2E7D32",
+      "text": "Result\n",
       "bold": true
     },
     {
       "type": "code",
       "language": "text",
-      "code": "[1, 2, 3]",
+      "code": "[('south', 19.0), ('north', 21.5), ('west', 21.5)]\n[('north', 21.5), ('south', 19.0), ('west', 21.5)]",
       "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`numbers = [3, 1]` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`numbers.append(2)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`numbers.sort()` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n`print(numbers)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "numbers = [3, 1]",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "numbers.append(2)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "numbers.sort()",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(numbers)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "PRACTICE EXAMPLE 3 · List methods and sorting\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this code print? Predict first, then run it.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "detail",
-      "title": "New terms in this code example",
-      "text": "Queue: A FIFO buffer that safely passes data between tasks."
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "queue = ['first', 'second']\nnext_item = queue.pop(0)\nprint(next_item, queue)",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 18,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "text",
-      "code": "first ['second']",
-      "showCopyButton": false
-    },
-    {
-      "type": "text",
-      "text": "LINE-BY-LINE WALKTHROUGH\n`queue = ['first', 'second']` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`next_item = queue.pop(0)` — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n`print(next_item, queue)` — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "queue = ['first', 'second']",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "next_item = queue.pop(0)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Binds the evaluated expression to a name; without the assignment, later lines cannot reuse that result.\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "text",
-      "text": "print(next_item, queue)",
-      "size": 15,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": " — Runs an expression; print displays a value and calls may have side effects—without the line, that action does not occur.\n\n",
-      "size": 15,
-      "color": "#37474F"
-    },
-    {
-      "type": "tip",
-      "title": "Practical tip",
-      "text": "Print indexes, duplicates, and before/after values in a small example."
-    },
-    {
-      "type": "detail",
-      "title": "Why it matters",
-      "text": "List methods add, remove, and sort catalog entries; `sort()` changes the list in place."
     },
     {
       "type": "warning",
-      "title": "Watch out",
-      "text": "Mutating a collection while iterating can be surprising; build a new collection or iterate over a copy."
+      "title": "Edge case and common mistake",
+      "text": "`list.sort()` does not return the sorted list; `result = readings.sort()` makes `result` equal to `None`. Sorting incompatible values can raise `TypeError`; provide a `key` that produces comparable values."
+    },
+    {
+      "type": "tip",
+      "title": "Your turn",
+      "text": "What changes if the second example uses `key=lambda row: row[0]`? Then keep two readings at the same temperature and verify their relative order."
     },
     {
       "type": "text",
-      "text": "COMMON MISTAKES\n",
-      "size": 20,
-      "color": "#C62828",
+      "text": "Rules to keep\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Choose list, tuple, set, or dict based on ordering, uniqueness, and mutability needs.\n\n",
-      "size": 16,
-      "color": "#212121"
+      "text": "1. Use `sorted` when you need a new ordered result.\n2. Use `sort` when the original list should change.\n3. `sort` returns `None`.\n4. Choose an explicit `key` for structured records.\n5. Stable sorting preserves the order of equal keys.\n\n"
     },
     {
       "type": "text",
-      "text": "Question: Which statement accurately describes “List methods and sorting”?\n",
-      "size": 16,
+      "text": "Terms first introduced here\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Answer: List methods add, remove, and sort catalog entries; ",
-      "size": 16
-    },
-    {
-      "type": "text",
-      "text": "sort()",
-      "size": 16,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " changes the list in place.\n\n",
-      "size": 16
-    },
-    {
-      "type": "text",
-      "text": "sort()",
-      "size": 16,
-      "bold": true,
-      "color": "#1565C0"
-    },
-    {
-      "type": "text",
-      "text": " changes the list in place.\n\n",
-      "size": 16
-    },
-    {
-      "type": "text",
-      "text": "Question: Which statement accurately describes “List methods and sorting”?\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Answer: List methods add, remove, and sort catalog entries; `sort()` changes the list in place.\n\n",
-      "size": 16
-    },
-    {
-      "type": "text",
-      "text": "QUICK RECALL\n",
-      "size": 20,
-      "bold": true
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Key steps: List methods and sorting",
-      "nodes": [
-        "Source list",
-        "Transform",
-        "Filter",
-        "New list"
-      ],
-      "alt": "Key steps: List methods and sorting"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_python_en.png",
-      "alt": "History and purpose of the PYTHON course",
-      "caption": "Development timeline for PYTHON",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "- `Queue` — A FIFO buffer that safely passes data between tasks. Used here: Queue: A FIFO buffer that safely passes data between tasks. Example: `print(next_item, queue)`.\n",
-      "size": 16
+      "text": "`Sort key` — extracts the comparison value from each item; `key=lambda row: row[1]`. `Stable sort` — preserves the previous order of items with equal keys.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a flowchart showing code steps, control flow, and how the key data changes.",
+  "visual_description": "readings (arrival order) ──sorted(key=temp)──→ new report list\n       └────────────────────────────────→ remains unchanged",
   "estimatedMinutes": 12,
   "sources": [
     "https://docs.python.org/3/tutorial/datastructures.html",
-    "https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place"
+    "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
   ],
   "firstUseTerms": [
-    "queue"
+    "python-sort-key",
+    "python-stable-sort"
   ]
 }

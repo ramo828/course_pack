@@ -1,65 +1,103 @@
 {
   "id": "embedded_arduino_millis_timing_ru",
-  "title": "millis(): таймер и кнопка без delay",
+  "title": "Неблокирующее время: LED и датчик с millis()",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/time/millis/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/"
   ],
   "spans": [
     {
       "type": "text",
-      "text": "`delay` не даёт программе выполнять другую работу во время ожидания. `millis()` возвращает число миллисекунд после старта; проверяйте прошедший интервал, чтобы поочерёдно обслуживать LED, датчик и связь. Беззнаковая разность корректно работает при переполнении счётчика.\n\n",
-      "size": 16
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "constexpr uint8_t LED_PIN = LED_BUILTIN;\nuint32_t previousMs = 0;\nbool ledOn = false;\n\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\n\nvoid loop() {\n  uint32_t now = millis();\n  if ((uint32_t)(now - previousMs) >= 500) {\n    previousMs = now;\n    ledOn = !ledOn;\n    digitalWrite(LED_PIN, ledOn);\n  }\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "warning",
-      "title": "Важное замечание",
-      "text": "`millis()` не гарантирует жёсткое реальное время. Для строгих сроков используйте таймер, прерывание или RTOS с учётом платы."
-    },
-    {
-      "type": "diagram",
-      "id": "lesson_concept_flow",
-      "caption": "Основные этапы: millis(): таймер и кнопка без delay",
-      "nodes": [
-        "Основной цикл",
-        "Прерывание / таймер",
-        "Флаг и время",
-        "Безопасная реакция"
-      ],
-      "alt": "Основные этапы: millis(): таймер и кнопка без delay"
-    },
-    {
-      "type": "image",
-      "path": "images/course_story_arduino_ru.png",
-      "alt": "История и назначение курса EMBEDDED",
-      "caption": "Этапы развития курса EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    },
-    {
-      "type": "text",
-      "text": "Ключевые термины и команды, впервые встретившиеся в этом уроке\n",
-      "size": 18,
+      "text": "Ситуация: Неблокирующее время: LED и датчик с millis()\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "В этом уроке новые команды и термины не вводятся.\n",
-      "size": 16
+      "text": "Плата должна переключать LED каждую секунду и не пропускать команды датчика через Serial. Пока выполняется `delay()`, основной цикл не делает другую работу, поэтому ответ датчика или службы связи может задержаться.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Ментальная модель",
+      "text": "`delay()` приостанавливает текущий поток программы. `millis()` возвращает время с момента запуска; основной цикл продолжает выполняться и проверяет интервал на каждом проходе. Так измерение времени не превращается в ожидание."
+    },
+    {
+      "type": "diagram",
+      "id": "arduino_millis_model_ru",
+      "caption": "delay(): ждать → работать; millis(): проверить время → переключить LED → продолжить работу датчика/Serial.",
+      "alt": "delay(): ждать → работать; millis(): проверить время → переключить LED → продолжить работу датчика/Serial."
+    },
+    {
+      "type": "text",
+      "text": "Этап 1: заблокированный цикл\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000); // цикл здесь заблокирован\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Простой пример Blink ждёт секунду после переключения LED. В это время цикл не читает буфер Serial и не обслуживает другие задачи. Код прост, но система перестаёт реагировать.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Этап 2: проверь прошедшее время\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t ledPin = LED_BUILTIN;\nconst uint32_t intervalMs = 1000;\nuint32_t previousMs = 0;\nbool ledOn = false;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const uint32_t now = millis();\n  if ((uint32_t)(now - previousMs) >= intervalMs) {\n    previousMs = now;\n    ledOn = !ledOn;\n    digitalWrite(ledPin, ledOn ? HIGH : LOW);\n  }\n  // Здесь можно продолжать работу датчика и Serial.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Измеряй время с предыдущей проверки: `now - previous >= interval`. Сравнивай unsigned-разность, а не абсолютные отметки времени. Чтение датчика и обработка Serial могут продолжаться в том же цикле.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Граничный случай",
+      "text": "32-битный unsigned-счётчик `millis()` обнуляется примерно через 49,7 дня. Беззнаковое вычитание корректно обрабатывает один rollover; если программа не проверяет время дольше полного периода счётчика, восстановить прошедшее время нельзя."
+    },
+    {
+      "type": "tip",
+      "title": "Попробуй",
+      "text": "Если команда приходит в буфер Serial, пока LED включён, какой вариант обработает её раньше: `delay(1000)` или цикл с `millis()`? Почему?"
+    },
+    {
+      "type": "warning",
+      "title": "Частая ошибка",
+      "text": "32-битный unsigned-счётчик `millis()` обнуляется примерно через 49,7 дня. Беззнаковое вычитание корректно обрабатывает один rollover; если программа не проверяет время дольше полного периода счётчика, восстановить прошедшее время нельзя."
+    },
+    {
+      "type": "text",
+      "text": "Практические правила\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Избегай `delay()` для длительных ожиданий.\n2. На каждом проходе проверяй unsigned-разность текущей и предыдущей отметки.\n3. Учитывай rollover `millis()` вычитанием интервала, а не сравнением абсолютного времени.\n4. Оставляй обработку датчика, связи и времени в коротком неблокирующем цикле.\n"
+    },
+    {
+      "type": "text",
+      "text": "Впервые встречающиеся термины и команды\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "millis() — Функция времени, возвращающая миллисекунды с момента запуска платы.\nБлокирующая задержка — Ожидание, приостанавливающее текущий поток программы на заданное время.\nПереполнение счётчика — Возврат счётчика фиксированной ширины к началу после максимального значения.\n"
     }
   ],
   "testId": "embedded_test_arduino_millis_timing_ru",
   "requires_visual": true,
-  "visual_description": "Добавьте схему подключения и карту выводов с обозначением контактов платы, VCC/GND и направления сигнала; при необходимости — диаграмму памяти или состояний задач.",
-  "firstUseTerms": []
+  "visual_description": "delay(): ждать → работать; millis(): проверить время → переключить LED → продолжить работу датчика/Serial.",
+  "firstUseTerms": [
+    "embedded-millis",
+    "embedded-blocking-delay",
+    "embedded-counter-rollover"
+  ]
 }

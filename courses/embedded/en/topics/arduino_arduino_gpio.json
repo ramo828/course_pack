@@ -1,172 +1,106 @@
 {
   "id": "embedded_arduino_arduino_gpio_en",
-  "title": "Digital GPIO input and output",
+  "title": "GPIO input and output: control an LED with a button",
   "difficulty": "medium",
   "testId": "embedded_test_arduino_arduino_gpio_en",
   "sources": [
     "https://docs.arduino.cc/language-reference/en/functions/digital-io/pinMode/",
-    "https://www.arduino.cc/en/about/"
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalread/",
+    "https://docs.arduino.cc/language-reference/en/functions/digital-io/digitalwrite/",
+    "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+    "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html"
   ],
-  "estimatedMinutes": 18,
+  "estimatedMinutes": 16,
   "spans": [
     {
       "type": "text",
-      "text": "LESSON PURPOSE\n",
-      "size": 22,
-      "color": "#1565C0",
+      "text": "Scene: GPIO input and output: control an LED with a button\n",
       "bold": true
     },
     {
       "type": "text",
-      "text": "Goal: apply “Digital GPIO input and output” to a real program or device. The key principle is: INPUT_PULLUP enables an internal pull-up for the idle input. In a project, follow this guidance: Give a button input a defined idle level to reduce false transitions.\n\n",
-      "size": 17,
-      "color": "#212121"
-    },
-    {
-      "type": "text",
-      "text": "QUESTION: What will this example do? Predict the result first.\n",
-      "size": 16,
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "EXAMPLE CODE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n}\nvoid loop() {\n  bool pressed = digitalRead(buttonPin) == LOW;\n}",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "EXPECTED RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "No output; with INPUT_PULLUP, pressed is true when the input reads LOW.\n\n",
-      "size": 16,
-      "color": "#2E7D32"
-    },
-    {
-      "type": "text",
-      "text": "CORE EXPLANATION\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "pinMode configures direction; digitalRead and digitalWrite handle logic levels. Inputs must not float: use a suitable pull-up/down and account for button bounce.\n\n",
-      "size": 17
-    },
-    {
-      "type": "text",
-      "text": "IMPORTANT LINE BREAKDOWN\n",
-      "size": 20,
-      "color": "#6A1B9A",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "Key line: `bool pressed = digitalRead(buttonPin) == LOW;`\nWhat it does: INPUT_PULLUP enables an internal pull-up for the idle input.\nWhy it is used: Give a button input a defined idle level to reduce false transitions.\nIf omitted or changed: Logic levels and GPIO limits are board-specific; never exceed pin current ratings.\n\n",
-      "size": 16
+      "text": "A panel button should turn on an LED, but an input pin may not settle at HIGH or LOW when nothing drives it. Give the input a defined electrical level and use an output pin only for a load within its limits.\n\n"
     },
     {
       "type": "detail",
-      "title": "Common mistake",
-      "text": "Logic levels and GPIO limits are board-specific; never exceed pin current ratings."
-    },
-    {
-      "type": "text",
-      "text": "REMEMBER\n",
-      "size": 19,
-      "color": "#00897B",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "INPUT_PULLUP enables an internal pull-up for the idle input.\n\n",
-      "size": 17,
-      "color": "#00695C",
-      "bold": true,
-      "italic": true
-    },
-    {
-      "type": "tip",
-      "title": "Important tip",
-      "text": "Give a button input a defined idle level to reduce false transitions."
-    },
-    {
-      "type": "text",
-      "text": "SECOND PRACTICAL EXAMPLE\n",
-      "size": 20,
-      "color": "#1565C0",
-      "bold": true
-    },
-    {
-      "type": "code",
-      "language": "cpp",
-      "code": "const int buttonPin = 2;\nconst int ledPin = LED_BUILTIN;\nvoid setup() { pinMode(buttonPin, INPUT_PULLUP); pinMode(ledPin, OUTPUT); }\nvoid loop() { digitalWrite(ledPin, digitalRead(buttonPin) == LOW); }",
-      "showCopyButton": true
-    },
-    {
-      "type": "text",
-      "text": "SECOND EXAMPLE RESULT\n",
-      "size": 20,
-      "color": "#2E7D32",
-      "bold": true
-    },
-    {
-      "type": "text",
-      "text": "The LED follows the button when pressed; wiring, pin availability, and LED polarity are board-dependent.\n\n",
-      "size": 16
-    },
-    {
-      "type": "detail",
-      "title": "Important detail",
-      "text": "Inputs must not float: use a suitable pull-up/down and account for button bounce."
-    },
-    {
-      "type": "warning",
-      "title": "Warning",
-      "text": "Logic levels and GPIO limits are board-specific; never exceed pin current ratings."
+      "title": "Mental model",
+      "text": "Think of a GPIO as an electrical gate with two roles: INPUT measures voltage at high impedance; OUTPUT drives HIGH or LOW. An unconnected input can float. INPUT_PULLUP uses an internal resistor to hold it HIGH while idle; pressing a button to GND makes the reading LOW, an active-low signal."
     },
     {
       "type": "diagram",
-      "id": "embedded_stack",
-      "caption": "Sensor data is processed by the MCU and, when needed, passed to a gateway and network service.",
-      "alt": "Sensor data is processed by the MCU and, when needed, passed to a gateway and network service."
+      "id": "arduino_gpio_button_en",
+      "caption": "INPUT_PULLUP holds the pin HIGH; pressing the button connects it to GND → LOW → pressed.",
+      "alt": "INPUT_PULLUP holds the pin HIGH; pressing the button connects it to GND → LOW → pressed."
     },
     {
-      "type": "image",
-      "path": "images/course_story_arduino_en.png",
-      "alt": "History and purpose of the EMBEDDED course",
-      "caption": "Development timeline for EMBEDDED",
-      "creator": "CodeSprout course materials team",
-      "license": "CC BY 4.0",
-      "source": "https://github.com/ramo828/CodeSprout",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      "type": "text",
+      "text": "Stage 1: an undefined input\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(buttonPin, INPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == HIGH;\n  Serial.println(pressed);\n  // With the button open, the input may float.\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "A basic INPUT sketch may appear to work when a button is connected, but an open button leaves no defined path for the input. Electrical noise can change the reading and cause apparent phantom presses.\n\n"
+    },
+    {
+      "type": "text",
+      "text": "Stage 2: internal pull-up\n",
+      "bold": true
+    },
+    {
+      "type": "code",
+      "language": "cpp",
+      "code": "const uint8_t buttonPin = 2;\nconst uint8_t ledPin = LED_BUILTIN;\n\nvoid setup() {\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  const bool pressed = digitalRead(buttonPin) == LOW;\n  digitalWrite(ledPin, pressed ? HIGH : LOW);\n}",
+      "showCopyButton": true
+    },
+    {
+      "type": "text",
+      "text": "Wire the button between the pin and GND, then select `INPUT_PULLUP`. The released button reads HIGH and the pressed button reads LOW. Naming the LOW condition `pressed` makes the active-low logic explicit.\n\n"
+    },
+    {
+      "type": "detail",
+      "title": "Edge case",
+      "text": "A physical button can bounce, so each LOW/HIGH transition is not necessarily a separate press. ESP32 GPIO is generally 3.3 V and many models are not 5 V tolerant; verify the exact board's pin limits."
+    },
+    {
+      "type": "tip",
+      "title": "Try it",
+      "text": "With a button between D2 and GND, does `digitalRead(buttonPin)` return HIGH or LOW while pressed? Write the condition that turns on the LED."
+    },
+    {
+      "type": "warning",
+      "title": "Common mistake",
+      "text": "A physical button can bounce, so each LOW/HIGH transition is not necessarily a separate press. ESP32 GPIO is generally 3.3 V and many models are not 5 V tolerant; verify the exact board's pin limits."
+    },
+    {
+      "type": "text",
+      "text": "Rules to keep\n",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "text": "1. Give a button input a defined idle level.\n2. With INPUT_PULLUP, pressed means LOW.\n3. Check GPIO voltage and current limits in the board documentation.\n4. Handle contact bounce separately from the logic level.\n"
     },
     {
       "type": "text",
       "text": "Key terms and commands first introduced in this lesson\n",
-      "size": 18,
       "bold": true
     },
     {
       "type": "text",
-      "text": "No new commands or terms are introduced in this lesson.\n",
-      "size": 16
+      "text": "GPIO — A general-purpose pin that software can configure as an input or output.\nInternal pull-up resistor — A resistor that holds an input at a defined HIGH level while a button is open.\nFloating input — A digital input not driven to a defined HIGH or LOW level.\n"
     }
   ],
   "requires_visual": true,
-  "visual_description": "Add a wiring schematic and pin map showing board pins, VCC/GND, and signal direction; include a memory or task-state diagram where relevant.",
-  "firstUseTerms": []
+  "visual_description": "INPUT_PULLUP holds the pin HIGH; pressing the button connects it to GND → LOW → pressed.",
+  "firstUseTerms": [
+    "embedded-gpio",
+    "embedded-internal-pull-up",
+    "embedded-floating-input"
+  ]
 }
